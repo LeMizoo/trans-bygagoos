@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './stores/authStore';
 import LoginPage from './pages/LoginPage';
@@ -10,6 +11,7 @@ import FinancesPage from './pages/FinancesPage';
 import ProfilPage from './pages/ProfilPage';
 import NotificationsPage from './pages/NotificationsPage';
 import NotificationsPopup from './components/NotificationsPopup';
+import EtatServeur from './components/EtatServeur';
 
 const queryClient = new QueryClient();
 
@@ -18,6 +20,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <AppContent />
+        <EtatServeur />
       </AuthProvider>
     </QueryClientProvider>
   );
@@ -26,21 +29,26 @@ export default function App() {
 function AppContent() {
   const { isLoggedIn, page, showNotif, estLivreur, setPage, setShowNotif } = useAuth();
 
-  if (!isLoggedIn) return <LoginPage />;
-
   const titres: Partial<Record<typeof page, string>> = {
     courses: estLivreur ? 'Mes livraisons' : 'Mes courses',
-    stats: 'Statistiques',
+    stats: 'Mon bilan',
     versements: 'Finances',
     profil: 'Mon profil',
     notifications: 'Notifications',
   };
+  const titre = isLoggedIn ? titres[page] : undefined;
+
+  useEffect(() => {
+    document.title = titre ? `${titre} · ByGagoos Ride` : 'ByGagoos Ride';
+  }, [titre]);
+
+  if (!isLoggedIn) return <LoginPage />;
 
   return (
     <>
       <Header onNotifications={() => setShowNotif(!showNotif)} />
       <main className="main-content">
-        {titres[page] && <h2 className="page-title">{titres[page]}</h2>}
+        {titre && <h2 className="page-title">{titre}</h2>}
         {page === 'accueil' && <DashboardPage />}
         {page === 'courses' && <CoursesPage />}
         {page === 'versements' && <FinancesPage />}

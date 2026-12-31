@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LifeBuoy, LogOut } from 'lucide-react';
 import { useAuth } from '../stores/authStore';
 import apiClient, { messageErreur } from '../api/client';
 import { useAlerte } from '../components/Alerte';
 
-const TYPES = { PANNE: 'Panne', ACCIDENT: 'Accident', QUESTION: 'Question', AUTRE: 'Autre' };
+const SUIVI: Record<string, string> = { EN_ATTENTE: 'En attente', EN_COURS: 'En cours', RESOLU: 'Traitée', TRAITE: 'Traitée', FERME: 'Fermée' };
+const TYPES: Record<string, string> = { PANNE: 'Panne', ACCIDENT: 'Accident', QUESTION: 'Question', AUTRE: 'Autre' };
 
 export default function ProfilPage() {
   const { chauffeur, estLivreur, logout } = useAuth();
@@ -14,12 +15,19 @@ export default function ProfilPage() {
   const [type, setType] = useState('PANNE');
   const [message, setMessage] = useState('');
 
+  const qc = useQueryClient();
+  const { data: demandes = [] } = useQuery<any[]>({
+    queryKey: ['demandes', chauffeur?.id],
+    queryFn: () => apiClient.get('/assistance/my-tickets').then((r) => r.data),
+  });
+
   const demander = useMutation({
     mutationFn: () => apiClient.post('/assistance', { type, message: message.trim() }),
     onSuccess: () => {
       afficher(true, "Votre demande a été transmise à l'équipe ByGagoos.");
       setMessage('');
       setOuvert(false);
+      qc.invalidateQueries({ queryKey: ['demandes'] });
     },
     onError: (err) => afficher(false, messageErreur(err)),
   });
@@ -62,7 +70,24 @@ export default function ProfilPage() {
         <button onClick={() => setOuvert(true)} className="btn-primary" style={{ marginBottom: 12 }}><LifeBuoy size={18} /> Demander de l'aide</button>
       )}
 
-      <button onClick={logout} className="btn-primary" style={{ background: 'rgba(239,68,68,0.15)', color: '#f8a5a5' }}><LogOut size={18} /> Se déconnecter</button>
+      {demandes.length > 0 && (
+        <div className="card">
+          <div className="card-title">Mes demandes d'aide</div>
+          {demandes.slice(0, 5).map((d) => (
+            <div key={d.id} className="demande">
+              <div className="ligne">
+                <strong>{TYPES[d.type] || 'Autre'}</strong>
+                <span className={`etiquette ${d.statut}`}>{SUIVI[d.statut] || d.statut}</span>
+              </div>
+              <div className="course-detail">{d.message}</div>
+              {d.reponse && <div className="reponse"><strong>Réponse :</strong> {d.reponse}</div>}
+              <div className="course-date">{new Date(d.createdAt).toLocaleString('fr', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <button onClick={() => { if (confirm('Voulez-vous vous déconnecter ?')) logout(); }} className="btn-primary" style={{ background: 'rgba(239,68,68,0.15)', color: '#f8a5a5' }}><LogOut size={18} /> Se déconnecter</button>
     </div>
   );
 }

@@ -9,17 +9,22 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['assets/logo/b-trans.png'],
+      includeAssets: ['assets/logo/*.png'],
       manifest: {
         name: 'ByGagoos Ride',
         short_name: 'ByGagoos Ride',
         description: "L'application des chauffeurs et livreurs ByGagoos",
-        theme_color: '#1a1a2e',
-        background_color: '#ffffff',
+        lang: 'fr',
+        theme_color: '#0a0a0a',
+        background_color: '#0a0a0a',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
-        icons: [{ src: 'assets/logo/b-trans.png', sizes: '512x512', type: 'image/png' }]
+        icons: [
+          { src: 'assets/logo/icone-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'assets/logo/icone-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'assets/logo/icone-masque-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
       }
     })
   ],

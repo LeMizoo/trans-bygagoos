@@ -54,8 +54,8 @@ function Versements() {
             <div key={v.id} className="course-item">
               <div>
                 <div style={{ fontWeight: 'bold' }}>{v.montant.toLocaleString('fr')} Ar</div>
-                <div className="course-date">{new Date(v.date).toLocaleDateString('fr')}</div>
-                {v.commentaire && <div style={{ fontSize: 12, color: '#ccc' }}>{v.commentaire}</div>}
+                <div className="course-date">{[new Date(v.date).toLocaleDateString('fr'), v.reference].filter(Boolean).join(' · ')}</div>
+                {v.commentaire && <div style={{ fontSize: 13, color: '#ccc' }}>{v.statut === 'REFUSE' ? 'Motif : ' : ''}{v.commentaire}</div>}
               </div>
               <span style={{ fontSize: 12, fontWeight: 600, color: statut.couleur }}>{statut.label}</span>
             </div>
@@ -72,8 +72,8 @@ export default function FinancesPage() {
   return (
     <div>
       <div className="finances-tabs">
-        <button className={`finances-tab ${tab === 'versements' ? 'active' : ''}`} onClick={() => setTab('versements')}>Versements</button>
-        <button className={`finances-tab ${tab === 'depenses' ? 'active' : ''}`} onClick={() => setTab('depenses')}>Dépenses</button>
+        <button aria-pressed={tab === 'versements'} className={`finances-tab ${tab === 'versements' ? 'active' : ''}`} onClick={() => setTab('versements')}>Versements</button>
+        <button aria-pressed={tab === 'depenses'} className={`finances-tab ${tab === 'depenses' ? 'active' : ''}`} onClick={() => setTab('depenses')}>Dépenses</button>
       </div>
       {tab === 'depenses' ? <DepensesChauffeurPage /> : <Versements />}
     </div>

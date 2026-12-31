@@ -4,7 +4,7 @@ import apiClient, { messageErreur } from '../api/client';
 import { useAlerte } from '../components/Alerte';
 
 const CATEGORIES: Record<string, string> = {
-  CARBURANT: 'Carburant', ENTRETIEN: 'Entretien', PIECE: 'Pièces', PNEU: 'Pneu', REPARATION: 'Réparation', DIVERS: 'Divers',
+  CARBURANT: 'Carburant', ENTRETIEN: 'Entretien', PIECE: 'Pièces', ASSURANCE: 'Assurance', PNEU: 'Pneu', REPARATION: 'Réparation', DIVERS: 'Divers',
 };
 const VIDE = { type: 'CARBURANT', montant: '', description: '' };
 
@@ -60,7 +60,7 @@ export default function DepensesChauffeurPage() {
         {depenses.map((d) => (
           <div key={d.id} className="course-item">
             <div>
-              <div style={{ fontWeight: 'bold', fontSize: 13 }}>{CATEGORIES[d.type] || d.type}</div>
+              <div style={{ fontWeight: 'bold', fontSize: 13 }}>{CATEGORIES[d.type] || 'Autre'}</div>
               {d.description && <div style={{ fontSize: 12, color: '#ccc' }}>{d.description}</div>}
               <div className="course-date">{new Date(d.date).toLocaleDateString('fr')}</div>
             </div>

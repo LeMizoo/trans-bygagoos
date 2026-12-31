@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, Bike, Package } from 'lucide-react';
+import { ArrowLeft, Bike, Eye, EyeOff, Package } from 'lucide-react';
 import { useAuth } from '../stores/authStore';
 import apiClient, { messageErreur } from '../api/client';
 
@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [profil, setProfil] = useState<Profil | null>(null);
   const [code, setCode] = useState('');
   const [pin, setPin] = useState('');
+  const [voirPin, setVoirPin] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -74,8 +75,11 @@ export default function LoginPage() {
             </div>
             <div className="form-group">
               <label htmlFor="pin">Code PIN</label>
-              <input id="pin" type="password" required value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                minLength={4} maxLength={6} inputMode="numeric" autoComplete="current-password" style={champ} />
+              <div style={{ position: 'relative' }}>
+              <input id="pin" type={voirPin ? 'text' : 'password'} required value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                minLength={4} maxLength={6} inputMode="numeric" autoComplete="current-password" style={{ ...champ, padding: '10px 44px' }} />
+              <button type="button" onClick={() => setVoirPin(!voirPin)} aria-label={voirPin ? 'Masquer le PIN' : 'Afficher le PIN'} className="voir-pin">{voirPin ? <EyeOff size={20} /> : <Eye size={20} />}</button>
+              </div>
             </div>
             <button type="submit" disabled={loading} className="btn-primary" style={{ background: p.couleur }}>
               {loading ? 'Connexion...' : 'Se connecter'}

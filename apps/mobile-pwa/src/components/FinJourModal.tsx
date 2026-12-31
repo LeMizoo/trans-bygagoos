@@ -21,7 +21,7 @@ export default function FinJourModal({ kmDebut, onAnnuler, onConfirmer }: FinJou
             <input id="km-fin" type="number" inputMode="decimal" min={kmDebut} value={kmFin} onChange={(e) => setKmFin(e.target.value)} placeholder="Facultatif" />
           </div>
         )}
-        {distance > 0 && <p style={{ textAlign: 'center', marginBottom: 12 }}>Distance du jour : <strong>{distance.toFixed(1)} km</strong></p>}
+        {distance > 0 && <p style={{ textAlign: 'center', marginBottom: 12 }}>Distance du jour : <strong>{distance.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km</strong></p>}
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={onAnnuler} style={{ ...bouton, background: '#333' }}>Annuler</button>
           <button onClick={() => onConfirmer(distance)} style={{ ...bouton, background: '#c0392b' }}>Terminer</button>

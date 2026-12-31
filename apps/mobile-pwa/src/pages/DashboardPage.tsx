@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Pause, Play, Square } from 'lucide-react';
+import { ArrowRight, Package, Pause, Play, Square } from 'lucide-react';
 import { useAuth } from '../stores/authStore';
 import { RESUME_VIDE, useTableauDeBord } from '../hooks/useTableauDeBord';
 import apiClient, { messageErreur } from '../api/client';
 import { useAlerte } from '../components/Alerte';
 import FinJourModal from '../components/FinJourModal';
 import ResumeActivite from '../components/ResumeActivite';
+import { nombre } from '../utils/format';
 
 type Action = 'ARRIVEE' | 'PAUSE' | 'REPRISE' | 'FIN_SERVICE';
 const MESSAGES: Record<Action, string> = {
@@ -92,6 +93,24 @@ function NouvelleCourse({ enService, afficher }: { enService: boolean; afficher:
   );
 }
 
+/** Livraisons qui attendent le livreur, dès l'ouverture de l'application. */
+function LivraisonsAFaire() {
+  const { chauffeur, setPage } = useAuth();
+  const { data: livraisons = [] } = useQuery<any[]>({
+    queryKey: ['activite', chauffeur?.id],
+    queryFn: () => apiClient.get('/commandes').then((r) => r.data),
+    refetchInterval: 60000,
+  });
+  const n = livraisons.filter((l) => ['EN_ATTENTE', 'ASSIGNEE', 'EN_COURS'].includes(l.statut)).length;
+  return (
+    <button className="card raccourci" onClick={() => setPage('courses')}>
+      <Package size={22} />
+      <span>{n > 0 ? nombre(n, 'livraison à faire', 'livraisons à faire') : 'Aucune livraison à faire'}</span>
+      <ArrowRight size={18} />
+    </button>
+  );
+}
+
 export default function DashboardPage() {
   const qc = useQueryClient();
   const { estLivreur, enPause, setEnPause } = useAuth();
@@ -126,7 +145,7 @@ export default function DashboardPage() {
       setEnPause(false);
       localStorage.removeItem('kmDebut');
       setKmDebut('');
-      afficher(true, distance > 0 ? `Journée terminée : ${distance.toFixed(1)} km parcourus.` : MESSAGES.FIN_SERVICE);
+      afficher(true, distance > 0 ? `Journée terminée : ${distance.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km parcourus.` : MESSAGES.FIN_SERVICE);
     }
   };
 
@@ -157,6 +176,7 @@ export default function DashboardPage() {
         )}
       </div>
 
+      {estLivreur && <LivraisonsAFaire />}
       <ResumeActivite titre="Aujourd'hui" resume={dash?.aujourdhui ?? RESUME_VIDE} estLivreur={estLivreur} />
       {!estLivreur && <NouvelleCourse enService={enService} afficher={afficher} />}
       <ResumeActivite titre="Cette semaine" resume={dash?.semaine ?? RESUME_VIDE} estLivreur={estLivreur} />

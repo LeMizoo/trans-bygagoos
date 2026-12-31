@@ -1,7 +1,12 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-export type Page = 'login' | 'accueil' | 'courses' | 'versements' | 'stats' | 'profil' | 'notifications';
+const PAGES = ['accueil', 'courses', 'versements', 'stats', 'profil', 'notifications'] as const;
+export type Page = (typeof PAGES)[number];
+
+/** Chaque écran a son adresse : le bouton Retour du téléphone revient à l'écran précédent. */
+const pageDeLAdresse = (): Page => PAGES.find((p) => window.location.pathname === `/${p}`) ?? 'accueil';
+const adresse = (p: Page) => (p === 'accueil' ? '/' : `/${p}`);
 
 interface Structure { id: string; nom: string }
 
@@ -38,9 +43,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [chauffeur, setChauffeur] = useState<Chauffeur | null>(() => {
     try { return JSON.parse(localStorage.getItem('chauffeur') || 'null'); } catch { return null; }
   });
-  const [page, setPage] = useState<Page>('accueil');
+  const [page, setPageAffichee] = useState<Page>(pageDeLAdresse);
   const [showNotif, setShowNotif] = useState(false);
   const [enPause, setPause] = useState(() => localStorage.getItem('enPause') === '1');
+
+  const setPage = useCallback((p: Page) => {
+    if (pageDeLAdresse() !== p) window.history.pushState(null, '', adresse(p));
+    setPageAffichee(p);
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const retour = () => {
+      setPageAffichee(pageDeLAdresse());
+      setShowNotif(false);
+    };
+    window.addEventListener('popstate', retour);
+    return () => window.removeEventListener('popstate', retour);
+  }, []);
 
   const setEnPause = useCallback((v: boolean) => {
     if (v) localStorage.setItem('enPause', '1');
@@ -53,7 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('chauffeur', JSON.stringify(profil));
     setToken(nouveauToken);
     setChauffeur(profil);
-    setPage('accueil');
+    window.history.replaceState(null, '', '/');
+    setPageAffichee('accueil');
   }, []);
 
   const logout = useCallback(() => {
@@ -63,6 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setChauffeur(null);
     setPause(false);
     setShowNotif(false);
+    window.history.replaceState(null, '', '/');
+    setPageAffichee('accueil');
   }, [queryClient]);
 
   useEffect(() => {
