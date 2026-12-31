@@ -1,26 +1,27 @@
-import { IsEmail, IsNotEmpty, MinLength, IsString, IsOptional } from 'class-validator';
+import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterDto {
-  @IsEmail({}, { message: 'Email invalide' })
+  @IsEmail({}, { message: 'Adresse email invalide' })
+  @MaxLength(254)
   email: string;
 
-  @IsNotEmpty()
-  @MinLength(6, { message: 'Le mot de passe doit faire au moins 6 caractères' })
+  // bcrypt ignore tout ce qui dépasse 72 octets.
+  @IsString()
+  @MinLength(8, { message: 'Le mot de passe doit contenir au moins 8 caractères' })
+  @MaxLength(72, { message: 'Le mot de passe ne peut pas dépasser 72 caractères' })
   password: string;
 
-  @IsNotEmpty()
   @IsString()
+  @IsNotEmpty({ message: 'Le nom est obligatoire' })
+  @MaxLength(100)
   nom: string;
 
   @IsOptional()
   @IsString()
-  telephone?: string;
+  @MaxLength(100)
+  prenom?: string;
 
-  @IsOptional()
-  @IsString()
-  role?: string;
-
-  @IsOptional()
-  @IsString()
-  coopId?: string;
+  /** Le rôle se déduit de l'activité choisie ; il n'est jamais accepté tel quel. */
+  @IsIn(['flotte', 'coop'], { message: "Choisissez un type d'activité" })
+  activite: 'flotte' | 'coop';
 }

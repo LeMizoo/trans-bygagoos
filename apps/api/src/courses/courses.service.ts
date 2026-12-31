@@ -1,91 +1,91 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { AuthUser } from '../common/auth';
+import { startOfDay } from '../common/query';
+import { USER_BRIEF, userScope } from '../common/scope';
+import { ParametresService } from '../parametres/parametres.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateCourseDto } from './courses.dto';
+
+const DETAILS = { user: { select: USER_BRIEF }, moto: true };
 
 @Injectable()
 export class CoursesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly parametres: ParametresService) {}
 
-  async findAll(userId?: string) {
-    const where: any = {};
-    if (userId) where.userId = userId;
+  findAll(actor: AuthUser, userId?: string) {
     return this.prisma.course.findMany({
-      where,
-      include: {
-        user: { select: { id: true, nom: true, prenom: true, codeAcces: true } },
-        moto: true,
-      },
+      where: { user: userScope(actor), ...(userId && { userId }) },
+      include: DETAILS,
       orderBy: { dateCourse: 'desc' },
     });
   }
 
-  async findOne(id: string) {
-    const course = await this.prisma.course.findUnique({
-      where: { id },
-      include: {
-        user: { select: { id: true, nom: true, prenom: true, codeAcces: true } },
-        moto: true,
-      },
-    });
-    if (!course) throw new NotFoundException(`Course #${id} non trouvée`);
+  async findOne(actor: AuthUser, id: string) {
+    const course = await this.prisma.course.findFirst({ where: { id, user: userScope(actor) }, include: DETAILS });
+    if (!course) throw new NotFoundException('Course introuvable');
     return course;
   }
 
-  async create(data: { depart: string; arrivee: string; prix: number; userId: string; motoId?: string }) {
-    if (!data.userId) throw new Error('userId est requis');
+  async create(actor: AuthUser, dto: CreateCourseDto) {
+    const type = dto.type ?? 'NORMALE';
+    if (dto.motoId) {
+      const moto = await this.prisma.moto.findFirst({
+        where: { id: dto.motoId, flotteId: actor.flotteId ?? '' },
+        select: { id: true },
+      });
+      if (!moto) throw new BadRequestException("Cette moto n'appartient pas à votre flotte");
+    }
 
     const course = await this.prisma.course.create({
       data: {
-        depart: data.depart,
-        arrivee: data.arrivee,
-        prix: data.prix,
+        type,
+        depart: dto.depart || 'Non précisé',
+        arrivee: dto.arrivee || 'Non précisé',
+        distance: dto.distance,
+        prix: await this.calculerPrix(type, dto),
+        // Le chauffeur enregistre sa course une fois arrivé.
+        statut: 'TERMINE',
         dateCourse: new Date(),
-        user: { connect: { id: data.userId } },
-        ...(data.motoId ? { moto: { connect: { id: data.motoId } } } : {}),
+        userId: actor.id,
+        motoId: dto.motoId,
       },
-      include: {
-        user: { select: { id: true, nom: true, prenom: true, codeAcces: true } },
-        moto: true,
-      },
+      include: DETAILS,
     });
-
-    // 🆕 Logger l'action
     await this.prisma.log.create({
-      data: {
-        action: 'COURSE_CREATED',
-        details: `Course ${course.depart} → ${course.arrivee} (${course.prix} Ar) par ${course.user.nom} ${course.user.prenom}`,
-        userId: data.userId,
-      }
+      data: { action: 'COURSE_CREATED', details: `Course de ${course.prix} Ar (${course.depart} → ${course.arrivee})`, userId: actor.id },
     });
-
-    console.log(`✅ Course créée : ${course.depart} → ${course.arrivee} (${course.prix} Ar)`);
     return course;
   }
 
-  async getTodayCourses(userId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+  getTodayCourses(actor: AuthUser) {
     return this.prisma.course.findMany({
-      where: { userId, dateCourse: { gte: today, lt: tomorrow } },
-      include: { moto: true },
+      where: { user: userScope(actor), dateCourse: { gte: startOfDay() } },
+      include: DETAILS,
       orderBy: { dateCourse: 'desc' },
     });
   }
 
-  async getStats(userId: string, startDate?: Date, endDate?: Date) {
-    const where: any = { userId };
-    if (startDate && endDate) where.dateCourse = { gte: startDate, lte: endDate };
+  async getStats(actor: AuthUser, start?: Date, end?: Date) {
     const courses = await this.prisma.course.findMany({
-      where,
+      where: { user: userScope(actor), dateCourse: { gte: start, lte: end } },
       select: { prix: true, statut: true },
     });
+    const nombre = (...statuts: string[]) => courses.filter((c) => statuts.includes(c.statut)).length;
     return {
       totalCourses: courses.length,
       totalMontant: courses.reduce((s, c) => s + c.prix, 0),
-      coursesTerminees: courses.filter(c => c.statut === 'TERMINE').length,
-      coursesEnCours: courses.filter(c => c.statut === 'EN_COURS').length,
-      coursesAnnulees: courses.filter(c => c.statut === 'ANNULE').length,
+      coursesTerminees: nombre('TERMINE'),
+      coursesEnCours: nombre('EN_COURS'),
+      coursesAnnulees: nombre('ANNULEE', 'ANNULE'),
     };
+  }
+
+  /** Les tarifs viennent des paramètres, jamais du téléphone, dès que le calcul est possible. */
+  private async calculerPrix(type: string, dto: CreateCourseDto): Promise<number> {
+    const p = await this.parametres.findAll();
+    if (type === 'LOCATION_JOURNALIERE') return p.tarifLocationJournaliere;
+    if (type === 'NORMALE' && dto.distance) return Math.round(p.prixBaseKm + dto.distance * p.prixParKm);
+    if (!dto.prix) throw new BadRequestException('Le montant est obligatoire');
+    return dto.prix;
   }
 }

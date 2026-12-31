@@ -1,66 +1,37 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { AuthUser } from '../common/auth';
 import { CommandesService } from './commandes.service';
-import { PrismaService } from '../prisma/prisma.service';
+
+const gerant = { id: 'g1', role: 'GERANT_COOP', cooperativeId: 'coop1' } as AuthUser;
 
 describe('CommandesService', () => {
-  let service: CommandesService;
-
-  const mockPrisma = {
-    commande: {
-      findMany: jest.fn(),
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
-    },
+  const prisma: any = {
+    commande: { findMany: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+    user: { findFirst: jest.fn() },
+    vehicule: { findFirst: jest.fn() },
   };
+  const service = new CommandesService(prisma);
+  beforeEach(() => jest.resetAllMocks());
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        CommandesService,
-        { provide: PrismaService, useValue: mockPrisma },
-      ],
-    }).compile();
-
-    service = module.get<CommandesService>(CommandesService);
+  it('limite la liste à la coopérative du gérant', async () => {
+    await service.findAll(gerant);
+    expect(prisma.commande.findMany.mock.calls[0][0].where).toEqual({ user: { cooperativeId: 'coop1' } });
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  it('refuse une commande hors périmètre', async () => {
+    prisma.commande.findFirst.mockResolvedValue(null);
+    await expect(service.update(gerant, 'x', { statut: 'EN_COURS' })).rejects.toThrow(NotFoundException);
+    expect(prisma.commande.update).not.toHaveBeenCalled();
   });
 
-  describe('findAll', () => {
-    it('should return all commandes', async () => {
-      const mockCommandes = [
-        { id: '1', reference: 'CMD-001', statut: 'EN_ATTENTE' },
-        { id: '2', reference: 'CMD-002', statut: 'LIVREE' },
-      ];
-
-      mockPrisma.commande.findMany.mockResolvedValue(mockCommandes);
-
-      const result = await service.findAll();
-      expect(result).toEqual(mockCommandes);
-      expect(mockPrisma.commande.findMany).toHaveBeenCalled();
-    });
+  it("refuse un livreur d'une autre structure", async () => {
+    prisma.user.findFirst.mockResolvedValue(null);
+    await expect(service.create(gerant, { prix: 100, userId: 'autre' })).rejects.toThrow(BadRequestException);
   });
 
-  describe('findOne', () => {
-    it('should return a single commande', async () => {
-      const mockCommande = { id: '1', reference: 'CMD-001' };
-      mockPrisma.commande.findUnique.mockResolvedValue(mockCommande);
-
-      const result = await service.findOne('1');
-      expect(result).toEqual(mockCommande);
-    });
-  });
-
-  describe('update', () => {
-    it('should update commande statut', async () => {
-      const mockUpdated = { id: '1', statut: 'EN_COURS' };
-      mockPrisma.commande.update.mockResolvedValue(mockUpdated);
-
-      const result = await service.update('1', { statut: 'EN_COURS' });
-      expect(result.statut).toBe('EN_COURS');
-    });
+  it('met à jour le statut', async () => {
+    prisma.commande.findFirst.mockResolvedValue({ id: '1' });
+    prisma.commande.update.mockResolvedValue({ id: '1', statut: 'EN_COURS' });
+    expect((await service.update(gerant, '1', { statut: 'EN_COURS' })).statut).toBe('EN_COURS');
   });
 });

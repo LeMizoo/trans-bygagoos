@@ -1,5 +1,5 @@
 import { Home, ClipboardList, DollarSign, BarChart3, User } from 'lucide-react';
-import type { Page } from '../stores/authStore';
+import { useAuth, type Page } from '../stores/authStore';
 
 interface BottomNavProps {
   current: Page;
@@ -10,13 +10,14 @@ const tabs: { key: Page; label: string; icon: any; main?: boolean }[] = [
   { key: 'courses',    label: 'Courses',     icon: ClipboardList },
   { key: 'stats',      label: 'Stats',       icon: BarChart3 },
   { key: 'accueil',    label: 'Accueil',     icon: Home, main: true },
-  { key: 'versements', label: 'Versements',  icon: DollarSign },
+  { key: 'versements', label: 'Finances',  icon: DollarSign },
   { key: 'profil',     label: 'Profil',      icon: User },
 ];
 
 export default function BottomNav({ current, onChange }: BottomNavProps) {
+  const { estLivreur } = useAuth();
   return (
-    <nav className="bottom-nav">
+    <nav className="bottom-nav" aria-label="Navigation principale">
       <div className="nav-items" style={{ overflowX: 'auto', justifyContent: 'center', gap: 2, padding: '0 4px' }}>
         {tabs.map(t => (
           <button
@@ -30,7 +31,7 @@ export default function BottomNav({ current, onChange }: BottomNavProps) {
             ) : (
               <t.icon size={16} />
             )}
-            <span className="nav-label">{t.label}</span>
+            <span className="nav-label">{t.key === 'courses' && estLivreur ? 'Livraisons' : t.label}</span>
           </button>
         ))}
       </div>

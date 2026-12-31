@@ -45,7 +45,7 @@ export const LoginPage = () => {
                   type="email" value={email} onChange={(e) => setEmail(e.target.value)}
                   required
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                  placeholder="admin@bygagoos.com"
+                  placeholder="vous@exemple.mg" autoComplete="username"
                 />
               </div>
             </div>
@@ -58,9 +58,9 @@ export const LoginPage = () => {
                   type={showPwd ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)}
                   required
                   className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                  placeholder="••••••••"
+                  placeholder="••••••••" autoComplete="current-password"
                 />
-                <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                <button type="button" aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onClick={() => setShowPwd(!showPwd)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                   {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>

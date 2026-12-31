@@ -3,7 +3,7 @@
   publish = "apps/mobile-pwa/dist"
 
 [build.environment]
-  NODE_VERSION = "18"
+  NODE_VERSION = "22"
   VITE_API_URL = "https://trans-bygagoos-api.onrender.com/api"
 
 [[redirects]]

@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, CheckCircle, Bike, Package } from 'lucide-react';
-import { api } from '../../api/client';
+import { api, messageErreur } from '../../api/client';
 
 export const RegisterPage = () => {
-  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -30,19 +29,13 @@ export const RegisterPage = () => {
       await api.post('/auth/register', {
         email: form.email,
         password: form.password,
-        nom: `${form.prenom} ${form.nom}`,
-        role: 'ADMIN_COOP',
+        prenom: form.prenom,
+        nom: form.nom,
+        activite: form.appType,
       });
-      // Rediriger vers la bonne app selon le choix
-      if (form.appType === 'flotte') {
-        window.location.href = 'https://trans-bygagoos-flotte.netlify.app/login';
-      } else if (form.appType === 'coop') {
-        window.location.href = 'https://trans-bygagoos-coop.netlify.app/login';
-      } else {
-        navigate('/login');
-      }
+      setStep(3);
     } catch (err: any) {
-      setError(err.response?.data?.message || "Erreur lors de l'inscription");
+      setError(messageErreur(err, "L'inscription a échoué."));
     } finally {
       setLoading(false);
     }
@@ -59,7 +52,7 @@ export const RegisterPage = () => {
           <div className="text-center mb-6">
             <img src="/assets/logo/b-trans.png" alt="Trans ByGagoos" className="w-16 h-16 mx-auto mb-3 object-contain" />
             <h1 className="text-2xl font-bold text-gray-900">Inscription</h1>
-            <p className="text-gray-500 mt-1">Créez votre compte gratuitement</p>
+            <p className="text-gray-500 mt-1">Demandez l'ouverture de votre espace</p>
           </div>
 
           {/* Étapes */}
@@ -121,9 +114,10 @@ export const RegisterPage = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
                 <div className="relative">
-                  <input type={showPwd ? 'text' : 'password'} name="password" value={form.password} onChange={handleChange} required minLength={6}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none pr-10" placeholder="••••••••" />
+                  <input type={showPwd ? 'text' : 'password'} name="password" value={form.password} onChange={handleChange} required minLength={8} autoComplete="new-password"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none pr-10" placeholder="8 caractères minimum" />
                   <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                    <span className="sr-only">{showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}</span>
                     {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
@@ -133,9 +127,23 @@ export const RegisterPage = () => {
 
               <button type="submit" disabled={loading}
                 className="w-full bg-indigo-600 text-white py-3 rounded-xl font-medium hover:bg-indigo-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2">
-                {loading ? 'Inscription...' : 'Créer mon compte'} <CheckCircle size={18} />
+                {loading ? 'Envoi...' : 'Envoyer ma demande'} <CheckCircle size={18} />
               </button>
             </form>
+          )}
+
+          {step === 3 && (
+            <div role="status" className="text-center space-y-3">
+              <CheckCircle size={44} className="mx-auto text-green-500" />
+              <p className="font-semibold text-gray-900">Votre demande est enregistrée.</p>
+              <p className="text-sm text-gray-600">
+                Un administrateur va la vérifier et rattacher votre compte à votre {form.appType === 'coop' ? 'coopérative' : 'flotte'}.
+                Vous pourrez ensuite vous connecter avec votre adresse email.
+              </p>
+              <a href={form.appType === 'coop' ? 'https://coop-bygagoos.pages.dev' : 'https://flotte-bygagoos.pages.dev'} className="inline-block text-indigo-600 font-medium hover:underline">
+                Aller à mon espace
+              </a>
+            </div>
           )}
 
           <p className="mt-6 text-center text-sm text-gray-500">

@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { DollarSign, Check, X, Clock, User, Calendar } from 'lucide-react';
-import { api } from '../api/client';
+import { api, messageErreur } from '../api/client';
+
+const echec = (setMsg: any) => (err: unknown) => setMsg({ ok: false, texte: messageErreur(err) });
 
 export function VersementsPage() {
   const [versements, setVersements] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; texte: string } | null>(null);
 
   function loadVersements() {
     api.get('/versements').then(function(res) {
@@ -17,19 +19,20 @@ export function VersementsPage() {
 
   function valider(id: string) {
     api.put('/versements/' + id, { statut: 'VALIDE' }).then(function() {
-      setMsg('✅ Versement accepté - Notification envoyée au chauffeur');
+      setMsg({ ok: true, texte: 'Versement accepté. Le chauffeur a été prévenu.' });
       loadVersements();
-      setTimeout(function() { setMsg(''); }, 3000);
-    });
+      setTimeout(function() { setMsg(null); }, 3000);
+    }).catch(echec(setMsg));
   }
 
   function refuser(id: string) {
-    var motif = prompt('Motif du refus :');
-    api.put('/versements/' + id, { statut: 'REFUSE', commentaire: motif || '' }).then(function() {
-      setMsg('❌ Versement refusé');
+    var motif = prompt('Motif du refus (transmis au chauffeur) :');
+    if (motif === null) return;
+    api.put('/versements/' + id, { statut: 'REFUSE', commentaire: motif }).then(function() {
+      setMsg({ ok: true, texte: 'Versement refusé. Le chauffeur a été prévenu.' });
       loadVersements();
-      setTimeout(function() { setMsg(''); }, 3000);
-    });
+      setTimeout(function() { setMsg(null); }, 3000);
+    }).catch(echec(setMsg));
   }
 
   var enAttente = versements.filter(function(v: any) { return !v.statut || v.statut === 'EN_ATTENTE'; });
@@ -41,16 +44,16 @@ export function VersementsPage() {
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto">
       <div className="mb-6">
-        <h2 className="text-3xl font-bold">💵 Demandes de versement</h2>
-        <p className="text-gray-500">{enAttente.length} en attente · {valides.length} validé(s) · Total: {total.toLocaleString()} Ar</p>
+        <h2 className="text-3xl font-bold">Demandes de versement</h2>
+        <p className="text-gray-500">{enAttente.length} en attente · {valides.length} validé(s) · Total : {total.toLocaleString()} Ar</p>
       </div>
 
-      {msg && <div className={'mb-4 p-3 rounded-xl ' + (msg.startsWith('✅') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700')}>{msg}</div>}
+      {msg && <div className={'mb-4 p-3 rounded-xl ' + (msg.ok ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700')}>{msg.texte}</div>}
 
       {versements.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border">
           <DollarSign size={48} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-400">Aucune demande de versement</p>
+          <p className="text-gray-400">Aucune demande pour le moment</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -64,9 +67,9 @@ export function VersementsPage() {
                   </div>
                   <div>
                     <div className="font-bold text-green-600">+{(v.montant || 0).toLocaleString()} Ar</div>
-                    <div className="text-sm text-gray-500">{v.mode || 'N/A'} · {v.reference || 'N/A'}</div>
+                    <div className="text-sm text-gray-500">{v.mode || 'Non renseigné'} · {v.reference || 'Non renseigné'}</div>
                     <div className="text-xs text-gray-400 flex items-center gap-1">
-                      <User size={12} /> {v.user?.nom || 'N/A'} · <Calendar size={12} /> {v.date ? new Date(v.date).toLocaleDateString('fr') : 'N/A'}
+                      <User size={12} /> {v.user?.nom || 'Non renseigné'} · <Calendar size={12} /> {v.date ? new Date(v.date).toLocaleDateString('fr') : 'Non renseigné'}
                     </div>
                   </div>
                 </div>

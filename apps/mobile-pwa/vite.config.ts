@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: 'ByGagoos Ride',
         short_name: 'ByGagoos Ride',
-        description: 'ByGagoos Ride - Votre chauffeur à Madagascar',
+        description: "L'application des chauffeurs et livreurs ByGagoos",
         theme_color: '#1a1a2e',
         background_color: '#ffffff',
         display: 'standalone',
@@ -23,5 +23,5 @@ export default defineConfig({
       }
     })
   ],
-  server: { port: 5174 }
+  server: { port: 5176 }
 })

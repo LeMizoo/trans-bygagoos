@@ -47,7 +47,7 @@ export function AssistancePage() {
                 </div>
                 {t.reponse && (
                   <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded text-sm">
-                    💬 Réponse: {t.reponse}
+                    Réponse: {t.reponse}
                   </div>
                 )}
               </div>

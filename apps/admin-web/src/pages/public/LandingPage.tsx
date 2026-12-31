@@ -3,19 +3,19 @@ import { useNavigate } from 'react-router-dom';
 import { Bike, Users, BarChart3, Shield, ArrowRight, Menu, X, ChevronLeft, ChevronRight, Package, Globe, Smartphone, ChevronDown } from 'lucide-react';
 
 const slides = [
-  { image: '/assets/photos/flotte-01.png', title: '🏍️ Ny asa tsy mba vintana, fa fitsirihana', subtitle: 'Le succès dépend de votre persévérance.' },
-  { image: '/assets/photos/flotte-02.png', title: '🛺 Aleo very tsiky toy izay very hiky', subtitle: 'Protégez votre activité avec Trans ByGagoos.' },
-  { image: '/assets/photos/flotte-03.png', title: '🚗 Votre flotte, votre fierté', subtitle: 'Rejoignez les 50+ flottes qui nous font confiance.' },
-  { image: '/assets/photos/flotte-motos.jpg', title: '🏍️ Mieux vaut être seul que mal accompagné', subtitle: 'Gérez motos, voitures et bus en un seul endroit.' },
+  { image: '/assets/photos/flotte-01.png', title: 'Ny asa tsy mba vintana, fa fitsirihana', subtitle: 'Le succès dépend de votre persévérance.' },
+  { image: '/assets/photos/flotte-02.png', title: 'Aleo very tsiky toy izay very hiky', subtitle: 'Protégez votre activité avec Trans ByGagoos.' },
+  { image: '/assets/photos/flotte-03.png', title: 'Votre flotte, votre fierté', subtitle: 'Motos, chauffeurs et recettes réunis au même endroit.' },
+  { image: '/assets/photos/flotte-motos.jpg', title: 'Mieux vaut être seul que mal accompagné', subtitle: 'Gérez motos, voitures et bus en un seul endroit.' },
   { image: '/assets/photos/yamaha-cygnus.jpg', title: 'Yamaha Cygnus C1 ByGagoos', subtitle: 'La moto idéale pour vos chauffeurs.' },
-  { image: '/assets/photos/taxi-motos.jpg', title: '🚕 Ny fianarana no lova tsara indrindra', subtitle: 'Le savoir est le meilleur héritage.' },
+  { image: '/assets/photos/taxi-motos.jpg', title: 'Ny fianarana no lova tsara indrindra', subtitle: 'Le savoir est le meilleur héritage.' },
 ];
 
 const apps = [
   { icon: Globe, title: 'Trans ByGagoos', desc: 'Supervisez toutes les flottes et coopératives', url: '/login', color: 'bg-indigo-500' },
   { icon: Bike, title: 'Ma Flotte ByGagoos', desc: 'Gérez votre flotte de taxi-motos et chauffeurs', url: 'https://flotte-bygagoos.pages.dev', color: 'bg-orange-500' },
   { icon: Package, title: 'Coop Express ByGagoos', desc: 'Livraison de nourriture, colis, électroménager', url: 'https://coop-bygagoos.pages.dev', color: 'bg-green-500' },
-  { icon: Smartphone, title: 'Livreur ByGagoos', desc: 'Application mobile pour les livreurs', url: 'https://drivers-bygagoos.pages.dev', color: 'bg-purple-500' },
+  { icon: Smartphone, title: 'Livreur ByGagoos', desc: 'Application mobile pour les chauffeurs et livreurs', url: 'https://drivers-bygagoos.pages.dev', color: 'bg-purple-500' },
 ];
 
 export const LandingPage = () => {
@@ -55,16 +55,16 @@ export const LandingPage = () => {
                 </button>
                 {loginMenuOpen && (
                   <div className="absolute top-full mt-2 right-0 bg-white rounded-xl shadow-xl py-2 min-w-[200px] z-50">
-                    <a href="https://flotte-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-gray-700 hover:bg-orange-50 text-sm">🏍️ Gérant Flotte</a>
-                    <a href="https://coop-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-gray-700 hover:bg-green-50 text-sm">📦 Gérant Coop</a>
-                    <a href="https://drivers-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-gray-700 hover:bg-purple-50 text-sm">📱 Livreur</a>
+                    <a href="https://flotte-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-gray-700 hover:bg-orange-50 text-sm">Gérant Flotte</a>
+                    <a href="https://coop-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-gray-700 hover:bg-green-50 text-sm">Gérant Coop</a>
+                    <a href="https://drivers-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-gray-700 hover:bg-purple-50 text-sm">Chauffeur ou livreur</a>
                   </div>
                 )}
               </div>
               
               <button onClick={() => navigate('/register')} className="bg-white text-indigo-600 px-5 py-2 rounded-xl font-medium hover:bg-white/90 transition-all hover-scale">Inscription</button>
             </div>
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-2 text-white">
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Menu" className="md:hidden p-2 text-white">
               {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
@@ -73,9 +73,9 @@ export const LandingPage = () => {
           <div className="md:hidden bg-black/80 backdrop-blur-sm px-4 py-4 space-y-3">
             <a href="#apps" className="block text-white py-2">Applications</a>
             <a href="#features" className="block text-white py-2">Fonctionnalités</a>
-            <a href="https://flotte-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block text-white py-2">🏍️ Connexion Flotte</a>
-            <a href="https://coop-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block text-white py-2">📦 Connexion Coop</a>
-            <a href="https://drivers-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block text-white py-2">📱 Connexion Livreur</a>
+            <a href="https://flotte-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block text-white py-2">Connexion Flotte</a>
+            <a href="https://coop-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block text-white py-2">Connexion Coop</a>
+            <a href="https://drivers-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="block text-white py-2">Connexion chauffeur ou livreur</a>
             <button onClick={() => navigate('/register')} className="block w-full bg-indigo-600 text-white text-center py-3 rounded-xl font-medium">Inscription</button>
           </div>
         )}
@@ -97,18 +97,18 @@ export const LandingPage = () => {
               <p className="text-lg text-white/80 mb-10 animate-fade-in-up">{slides[currentSlide].subtitle}</p>
               <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up">
                 <button onClick={() => navigate('/register')} className="bg-indigo-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-indigo-700 hover-scale flex items-center justify-center gap-2">
-                  Commencer gratuitement <ArrowRight size={20} />
+                  Demander un accès <ArrowRight size={20} />
                 </button>
                 <a href="#apps" className="border-2 border-white/30 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/10 text-center">Nos applications</a>
               </div>
             </div>
           </div>
         </div>
-        <button onClick={() => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)} className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/30 text-white p-3 rounded-full"><ChevronLeft size={24} /></button>
-        <button onClick={() => setCurrentSlide((prev) => (prev + 1) % slides.length)} className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/30 text-white p-3 rounded-full"><ChevronRight size={24} /></button>
+        <button onClick={() => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)} aria-label="Image précédente" className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/30 text-white p-3 rounded-full"><ChevronLeft size={24} /></button>
+        <button onClick={() => setCurrentSlide((prev) => (prev + 1) % slides.length)} aria-label="Image suivante" className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/30 text-white p-3 rounded-full"><ChevronRight size={24} /></button>
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3">
           {slides.map((_, i) => (
-            <button key={i} onClick={() => setCurrentSlide(i)} className={`h-2.5 rounded-full transition-all ${i === currentSlide ? 'bg-indigo-500 w-10' : 'bg-white/30 w-2.5'}`} />
+            <button key={i} aria-label={`Image ${i + 1}`} onClick={() => setCurrentSlide(i)} className={`h-2.5 rounded-full transition-all ${i === currentSlide ? 'bg-indigo-500 w-10' : 'bg-white/30 w-2.5'}`} />
           ))}
         </div>
       </section>
@@ -138,10 +138,10 @@ export const LandingPage = () => {
             {[
               { icon: Bike, title: 'Tous véhicules', desc: 'Motos, voitures, camionnettes.' },
               { icon: Users, title: 'Chauffeurs & Livreurs', desc: 'Créez des comptes, suivez les performances.' },
-              { icon: BarChart3, title: 'Dashboard complet', desc: 'Revenus, dépenses, statistiques en temps réel.' },
-              { icon: Package, title: 'Livraisons', desc: 'Commandes, assignation automatique, suivi en direct.' },
+              { icon: BarChart3, title: 'Tableau de bord', desc: 'Revenus, dépenses et statistiques.' },
+              { icon: Package, title: 'Livraisons', desc: 'Commandes, livreurs et statuts au même endroit.' },
               { icon: Shield, title: 'Sécurisé', desc: 'Données protégées, accès sécurisé par rôle.' },
-              { icon: Smartphone, title: 'Mobile First', desc: 'App PWA pour les livreurs, utilisable partout.' },
+              { icon: Smartphone, title: 'Pensé pour le mobile', desc: 'Une application légère pour les chauffeurs et livreurs.' },
             ].map((f, i) => (
               <div key={i} className="card-hover bg-gray-50 p-6 rounded-2xl border transition-all">
                 <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center mx-auto mb-4"><f.icon size={24} className="text-indigo-600" /></div>
@@ -155,12 +155,12 @@ export const LandingPage = () => {
 
       <section className="py-20 bg-indigo-600 text-center">
         <h2 className="text-3xl font-bold text-white mb-4">Prêt à lancer votre flotte ?</h2>
-        <p className="text-xl text-indigo-100 mb-8">Rejoignez Trans ByGagoos et commencez gratuitement.</p>
-        <button onClick={() => navigate('/register')} className="inline-flex items-center px-8 py-4 text-lg font-medium text-indigo-600 bg-white rounded-xl hover:bg-gray-100">Commencer gratuitement <ArrowRight className="ml-2" /></button>
+        <p className="text-xl text-indigo-100 mb-8">Envoyez votre demande : nous préparons votre espace.</p>
+        <button onClick={() => navigate('/register')} className="inline-flex items-center px-8 py-4 text-lg font-medium text-indigo-600 bg-white rounded-xl hover:bg-gray-100">Demander un accès <ArrowRight className="ml-2" /></button>
       </section>
 
       <footer className="bg-gray-900 text-gray-400 py-8 text-center">
-        <p>© 2026 Trans ByGagoos - Ensemble pour la famille Gagoos ❤️</p>
+        <p>© {new Date().getFullYear()} Trans ByGagoos - Ensemble pour la famille Gagoos</p>
       </footer>
     </div>
   );

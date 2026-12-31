@@ -1,79 +1,60 @@
-import { Controller, Get, Post, Put, Body, Param, Query, UseGuards, Request, Delete } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { ADMINS, AuthUser, CurrentUser, GERANTS, Roles } from '../common/auth';
+import { parseLimit } from '../common/query';
+import { BroadcastNotificationDto, BulkNotificationDto, CreateNotificationDto } from './notifications.dto';
 import { NotificationsService } from './notifications.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('notifications')
-@UseGuards(JwtAuthGuard)
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
+  /** Chacun consulte ses propres notifications. */
   @Get()
-  async findAll(
-    @Request() req,
-    @Query('onlyUnread') onlyUnread?: string,
-  ) {
-    // Les chauffeurs/livreurs ne voient que leurs notifications
-    if (['CHAUFFEUR', 'LIVREUR'].includes(req.user.role)) {
-      return this.notificationsService.findAll(req.user.id, onlyUnread === 'true');
-    }
-    // Les admins peuvent tout voir
-    return this.notificationsService.findAll(undefined, onlyUnread === 'true');
+  findAll(@CurrentUser() user: AuthUser, @Query('onlyUnread') onlyUnread?: string) {
+    return this.notificationsService.findAll(user.id, onlyUnread === 'true');
   }
 
   @Get('count')
-  async getUnreadCount(@Request() req) {
-    return {
-      count: await this.notificationsService.getUnreadCount(req.user.id),
-    };
+  async getUnreadCount(@CurrentUser() user: AuthUser) {
+    return { count: await this.notificationsService.getUnreadCount(user.id) };
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.notificationsService.findOne(id);
+  findOne(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.notificationsService.findOne(user, id);
   }
 
+  @Roles(...ADMINS, ...GERANTS)
   @Post()
-  async create(@Body() body: {
-    titre: string;
-    message: string;
-    type: 'INFO' | 'WARNING' | 'URGENT' | 'SUCCESS';
-    userId: string;
-  }) {
-    return this.notificationsService.create(body);
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateNotificationDto) {
+    return this.notificationsService.envoyer(user, dto, { ids: [dto.userId] });
   }
 
+  @Roles(...ADMINS, ...GERANTS)
   @Post('bulk')
-  async sendToMultiple(@Body() body: {
-    titre: string;
-    message: string;
-    type: 'INFO' | 'WARNING' | 'URGENT' | 'SUCCESS';
-    userIds: string[];
-  }) {
-    return this.notificationsService.sendToMultipleUsers(body);
+  sendToMultiple(@CurrentUser() user: AuthUser, @Body() dto: BulkNotificationDto) {
+    return this.notificationsService.envoyer(user, dto, { ids: dto.userIds });
   }
 
+  @Roles(...ADMINS, ...GERANTS)
   @Post('broadcast')
-  async sendToAllByRole(@Body() body: {
-    titre: string;
-    message: string;
-    type: 'INFO' | 'WARNING' | 'URGENT' | 'SUCCESS';
-    role: string;
-  }) {
-    return this.notificationsService.sendToAllByRole(body);
-  }
-
-  @Put(':id/read')
-  async markAsRead(@Param('id') id: string) {
-    return this.notificationsService.markAsRead(id);
+  sendToAllByRole(@CurrentUser() user: AuthUser, @Body() dto: BroadcastNotificationDto) {
+    return this.notificationsService.envoyer(user, dto, { role: dto.role });
   }
 
   @Put('read-all')
-  async markAllAsRead(@Request() req) {
-    return this.notificationsService.markAllAsRead(req.user.id);
+  markAllAsRead(@CurrentUser() user: AuthUser) {
+    return this.notificationsService.markAllAsRead(user.id);
   }
 
+  @Put(':id/read')
+  markAsRead(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.notificationsService.markAsRead(user.id, id);
+  }
+
+  @Roles(...ADMINS)
   @Delete('cleanup')
-  async deleteOld(@Query('days') days?: number) {
-    return this.notificationsService.deleteOld(days || 30);
+  deleteOld(@Query('days') days?: string) {
+    return this.notificationsService.deleteOld(parseLimit(days, 30, 3650));
   }
 }

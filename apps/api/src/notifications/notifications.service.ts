@@ -1,4 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { AuthUser } from '../common/auth';
+import { userScope } from '../common/scope';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -26,9 +28,9 @@ export class NotificationsService {
     });
   }
 
-  async findOne(id: string) {
-    const notification = await this.prisma.notification.findUnique({
-      where: { id },
+  async findOne(actor: AuthUser, id: string) {
+    const notification = await this.prisma.notification.findFirst({
+      where: { id, user: userScope(actor) },
       include: {
         user: {
           select: {
@@ -39,7 +41,7 @@ export class NotificationsService {
         }
       }
     });
-    if (!notification) throw new NotFoundException('Notification non trouvée');
+    if (!notification) throw new NotFoundException('Notification introuvable');
     return notification;
   }
 
@@ -49,99 +51,29 @@ export class NotificationsService {
     });
   }
 
-  async create(data: {
-    titre: string;
-    message: string;
-    type: 'INFO' | 'WARNING' | 'URGENT' | 'SUCCESS';
-    userId: string;
-  }) {
-    const notification = await this.prisma.notification.create({
-      data: {
-        titre: data.titre,
-        message: data.message,
-        type: data.type,
-        userId: data.userId,
+  /** N'envoie qu'aux membres visibles par l'expéditeur. */
+  async envoyer(actor: AuthUser, data: { titre: string; message: string; type: string }, cible: { ids?: string[]; role?: string }) {
+    const destinataires = await this.prisma.user.findMany({
+      where: {
+        AND: [
+          userScope(actor),
+          cible.ids ? { id: { in: cible.ids } } : { role: cible.role, statut: 'ACTIF' },
+        ],
       },
-      include: {
-        user: {
-          select: {
-            id: true,
-            nom: true,
-            prenom: true,
-          }
-        }
-      }
-    });
-
-    console.log(`🔔 Notification envoyée à ${notification.user.nom} ${notification.user.prenom}: ${data.titre}`);
-    return notification;
-  }
-
-  async sendToMultipleUsers(data: {
-    titre: string;
-    message: string;
-    type: 'INFO' | 'WARNING' | 'URGENT' | 'SUCCESS';
-    userIds: string[];
-  }) {
-    const notifications = [];
-
-    for (const userId of data.userIds) {
-      const notification = await this.prisma.notification.create({
-        data: {
-          titre: data.titre,
-          message: data.message,
-          type: data.type,
-          userId,
-        },
-        include: {
-          user: {
-            select: {
-              id: true,
-              nom: true,
-              prenom: true,
-            }
-          }
-        }
-      });
-      notifications.push(notification);
-    }
-
-    console.log(`🔔 Notification envoyée à ${data.userIds.length} utilisateurs: ${data.titre}`);
-    return {
-      message: `Notification envoyée à ${data.userIds.length} utilisateurs`,
-      count: data.userIds.length,
-      notifications,
-    };
-  }
-
-  async sendToAllByRole(data: {
-    titre: string;
-    message: string;
-    type: 'INFO' | 'WARNING' | 'URGENT' | 'SUCCESS';
-    role: string;
-  }) {
-    const users = await this.prisma.user.findMany({
-      where: { role: data.role, statut: 'ACTIF' },
       select: { id: true },
     });
+    if (!destinataires.length) throw new BadRequestException('Aucun destinataire trouvé dans votre structure');
 
-    const userIds = users.map(u => u.id);
-
-    return this.sendToMultipleUsers({
-      titre: data.titre,
-      message: data.message,
-      type: data.type,
-      userIds,
+    const { count } = await this.prisma.notification.createMany({
+      data: destinataires.map(({ id }) => ({ titre: data.titre, message: data.message, type: data.type, userId: id })),
     });
+    return { count, message: `Notification envoyée à ${count} personne${count > 1 ? 's' : ''}` };
   }
 
-  async markAsRead(id: string) {
-    const notification = await this.prisma.notification.update({
-      where: { id },
-      data: { lu: true },
-    });
-
-    return notification;
+  async markAsRead(userId: string, id: string) {
+    const { count } = await this.prisma.notification.updateMany({ where: { id, userId }, data: { lu: true } });
+    if (!count) throw new NotFoundException('Notification introuvable');
+    return { id, lu: true };
   }
 
   async markAllAsRead(userId: string) {

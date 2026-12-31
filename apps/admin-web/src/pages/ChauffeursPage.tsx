@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Users, Search, Bike, Phone, MapPin, CheckCircle, XCircle } from 'lucide-react';
+import { Users, Search, Bike, Phone, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../api/client';
 
@@ -36,7 +36,7 @@ export function ChauffeursPage() {
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">👤 Chauffeurs</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Chauffeurs</h2>
           <p className="text-gray-500 mt-1">{chauffeurs.length} chauffeur(s) trouvé(s)</p>
         </div>
         <div className="relative">
@@ -76,13 +76,13 @@ export function ChauffeursPage() {
                 <span className={`px-2 py-1 rounded-full text-xs font-bold ${
                   c.statut === 'ACTIF' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                 }`}>
-                  {c.statut === 'ACTIF' ? '✅ Actif' : '❌ Inactif'}
+                  {c.statut === 'ACTIF' ? 'Actif' : 'Inactif'}
                 </span>
               </div>
 
               <div className="space-y-2 text-sm text-gray-500">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs">📧</span> {c.email || 'N/A'}
+                  <Mail size={14} /> {c.email || 'Non renseigné'}
                 </div>
                 {c.telephone && (
                   <div className="flex items-center gap-2">
@@ -101,11 +101,6 @@ export function ChauffeursPage() {
                 )}
               </div>
 
-              {c.pin && (
-                <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                  <span className="text-xs text-gray-400">🔑 PIN: <span className="font-mono font-bold">{c.pin}</span></span>
-                </div>
-              )}
             </div>
           ))}
         </div>

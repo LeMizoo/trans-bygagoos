@@ -1,69 +1,59 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuthUser, STAFF } from '../common/auth';
+import { USER_PUBLIC } from '../common/scope';
+import { CreateStructureDto } from './coop.dto';
 import { PrismaService } from '../prisma/prisma.service';
+
+const FLOTTE = {
+  users: { select: USER_PUBLIC },
+  motos: true,
+  _count: { select: { users: true, motos: true } },
+};
+const COOP = {
+  users: { select: USER_PUBLIC },
+  vehicules: true,
+  _count: { select: { users: true, vehicules: true } },
+};
 
 @Injectable()
 export class CoopService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  // Flottes
-  async findAllFlottes() {
-    return this.prisma.flotte.findMany({
-      include: {
-        users: true,
-        motos: true,
-        _count: {
-          select: { users: true, motos: true }
-        }
-      }
-    });
+  findAllFlottes(actor: AuthUser) {
+    return this.prisma.flotte.findMany({ where: this.scope(actor, actor.flotteId), include: FLOTTE });
   }
 
-  async findOneFlotte(id: string) {
-    return this.prisma.flotte.findUnique({
-      where: { id },
-      include: {
-        users: true,
-        motos: true,
-      }
+  async findOneFlotte(actor: AuthUser, id: string) {
+    const flotte = await this.prisma.flotte.findFirst({
+      where: { AND: [{ id }, this.scope(actor, actor.flotteId)] },
+      include: FLOTTE,
     });
+    if (!flotte) throw new NotFoundException('Flotte introuvable');
+    return flotte;
   }
 
-  // Coops
-  async findAll() {
-    return this.prisma.cooperative.findMany({
-      include: {
-        users: true,
-        vehicules: true,
-        _count: {
-          select: { users: true, vehicules: true }
-        }
-      }
-    });
+  findAll(actor: AuthUser) {
+    return this.prisma.cooperative.findMany({ where: this.scope(actor, actor.cooperativeId), include: COOP });
   }
 
-  async findOne(id: string) {
-    return this.prisma.cooperative.findUnique({
-      where: { id },
-      include: {
-        users: true,
-        vehicules: true
-      }
+  async findOne(actor: AuthUser, id: string) {
+    const coop = await this.prisma.cooperative.findFirst({
+      where: { AND: [{ id }, this.scope(actor, actor.cooperativeId)] },
+      include: COOP,
     });
+    if (!coop) throw new NotFoundException('Coopérative introuvable');
+    return coop;
   }
 
-  async findByAdmin(adminId: string) {
-    return this.prisma.cooperative.findFirst({
-      where: {
-        users: {
-          some: {
-            id: adminId
-          }
-        }
-      },
-      include: {
-        users: true,
-        vehicules: true
-      }
-    });
+  creerFlotte(dto: CreateStructureDto) {
+    return this.prisma.flotte.create({ data: dto, include: FLOTTE });
+  }
+
+  creer(dto: CreateStructureDto) {
+    return this.prisma.cooperative.create({ data: dto, include: COOP });
+  }
+
+  private scope(actor: AuthUser, structureId: string | null) {
+    return STAFF.includes(actor.role) ? {} : { id: structureId ?? '' };
   }
 }

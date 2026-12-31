@@ -1,68 +1,53 @@
-import { Controller, Get, Post, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { AuthUser, CurrentUser, GERANTS, MOBILES, Roles, STAFF } from '../common/auth';
+import { parseDate } from '../common/query';
+import { PointageDto } from './pointages.dto';
 import { PointagesService } from './pointages.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('pointages')
-@UseGuards(JwtAuthGuard)
 export class PointagesController {
   constructor(private readonly pointagesService: PointagesService) {}
 
   @Get()
-  async findAll(
-    @Request() req,
+  findAll(
+    @CurrentUser() user: AuthUser,
     @Query('userId') userId?: string,
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
+    @Query('startDate') start?: string,
+    @Query('endDate') end?: string,
   ) {
-    // Les chauffeurs/livreurs ne voient que leurs pointages
-    if (['CHAUFFEUR', 'LIVREUR'].includes(req.user.role)) {
-      return this.pointagesService.findAll(req.user.id, 
-        startDate ? new Date(startDate) : undefined,
-        endDate ? new Date(endDate) : undefined
-      );
-    }
-    // Les admins/gérants peuvent voir tous les pointages ou filtrer
-    return this.pointagesService.findAll(userId,
-      startDate ? new Date(startDate) : undefined,
-      endDate ? new Date(endDate) : undefined
-    );
+    return this.pointagesService.findAll(user, userId, parseDate(start), parseDate(end));
   }
 
   @Get('today')
-  async findToday(@Request() req) {
-    return this.pointagesService.findToday(req.user.id);
+  findToday(@CurrentUser() user: AuthUser) {
+    return this.pointagesService.findToday(user);
   }
 
+  @Roles(...STAFF, ...GERANTS)
   @Get('presence')
-  async getPresenceToday() {
-    return this.pointagesService.getPresenceToday();
+  getPresenceToday(@CurrentUser() user: AuthUser) {
+    return this.pointagesService.getPresenceToday(user);
   }
 
   @Get('stats')
-  async getStats(
-    @Request() req,
+  getStats(
+    @CurrentUser() user: AuthUser,
     @Query('userId') userId?: string,
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
+    @Query('startDate') start?: string,
+    @Query('endDate') end?: string,
   ) {
-    const targetUserId = ['CHAUFFEUR', 'LIVREUR'].includes(req.user.role) 
-      ? req.user.id 
-      : userId || req.user.id;
-    
-    return this.pointagesService.getStats(
-      targetUserId,
-      startDate ? new Date(startDate) : undefined,
-      endDate ? new Date(endDate) : undefined,
-    );
+    return this.pointagesService.getStats(user, userId || user.id, parseDate(start), parseDate(end));
   }
 
+  @Roles(...MOBILES)
   @Post('entree')
-  async pointerEntree(@Request() req, @Body() body: { localisation?: string }) {
-    return this.pointagesService.pointer(req.user.id, 'ENTREE', body.localisation);
+  pointerEntree(@CurrentUser() user: AuthUser, @Body() dto: PointageDto) {
+    return this.pointagesService.pointer(user.id, 'ENTREE', dto.localisation);
   }
 
+  @Roles(...MOBILES)
   @Post('sortie')
-  async pointerSortie(@Request() req, @Body() body: { localisation?: string }) {
-    return this.pointagesService.pointer(req.user.id, 'SORTIE', body.localisation);
+  pointerSortie(@CurrentUser() user: AuthUser, @Body() dto: PointageDto) {
+    return this.pointagesService.pointer(user.id, 'SORTIE', dto.localisation);
   }
 }

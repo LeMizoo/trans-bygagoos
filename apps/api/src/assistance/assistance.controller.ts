@@ -1,70 +1,47 @@
-import { Controller, Get, Post, Put, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { AuthUser, CurrentUser, GERANTS, Roles, STAFF } from '../common/auth';
+import { CreateTicketDto, RespondTicketDto, StatutTicketDto } from './assistance.dto';
 import { AssistanceService } from './assistance.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('assistance')
-@UseGuards(JwtAuthGuard)
 export class AssistanceController {
   constructor(private readonly assistanceService: AssistanceService) {}
 
   @Get()
-  async findAll(
-    @Request() req,
-    @Query('statut') statut?: string,
-    @Query('type') type?: string,
-  ) {
-    // Chauffeurs/livreurs voient leurs propres tickets
-    if (['CHAUFFEUR', 'LIVREUR'].includes(req.user.role)) {
-      return this.assistanceService.findAll({ userId: req.user.id, statut, type });
-    }
-    // Admins/gérants voient tout
-    return this.assistanceService.findAll({ statut, type });
+  findAll(@CurrentUser() user: AuthUser, @Query('statut') statut?: string, @Query('type') type?: string) {
+    return this.assistanceService.findAll(user, { statut, type });
   }
 
+  @Roles(...STAFF, ...GERANTS)
   @Get('stats')
-  async getStats() {
-    return this.assistanceService.getStats();
+  getStats(@CurrentUser() user: AuthUser) {
+    return this.assistanceService.getStats(user);
   }
 
   @Get('my-tickets')
-  async getMyTickets(@Request() req) {
-    return this.assistanceService.getTicketsByUser(req.user.id);
+  getMyTickets(@CurrentUser() user: AuthUser) {
+    return this.assistanceService.getTicketsByUser(user.id);
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.assistanceService.findOne(id);
+  findOne(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.assistanceService.findOne(user, id);
   }
 
   @Post()
-  async create(
-    @Request() req,
-    @Body() body: {
-      type: 'PANNE' | 'ACCIDENT' | 'QUESTION' | 'AUTRE';
-      message: string;
-    }
-  ) {
-    return this.assistanceService.create({
-      type: body.type,
-      message: body.message,
-      userId: req.user.id,
-    });
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateTicketDto) {
+    return this.assistanceService.create({ type: dto.type, message: dto.message, userId: user.id });
   }
 
+  @Roles(...STAFF, ...GERANTS)
   @Put(':id/respond')
-  async respond(
-    @Param('id') id: string,
-    @Body() body: { reponse: string },
-    @Request() req,
-  ) {
-    return this.assistanceService.respond(id, body.reponse, req.user.id);
+  respond(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: RespondTicketDto) {
+    return this.assistanceService.respond(user, id, dto.reponse);
   }
 
+  @Roles(...STAFF, ...GERANTS)
   @Put(':id/status')
-  async updateStatus(
-    @Param('id') id: string,
-    @Body() body: { statut: 'EN_ATTENTE' | 'EN_COURS' | 'TRAITE' | 'FERME' },
-  ) {
-    return this.assistanceService.updateStatus(id, body.statut);
+  updateStatus(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: StatutTicketDto) {
+    return this.assistanceService.updateStatus(user, id, dto.statut);
   }
 }

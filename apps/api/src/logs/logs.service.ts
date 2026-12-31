@@ -16,7 +16,7 @@ export class LogsService {
     const where: any = {};
     
     if (params.userId) where.userId = params.userId;
-    if (params.action) where.action = { contains: params.action };
+    if (params.action) where.action = { contains: params.action, mode: 'insensitive' };
     if (params.startDate && params.endDate) {
       where.createdAt = {
         gte: params.startDate,

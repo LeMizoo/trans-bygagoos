@@ -1,19 +1,18 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 export type Page = 'login' | 'accueil' | 'courses' | 'versements' | 'stats' | 'profil' | 'notifications';
 
-interface Chauffeur {
+interface Structure { id: string; nom: string }
+
+export interface Chauffeur {
   id: string;
   nom: string;
+  prenom?: string | null;
   codeAcces: string;
-  telephone?: string;
-  statut: string;
-  solde: number;
-  moto?: {
-    id: string;
-    immatriculation: string;
-    typeVehicule: string;
-  };
+  role: string;
+  flotte?: Structure | null;
+  cooperative?: Structure | null;
 }
 
 interface AuthContextType {
@@ -21,54 +20,61 @@ interface AuthContextType {
   page: Page;
   showNotif: boolean;
   chauffeur: Chauffeur | null;
-  moto: Chauffeur['moto'] | null;
-  token: string;
+  estLivreur: boolean;
+  enPause: boolean;
+  setEnPause: (v: boolean) => void;
   setPage: (p: Page) => void;
   setShowNotif: (v: boolean) => void;
-  login: (token: string, chauffeurData: Chauffeur) => void;
+  login: (token: string, chauffeur: Chauffeur) => void;
   logout: () => void;
 }
 
+const CLES = ['chauffeur-token', 'chauffeur', 'moto', 'kmDebut', 'enPause'];
 const AuthContext = createContext<AuthContextType>(null!);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [token, setToken] = useState(() => localStorage.getItem('chauffeur-token') || '');
   const [chauffeur, setChauffeur] = useState<Chauffeur | null>(() => {
     try { return JSON.parse(localStorage.getItem('chauffeur') || 'null'); } catch { return null; }
   });
-  const [page, setPage] = useState<Page>(() => (localStorage.getItem('chauffeur-token') ? 'accueil' : 'login'));
+  const [page, setPage] = useState<Page>('accueil');
   const [showNotif, setShowNotif] = useState(false);
+  const [enPause, setPause] = useState(() => localStorage.getItem('enPause') === '1');
 
-  const moto = chauffeur?.moto || null;
-  const isLoggedIn = !!token && !!chauffeur;
+  const setEnPause = useCallback((v: boolean) => {
+    if (v) localStorage.setItem('enPause', '1');
+    else localStorage.removeItem('enPause');
+    setPause(v);
+  }, []);
 
-  const login = useCallback((newToken: string, chauffeurData: Chauffeur) => {
-    localStorage.setItem('chauffeur-token', newToken);
-    localStorage.setItem('chauffeur', JSON.stringify(chauffeurData));
-    if (chauffeurData.moto) {
-      localStorage.setItem('moto', JSON.stringify(chauffeurData.moto));
-    }
-    setToken(newToken);
-    setChauffeur(chauffeurData);
+  const login = useCallback((nouveauToken: string, profil: Chauffeur) => {
+    localStorage.setItem('chauffeur-token', nouveauToken);
+    localStorage.setItem('chauffeur', JSON.stringify(profil));
+    setToken(nouveauToken);
+    setChauffeur(profil);
     setPage('accueil');
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.clear();
+    CLES.forEach((cle) => localStorage.removeItem(cle));
+    queryClient.clear();
     setToken('');
     setChauffeur(null);
-    setPage('login');
+    setPause(false);
     setShowNotif(false);
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
-    const handler = () => logout();
-    window.addEventListener('auth:logout', handler);
-    return () => window.removeEventListener('auth:logout', handler);
+    window.addEventListener('auth:logout', logout);
+    return () => window.removeEventListener('auth:logout', logout);
   }, [logout]);
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, page, showNotif, chauffeur, moto, token, setPage, setShowNotif, login, logout }}>
+    <AuthContext.Provider value={{
+      isLoggedIn: !!token && !!chauffeur, page, showNotif, chauffeur, estLivreur: chauffeur?.role === 'LIVREUR',
+      enPause, setEnPause, setPage, setShowNotif, login, logout,
+    }}>
       {children}
     </AuthContext.Provider>
   );

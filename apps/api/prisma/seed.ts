@@ -3,8 +3,21 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+const enProduction = process.env.NODE_ENV === 'production' || !!process.env.RENDER;
+
 async function main() {
-  console.log('🌱 Début du seed...');
+  if (enProduction) {
+    console.log('Production : aucune donnée de démonstration. Le premier administrateur est créé au démarrage de l\'API.');
+    return;
+  }
+  const dejaRemplie = (await prisma.user.count()) > 0;
+  if (dejaRemplie && process.env.SEED_RESET !== 'true') {
+    console.log('La base contient déjà des données : rien n\'a été modifié.');
+    console.log('Pour tout effacer et recréer les données de démonstration, relancez avec SEED_RESET=true.');
+    return;
+  }
+
+  console.log('Création des données de démonstration...');
 
   // Nettoyage
   await prisma.log.deleteMany();
@@ -23,7 +36,7 @@ async function main() {
   await prisma.cooperative.deleteMany();
   await prisma.flotte.deleteMany();
 
-  console.log('✅ Données nettoyées');
+  console.log('Anciennes données effacées');
 
   const hashedPassword = await bcrypt.hash('Test123!', 10);
 
@@ -47,7 +60,7 @@ async function main() {
     prisma.cooperative.create({ data: { nom: 'Coop Sud Livraison', code: 'CSL', adresse: 'Toliara Port', telephone: '+261 20 94 888 00', email: 'csl@sud.mg', statut: 'ACTIF' } }),
   ]);
 
-  console.log('✅ 6 Flottes + 6 Coops créées');
+  console.log('6 Flottes + 6 Coops créées');
 
   // ========== SUPER ADMINS ==========
   await prisma.user.create({ data: { email: 'admin@bygagoos.com', password: hashedPassword, nom: 'Admin', prenom: 'Principal', role: 'SUPER_ADMIN' } });
@@ -97,7 +110,7 @@ async function main() {
     { nom: 'Andria', prenom: 'Mamy', codeAcces: 'BYG-CH012', pin: '7777', flotteId: flottes[5].id },
   ];
   for (const c of chauffeursData) {
-    await prisma.user.create({ data: { ...c, email: `${c.prenom.toLowerCase()}.${c.nom.toLowerCase()}@email.com`, password: hashedPassword, role: 'CHAUFFEUR' } });
+    await prisma.user.create({ data: { ...c, pin: await bcrypt.hash(c.pin, 10), email: `${c.prenom.toLowerCase()}.${c.nom.toLowerCase()}@email.com`, password: hashedPassword, role: 'CHAUFFEUR' } });
   }
 
   // ========== LIVREURS (2 par coop = 12) ==========
@@ -116,10 +129,10 @@ async function main() {
     { nom: 'Rakotoarisoa', prenom: 'Lanto', codeAcces: 'BYG-LV012', pin: '2222', cooperativeId: coops[5].id },
   ];
   for (const l of livreursData) {
-    await prisma.user.create({ data: { ...l, email: `${l.prenom.toLowerCase()}.${l.nom.toLowerCase()}@email.com`, password: hashedPassword, role: 'LIVREUR' } });
+    await prisma.user.create({ data: { ...l, pin: await bcrypt.hash(l.pin, 10), email: `${l.prenom.toLowerCase()}.${l.nom.toLowerCase()}@email.com`, password: hashedPassword, role: 'LIVREUR' } });
   }
 
-  console.log('✅ 40 utilisateurs créés');
+  console.log('40 utilisateurs créés');
 
   // ========== MOTOS (2 par flotte = 12) ==========
   const motosData = [
@@ -159,24 +172,22 @@ async function main() {
     await prisma.vehicule.create({ data: v });
   }
 
-  console.log('✅ 12 Motos + 12 Véhicules créés');
+  console.log('12 Motos + 12 Véhicules créés');
 
   // ========== PARAMETRES ==========
   await prisma.parametre.createMany({
     data: [
       { cle: 'VERSION', valeur: '2.0.0' },
       { cle: 'DEVISE', valeur: 'MGA' },
-      { cle: 'TAUX_COMMISSION', valeur: '10' },
+      { cle: 'TAUX_COMMISSION', valeur: '15' },
     ]
   });
 
-  console.log('🎉 Seed terminé !');
-  console.log(`📊 Total: 6 Flottes | 6 Coops | 40 Utilisateurs | 12 Motos | 12 Véhicules`);
-  console.log(`🔑 Mot de passe unique: Test123!`);
+  console.log('Seed terminé !');
+  console.log(`Total: 6 Flottes | 6 Coops | 40 Utilisateurs | 12 Motos | 12 Véhicules`);
+  console.log(`Mot de passe de démonstration : Test123! (à ne jamais utiliser en production)`);
 }
 
 main()
-  .catch((e) => { console.error('❌ Erreur:', e); process.exit(1); })
+  .catch((e) => { console.error('Erreur:', e); process.exit(1); })
   .finally(async () => { await prisma.$disconnect(); });
-
-// Le seed est déjà complet, on va juste insérer des abonnements après

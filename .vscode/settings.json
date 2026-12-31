@@ -1,0 +1,7 @@
+{
+    "powerquery.client.additionalSymbolsDirectories": [
+        "d:/Projet ByGagoos/Trans-ByGagoos/.vscode/excel-pq-symbols"
+    ],
+    "postman.settings.dotenv-detection-notification-visibility": false,
+    "python.terminal.useEnvFile": true
+}

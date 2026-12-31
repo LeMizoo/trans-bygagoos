@@ -1,4 +1,6 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { ADMINS, AuthUser, CurrentUser, GERANTS, Roles } from '../common/auth';
+import { CreateDepenseDto, UpdateDepenseDto } from './depenses.dto';
 import { DepensesService } from './depenses.service';
 
 @Controller('depenses')
@@ -6,22 +8,24 @@ export class DepensesController {
   constructor(private readonly service: DepensesService) {}
 
   @Get()
-  findAll() {
-    return this.service.findAll();
+  findAll(@CurrentUser() user: AuthUser) {
+    return this.service.findAll(user);
   }
 
   @Post()
-  create(@Body() data: any) {
-    return this.service.create(data);
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateDepenseDto) {
+    return this.service.create(user, dto);
   }
 
+  @Roles(...ADMINS, ...GERANTS)
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: any) {
-    return this.service.update(id, data);
+  update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: UpdateDepenseDto) {
+    return this.service.update(user, id, dto);
   }
 
+  @Roles(...ADMINS, ...GERANTS)
   @Delete(':id')
-  delete(@Param('id') id: string) {
-    return this.service.delete(id);
+  delete(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.service.delete(user, id);
   }
 }

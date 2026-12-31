@@ -1,35 +1,14 @@
 #!/bin/bash
+# Vérifie la connexion mobile.
+# Usage : CODE=BYG-CH001 PIN=xxxx [PROFIL=livreur] [API_URL=...] ./test-login.sh
+set -euo pipefail
+: "${CODE:?Indiquez CODE}" "${PIN:?Indiquez PIN}"
+API_URL="${API_URL:-http://localhost:3000/api}"
 
-echo "🧪 Test de connexion mobile"
-echo "============================"
+statut=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$API_URL/auth/${PROFIL:-chauffeur}/login" \
+  -H 'Content-Type: application/json' -d "{\"codeAcces\":\"$CODE\",\"pin\":\"$PIN\"}")
 
-# Test chauffeur
-echo ""
-echo "🚗 Test connexion chauffeur :"
-curl -X POST http://localhost:3000/auth/chauffeur/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "codeAcces": "BYG-CH001",
-    "pin": "1234"
-  }' | json_pp
-
-echo ""
-echo "📦 Test connexion livreur :"
-curl -X POST http://localhost:3000/auth/livreur/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "codeAcces": "BYG-LV001",
-    "pin": "4321"
-  }' | json_pp
-
-echo ""
-echo "❌ Test avec mauvais PIN :"
-curl -X POST http://localhost:3000/auth/chauffeur/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "codeAcces": "BYG-CH001",
-    "pin": "9999"
-  }' | json_pp
-
-echo ""
-echo "✅ Tests terminés !"
+case "$statut" in
+  200|201) echo "Connexion réussie" ;;
+  *) echo "Échec de la connexion (HTTP $statut)"; exit 1 ;;
+esac

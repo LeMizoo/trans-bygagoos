@@ -1,9 +1,10 @@
-import { Controller, Get, Query, UseGuards, Delete } from '@nestjs/common';
+import { Controller, Delete, Get, Query } from '@nestjs/common';
+import { Roles, STAFF } from '../common/auth';
+import { parseDate, parseLimit } from '../common/query';
 import { LogsService } from './logs.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
+@Roles(...STAFF)
 @Controller('logs')
-@UseGuards(JwtAuthGuard)
 export class LogsController {
   constructor(private readonly logsService: LogsService) {}
 
@@ -16,16 +17,16 @@ export class LogsController {
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
   ) {
-    const take = pageSize || 50;
-    const skip = ((page || 1) - 1) * take;
+    const take = parseLimit(pageSize, 50, 200);
+    const skip = (parseLimit(page, 1, 100_000) - 1) * take;
 
     return this.logsService.findAll({
       skip,
       take,
       userId,
       action,
-      startDate: startDate ? new Date(startDate) : undefined,
-      endDate: endDate ? new Date(endDate) : undefined,
+      startDate: parseDate(startDate),
+      endDate: parseDate(endDate),
     });
   }
 
@@ -36,16 +37,17 @@ export class LogsController {
 
   @Get('recent')
   async getRecentActivities(@Query('limit') limit?: number) {
-    return this.logsService.getRecentActivities(limit || 10);
+    return this.logsService.getRecentActivities(parseLimit(limit, 10, 200));
   }
 
   @Get('logins')
   async getLoginsByDay(@Query('days') days?: number) {
-    return this.logsService.getLoginsByDay(days || 30);
+    return this.logsService.getLoginsByDay(parseLimit(days, 30, 365));
   }
 
+  @Roles('SUPER_ADMIN')
   @Delete('cleanup')
   async deleteOldLogs(@Query('days') days?: number) {
-    return this.logsService.deleteOldLogs(days || 90);
+    return this.logsService.deleteOldLogs(Math.max(30, parseLimit(days, 90, 3650)));
   }
 }

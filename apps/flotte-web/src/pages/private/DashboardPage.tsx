@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bike, Users, MapPin, DollarSign, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Bike, Users, MapPin, DollarSign, CheckCircle } from 'lucide-react';
 import { api } from '../../api/client';
 
 export const DashboardPage: React.FC = () => {
@@ -12,7 +12,7 @@ export const DashboardPage: React.FC = () => {
       const flotteId = meRes.data.flotteId || meRes.data.flotte?.id;
       if (flotteId) {
         localStorage.setItem('user', JSON.stringify(meRes.data));
-        Promise.all([
+        return Promise.all([
           api.get(`/flottes/${flotteId}`),
           api.get('/courses/today'),
         ]).then(([flotteRes, coursesRes]) => {
@@ -42,18 +42,17 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-l-4 border-l-orange-500">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">🏍️ {s.flotteNom || 'Ma Flotte'}</h2>
-        <p className="text-gray-500 text-sm mt-1">Tableau de bord - Gérant Flotte</p>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{s.flotteNom || 'Ma Flotte'}</h2>
+        <p className="text-gray-500 text-sm mt-1">Tableau de bord</p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {[
           { label: 'Motos', value: s.totalMotos || 0, icon: Bike, color: 'bg-orange-100 text-orange-700' },
           { label: 'Actives', value: s.motosActives || 0, icon: CheckCircle, color: 'bg-green-100 text-green-700' },
           { label: 'Chauffeurs', value: s.totalChauffeurs || 0, icon: Users, color: 'bg-blue-100 text-blue-700' },
-          { label: 'Courses/jour', value: s.coursesToday || 0, icon: MapPin, color: 'bg-purple-100 text-purple-700' },
-          { label: 'Revenu/jour', value: `${(s.revenuToday || 0).toLocaleString()} Ar`, icon: DollarSign, color: 'bg-amber-100 text-amber-700' },
-          { label: 'Alerts', value: 0, icon: AlertTriangle, color: 'bg-red-100 text-red-700' },
+          { label: 'Courses du jour', value: s.coursesToday || 0, icon: MapPin, color: 'bg-purple-100 text-purple-700' },
+          { label: 'Revenu du jour', value: `${(s.revenuToday || 0).toLocaleString()} Ar`, icon: DollarSign, color: 'bg-amber-100 text-amber-700' },
         ].map((card, i) => (
           <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-4 border text-center">
             <card.icon size={20} className={`mx-auto mb-2 ${card.color} p-1 rounded-lg`} />
@@ -61,10 +60,6 @@ export const DashboardPage: React.FC = () => {
             <div className="text-xs text-gray-400">{card.label}</div>
           </div>
         ))}
-      </div>
-
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border text-center">
-        <p className="text-gray-400">🚀 Dashboard Flotte v2.0</p>
       </div>
     </div>
   );

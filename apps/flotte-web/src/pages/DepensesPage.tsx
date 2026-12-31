@@ -1,23 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { Receipt, Plus, X, Save, Trash2, Search } from 'lucide-react';
-import { api } from '../api/client';
+import { api, messageErreur } from '../api/client';
+import { ceMoisCi } from '../utils/date';
 
 const categories = [
-  { nom: '⛽ Carburant', couleur: '#e74c3c' },
-  { nom: '🔧 Entretien', couleur: '#3498db' },
-  { nom: '🔩 Pièces', couleur: '#f39c12' },
-  { nom: '🛡️ Assurance', couleur: '#9b59b6' },
-  { nom: '🛞 Pneu', couleur: '#1abc9c' },
-  { nom: '🔨 Réparation', couleur: '#e67e22' },
-  { nom: '📦 Divers', couleur: '#7f8c8d' },
+  { code: 'CARBURANT', nom: 'Carburant' },
+  { code: 'ENTRETIEN', nom: 'Entretien' },
+  { code: 'PIECE', nom: 'Pièces' },
+  { code: 'ASSURANCE', nom: 'Assurance' },
+  { code: 'PNEU', nom: 'Pneu' },
+  { code: 'REPARATION', nom: 'Réparation' },
+  { code: 'DIVERS', nom: 'Divers' },
 ];
+const nomCategorie = (code: string) => categories.find((c) => c.code === code)?.nom || code || 'Autre';
 
 export function DepensesPage() {
   const [depenses, setDepenses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState('');
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; texte: string } | null>(null);
   const [form, setForm] = useState({ type: 'CARBURANT', montant: '', description: '', date: new Date().toISOString().split('T')[0] });
 
   useEffect(function() {
@@ -33,31 +35,31 @@ export function DepensesPage() {
   function addDepense(e: any) {
     e.preventDefault();
     api.post('/depenses', form).then(function() {
-      setMsg('✅ Dépense ajoutée');
+      setMsg({ ok: true, texte: 'Dépense ajoutée' });
       setShowForm(false);
       setForm({ type: 'CARBURANT', montant: '', description: '', date: new Date().toISOString().split('T')[0] });
       loadDepenses();
-      setTimeout(function() { setMsg(''); }, 3000);
-    }).catch(function() {
-      setMsg('❌ Erreur');
+      setTimeout(function() { setMsg(null); }, 3000);
+    }).catch(function(err) {
+      setMsg({ ok: false, texte: messageErreur(err) });
     });
   }
 
   function deleteDepense(id: string) {
     if (confirm('Supprimer cette dépense ?')) {
       api.delete('/depenses/' + id).then(function() {
-        setMsg('✅ Dépense supprimée');
+        setMsg({ ok: true, texte: 'Dépense supprimée' });
         loadDepenses();
-      });
+      }).catch(function(err) { setMsg({ ok: false, texte: messageErreur(err) }); });
     }
   }
 
   var filtered = depenses.filter(function(d: any) {
-    return (d.description + d.type).toLowerCase().includes(search.toLowerCase());
+    return ((d.description || '') + nomCategorie(d.type)).toLowerCase().includes(search.toLowerCase());
   });
 
   var totalMois = depenses.filter(function(d: any) {
-    return new Date(d.date).getMonth() === new Date().getMonth();
+    return ceMoisCi(d.date);
   }).reduce(function(s: number, d: any) { return s + (d.montant || 0); }, 0);
 
   var totalGeneral = depenses.reduce(function(s: number, d: any) { return s + (d.montant || 0); }, 0);
@@ -68,7 +70,7 @@ export function DepensesPage() {
     <div className="p-6 lg:p-8 max-w-5xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h2 className="text-3xl font-bold">💰 Dépenses globales</h2>
+          <h2 className="text-3xl font-bold">Dépenses</h2>
           <p className="text-gray-500">
             <span className="text-green-600 font-bold">Ce mois : {totalMois.toLocaleString()} Ar</span> · 
             <span className="text-amber-600 font-bold ml-2">Total : {totalGeneral.toLocaleString()} Ar</span>
@@ -87,7 +89,7 @@ export function DepensesPage() {
         </div>
       </div>
 
-      {msg && <div className={'mb-4 p-3 rounded-xl ' + (msg.startsWith('✅') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700')}>{msg}</div>}
+      {msg && <div className={'mb-4 p-3 rounded-xl ' + (msg.ok ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700')}>{msg.texte}</div>}
 
       {/* Formulaire */}
       {showForm && (
@@ -102,7 +104,7 @@ export function DepensesPage() {
               <select value={form.type} onChange={function(e) { setForm({...form, type: e.target.value}); }}
                 className="w-full p-3 border rounded-xl dark:bg-gray-700">
                 {categories.map(function(c: any) {
-                  return <option key={c.nom} value={c.nom.split(' ')[1] || c.nom}>{c.nom}</option>;
+                  return <option key={c.code} value={c.code}>{c.nom}</option>;
                 })}
               </select>
             </div>
@@ -151,7 +153,7 @@ export function DepensesPage() {
                   return (
                     <tr key={d.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                       <td className="py-3 px-4">{new Date(d.date).toLocaleDateString('fr')}</td>
-                      <td className="py-3 px-4">{d.type || 'AUTRE'}</td>
+                      <td className="py-3 px-4">{nomCategorie(d.type)}</td>
                       <td className="py-3 px-4">{d.description || '-'}</td>
                       <td className="py-3 px-4 text-right font-bold text-red-600">-{(d.montant || 0).toLocaleString()} Ar</td>
                       <td className="py-3 px-4 text-center">

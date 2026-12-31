@@ -1,80 +1,68 @@
+import { useState, type FormEvent } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { LifeBuoy, LogOut } from 'lucide-react';
 import { useAuth } from '../stores/authStore';
-import apiClient from '../api/client';
+import apiClient, { messageErreur } from '../api/client';
+import { useAlerte } from '../components/Alerte';
+
+const TYPES = { PANNE: 'Panne', ACCIDENT: 'Accident', QUESTION: 'Question', AUTRE: 'Autre' };
 
 export default function ProfilPage() {
-  const { chauffeur, moto, logout } = useAuth();
+  const { chauffeur, estLivreur, logout } = useAuth();
+  const { alerte, afficher } = useAlerte();
+  const [ouvert, setOuvert] = useState(false);
+  const [type, setType] = useState('PANNE');
+  const [message, setMessage] = useState('');
 
-  const assistance = () => {
-    const msg = prompt('Décrivez votre problème (10 carac min):');
-    if (msg && msg.length >= 10) {
-      apiClient.post('/assistance', {
-        chauffeurId: chauffeur?.id,
-        type: 'AUTRE',
-        urgence: 'NORMALE',
-        description: msg,
-      }).then(() => alert('✅ Demande envoyée')).catch(() => alert('❌ Erreur'));
-    } else if (msg) {
-      alert('10 caractères minimum');
-    }
-  };
+  const demander = useMutation({
+    mutationFn: () => apiClient.post('/assistance', { type, message: message.trim() }),
+    onSuccess: () => {
+      afficher(true, "Votre demande a été transmise à l'équipe ByGagoos.");
+      setMessage('');
+      setOuvert(false);
+    },
+    onError: (err) => afficher(false, messageErreur(err)),
+  });
+
+  const infos = [
+    ['Profil', estLivreur ? 'Livreur' : 'Chauffeur'],
+    ["Code d'accès", chauffeur?.codeAcces],
+    [estLivreur ? 'Coopérative' : 'Flotte', chauffeur?.flotte?.nom || chauffeur?.cooperative?.nom || 'Non renseignée'],
+  ];
 
   return (
     <div>
+      {alerte}
       <div className="card">
-        <div className="card-title">👤 Mon profil</div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          <div style={{
-            width: 60, height: 60, borderRadius: '50%', background: '#DAA520',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 24, fontWeight: 'bold', color: '#000'
-          }}>
-            {chauffeur?.nom?.charAt(0) || '?'}
-          </div>
-          <div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>{chauffeur?.nom}</div>
-            <div style={{ fontSize: 12, color: '#888' }}>{chauffeur?.codeAcces}</div>
-          </div>
-        </div>
-
-        <div style={{ borderTop: '1px solid #333', paddingTop: 12 }}>
-          <div className="profil-item">
-            <span style={{ color: '#888' }}>📱 Téléphone</span>
-            <span>{chauffeur?.telephone || '-'}</span>
-          </div>
-          <div className="profil-item">
-            <span style={{ color: '#888' }}>🏍️ Moto</span>
-            <span>{moto?.immatriculation || 'Aucune'}</span>
-          </div>
-          <div className="profil-item">
-            <span style={{ color: '#888' }}>📊 Statut</span>
-            <span>{chauffeur?.statut || 'HORS_SERVICE'}</span>
-          </div>
-          <div className="profil-item">
-            <span style={{ color: '#888' }}>💰 Solde</span>
-            <span style={{ color: '#DAA520', fontWeight: 700 }}>
-              {chauffeur?.solde?.toLocaleString() || 0} Ar
-            </span>
-          </div>
-        </div>
+        <div className="card-title" style={{ fontSize: 18 }}>{[chauffeur?.prenom, chauffeur?.nom].filter(Boolean).join(' ')}</div>
+        {infos.map(([label, valeur]) => (
+          <div className="profil-item" key={label}><span style={{ color: '#aaa' }}>{label}</span><span>{valeur}</span></div>
+        ))}
       </div>
 
-      <button onClick={assistance} style={{
-        width: '100%', padding: 14, background: 'rgba(218,165,32,0.15)',
-        border: '1px solid rgba(218,165,32,0.3)', borderRadius: 12,
-        color: '#DAA520', fontWeight: 600, fontSize: 14, cursor: 'pointer',
-        marginTop: 10, marginBottom: 10
-      }}>
-        🆘 Assistance
-      </button>
+      {ouvert ? (
+        <form className="card" onSubmit={(e: FormEvent) => { e.preventDefault(); demander.mutate(); }}>
+          <div className="card-title">Demander de l'aide</div>
+          <p style={{ fontSize: 13, color: '#f8a5a5', marginBottom: 12 }}>En cas de blessure ou de danger, appelez d'abord les secours.</p>
+          <div className="form-group">
+            <label htmlFor="aide-type">Nature du problème</label>
+            <select id="aide-type" value={type} onChange={(e) => setType(e.target.value)}>
+              {Object.entries(TYPES).map(([cle, label]) => <option key={cle} value={cle}>{label}</option>)}
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="aide-message">Que se passe-t-il ?</label>
+            <textarea id="aide-message" required minLength={10} rows={4} value={message} onChange={(e) => setMessage(e.target.value)}
+              placeholder="Décrivez la situation et l'endroit où vous êtes." />
+          </div>
+          <button className="btn-primary" disabled={demander.isPending}>{demander.isPending ? 'Envoi...' : 'Envoyer'}</button>
+          <button type="button" className="back-btn" style={{ width: '100%', margin: '10px 0 0' }} onClick={() => setOuvert(false)}>Annuler</button>
+        </form>
+      ) : (
+        <button onClick={() => setOuvert(true)} className="btn-primary" style={{ marginBottom: 12 }}><LifeBuoy size={18} /> Demander de l'aide</button>
+      )}
 
-      <button onClick={logout} style={{
-        width: '100%', padding: 14, background: 'rgba(239,68,68,0.15)',
-        border: '1px solid rgba(239,68,68,0.3)', borderRadius: 12,
-        color: '#f87171', fontWeight: 600, fontSize: 14, cursor: 'pointer'
-      }}>
-        🚪 Déconnexion
-      </button>
+      <button onClick={logout} className="btn-primary" style={{ background: 'rgba(239,68,68,0.15)', color: '#f8a5a5' }}><LogOut size={18} /> Se déconnecter</button>
     </div>
   );
 }

@@ -1,144 +1,73 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+import apiClient, { messageErreur } from '../api/client';
+import { useAlerte } from '../components/Alerte';
 
-const API = 'https://trans-bygagoos-api.onrender.com/api/v1';
-const tk = () => localStorage.getItem('chauffeur-token') || '';
-const chauffeur = () => JSON.parse(localStorage.getItem('chauffeur') || '{}');
-const moto = () => JSON.parse(localStorage.getItem('moto') || 'null') || chauffeur()?.moto;
-
-const categories = [
-  { value: 'CARBURANT', label: '⛽ Carburant', icon: '⛽' },
-  { value: 'PNEU', label: '🛞 Pneu', icon: '🛞' },
-  { value: 'REPARATION', label: '🔨 Réparation', icon: '🔨' },
-];
+const CATEGORIES: Record<string, string> = {
+  CARBURANT: 'Carburant', ENTRETIEN: 'Entretien', PIECE: 'Pièces', PNEU: 'Pneu', REPARATION: 'Réparation', DIVERS: 'Divers',
+};
+const VIDE = { type: 'CARBURANT', montant: '', description: '' };
 
 export default function DepensesChauffeurPage() {
-  const c = chauffeur();
-  const m = moto();
   const qc = useQueryClient();
-  const [msg, setMsg] = useState('');
-  const [form, setForm] = useState({
-    description: '', montant: '', categorie: 'CARBURANT', litres: '', station: '',
+  const { alerte, afficher } = useAlerte();
+  const [form, setForm] = useState(VIDE);
+
+  const { data: depenses = [], error } = useQuery<any[]>({
+    queryKey: ['depenses'],
+    queryFn: () => apiClient.get('/depenses').then((r) => r.data),
   });
 
-  const { data: depenses = [] } = useQuery({
-    queryKey: ['depenses-chauffeur', m?.id],
-    queryFn: () => axios.get(`${API}/depenses?motoId=${m?.id}`, { headers: { Authorization: `Bearer ${tk()}` } }).then(r => r.data?.items || []),
-    enabled: !!m?.id,
-  });
-
-  const saveMutation = useMutation({
-    mutationFn: (data: any) => axios.post(`${API}/depenses`, {
-      ...data,
-      motoId: m?.id,
-      chauffeurId: c?.id,
-    }, { headers: { Authorization: `Bearer ${tk()}` } }),
-    onSuccess: () => {
-      setMsg('✅ Dépense déclarée');
-      setForm({ description: '', montant: '', categorie: 'CARBURANT', litres: '', station: '' });
-      qc.invalidateQueries({ queryKey: ['depenses-chauffeur'] });
-      setTimeout(() => setMsg(''), 2000);
-    },
-    onError: (err: any) => setMsg('❌ ' + (err.response?.data?.message || 'Erreur')),
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.description || !form.montant) {
-      setMsg('⚠️ Description et montant requis');
-      return;
-    }
-    saveMutation.mutate({
-      description: form.description,
+  const declarer = useMutation({
+    mutationFn: () => apiClient.post('/depenses', {
+      type: form.type,
       montant: parseFloat(form.montant),
-      categorie: form.categorie,
-      ...(form.litres ? { litres: parseFloat(form.litres) } : {}),
-      ...(form.station ? { station: form.station } : {}),
-    });
-  };
+      ...(form.description.trim() ? { description: form.description.trim() } : {}),
+    }),
+    onSuccess: () => {
+      afficher(true, 'Dépense enregistrée.');
+      setForm(VIDE);
+      qc.invalidateQueries({ queryKey: ['depenses'] });
+    },
+    onError: (err) => afficher(false, messageErreur(err)),
+  });
 
   return (
-    <div style={{ paddingBottom: 20 }}>
-      {msg && (
-        <div className={`floating-alert ${msg.includes('✅') ? 'success' : 'warning'}`}>{msg}</div>
-      )}
+    <div>
+      {alerte}
+      <form className="card" onSubmit={(e: FormEvent) => { e.preventDefault(); declarer.mutate(); }}>
+        <div className="card-title">Déclarer une dépense</div>
+        <div className="form-group">
+          <label htmlFor="categorie">Catégorie</label>
+          <select id="categorie" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+            {Object.entries(CATEGORIES).map(([cle, label]) => <option key={cle} value={cle}>{label}</option>)}
+          </select>
+        </div>
+        <div className="form-group">
+          <label htmlFor="depense-montant">Montant (Ar)</label>
+          <input id="depense-montant" type="number" inputMode="decimal" min="1" required value={form.montant} onChange={(e) => setForm({ ...form, montant: e.target.value })} />
+        </div>
+        <div className="form-group">
+          <label htmlFor="description">Détail (facultatif)</label>
+          <input id="description" maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Ex. : 5 litres, station Analakely" />
+        </div>
+        <button type="submit" disabled={declarer.isPending} className="btn-primary">{declarer.isPending ? 'Enregistrement...' : 'Enregistrer'}</button>
+      </form>
 
       <div className="card">
-        <div className="card-title">🔧 Déclarer une dépense</div>
-        <p style={{ fontSize: 11, color: '#888', marginBottom: 12 }}>
-          🏍️ {m?.immatriculation || 'Aucune moto'}
-        </p>
-
-        {!m && (
-          <div style={{ background: 'rgba(239,68,68,0.1)', padding: 10, borderRadius: 8, marginBottom: 12, fontSize: 12, color: '#ef4444' }}>
-            ⚠️ Vous devez avoir une moto assignée pour déclarer une dépense.
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <select value={form.categorie} onChange={e => setForm({ ...form, categorie: e.target.value })}
-              style={{ width: '100%', padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13 }}>
-              {categories.map(cat => (
-                <option key={cat.value} value={cat.value}>{cat.label}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <input type="text" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
-              placeholder="Description (ex: Plein essence, Pneu crevé...)" disabled={!m}
-              style={{ width: '100%', padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13, outline: 'none' }} />
-          </div>
-
-          <div className="form-group">
-            <input type="number" value={form.montant} onChange={e => setForm({ ...form, montant: e.target.value })}
-              placeholder="Montant (Ar)" disabled={!m}
-              style={{ width: '100%', padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13, outline: 'none' }} />
-          </div>
-
-          {form.categorie === 'CARBURANT' && (
-            <>
-              <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                <input type="number" step="0.1" value={form.litres} onChange={e => setForm({ ...form, litres: e.target.value })}
-                  placeholder="Litres" disabled={!m}
-                  style={{ flex: 1, padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13, outline: 'none' }} />
-                <input type="text" value={form.station} onChange={e => setForm({ ...form, station: e.target.value })}
-                  placeholder="Station" disabled={!m}
-                  style={{ flex: 1, padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13, outline: 'none' }} />
-              </div>
-            </>
-          )}
-
-          <button type="submit" disabled={!m || saveMutation.isPending}
-            className="btn-primary" style={{ opacity: m ? 1 : 0.5 }}>
-            {saveMutation.isPending ? '⏳...' : '📤 Déclarer'}
-          </button>
-        </form>
-      </div>
-
-      {/* Historique */}
-      <div className="card">
-        <div className="card-title">📋 Mes dépenses déclarées</div>
-        {Array.isArray(depenses) && depenses.map((d: any) => (
-          <div key={d.id} style={{ background: '#252525', borderRadius: 10, padding: 10, marginBottom: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="card-title">Mes dépenses</div>
+        {error && <p role="alert">{messageErreur(error)}</p>}
+        {depenses.map((d) => (
+          <div key={d.id} className="course-item">
             <div>
-              <div style={{ fontWeight: 'bold', fontSize: 13 }}>{d.description}</div>
-              <div style={{ fontSize: 10, color: '#888' }}>
-                {categories.find(cat => cat.value === d.categorie)?.label || d.categorie}
-                {d.litres > 0 && ` · ${d.litres}L`}
-                {d.station && ` · ${d.station}`}
-                {' · '}{new Date(d.date).toLocaleDateString('fr')}
-              </div>
+              <div style={{ fontWeight: 'bold', fontSize: 13 }}>{CATEGORIES[d.type] || d.type}</div>
+              {d.description && <div style={{ fontSize: 12, color: '#ccc' }}>{d.description}</div>}
+              <div className="course-date">{new Date(d.date).toLocaleDateString('fr')}</div>
             </div>
-            <span style={{ color: '#ef4444', fontWeight: 600 }}>-{d.montant?.toLocaleString()} Ar</span>
+            <span style={{ color: '#ff7b6b', fontWeight: 600, whiteSpace: 'nowrap' }}>−{d.montant.toLocaleString('fr')} Ar</span>
           </div>
         ))}
-        {(!depenses || depenses.length === 0) && (
-          <p style={{ color: '#888', textAlign: 'center', padding: 20 }}>Aucune dépense</p>
-        )}
+        {!error && depenses.length === 0 && <p className="loading">Aucune dépense pour l'instant.</p>}
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { CoursesService } from './courses.service';
+import { ParametresModule } from '../parametres/parametres.module';
 import { CoursesController } from './courses.controller';
-import { PrismaModule } from '../prisma/prisma.module';
+import { CoursesService } from './courses.service';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [ParametresModule],
   controllers: [CoursesController],
   providers: [CoursesService],
   exports: [CoursesService],
