@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Bus, CarTaxiFront } from 'lucide-react';
-import { Bandeau } from './Bandeau';
+import { Bandeau, jeuDePhotos } from './Bandeau';
 import { heure, jour, parCategorie, placesLibres, prixAr, urlRealisation, useDeparts, useRealisations, useRestaurants, useTitre, useTransporteurs } from './outils';
 import { CarteTransporteur } from './Transporteurs';
 
@@ -71,7 +71,7 @@ function Metiers() {
           {visibles.map((m) => (
             <li key={m.nom} className="grid">
               <Link to={m.to} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-carte focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terre">
-                <span className="block overflow-hidden"><img src={`/assets/site/${m.photo}.webp`} alt={m.alt} loading="lazy" style={{ objectPosition: m.position }} className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
+                <span className="block overflow-hidden"><img src={`/assets/site/${m.photo}-m.webp`} alt={m.alt} loading="lazy" style={{ objectPosition: m.position }} className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
                 <span className="flex flex-1 flex-col p-6">
                   <h3 className="font-accent text-3xl font-medium italic text-terre">{m.nom}</h3>
                   <span className="mt-2 font-light leading-relaxed text-slate-600">{m.texte}</span>
@@ -129,7 +129,7 @@ function RepasDeLaGare() {
   return (
     <section aria-labelledby="t-repas" className="section bg-sable">
       <div className="largeur grid items-center gap-14 lg:grid-cols-[1fr_1.35fr]">
-        <img src="/assets/site/chef.webp" alt="Un cuisinier en tablier ByGagoos CDA" loading="lazy" width={800} height={1200} className="mx-auto aspect-[4/5] w-full max-w-sm -rotate-[4deg] rounded-2xl object-cover object-top shadow-carte" />
+        <img src="/assets/site/chef-m.webp" alt="Un cuisinier en tablier ByGagoos CDA" loading="lazy" width={800} height={1200} className="mx-auto aspect-[4/5] w-full max-w-sm -rotate-[4deg] rounded-2xl object-cover object-top shadow-carte" />
         <div>
           <p className="surtitre">Restaurant</p>
           <h2 id="t-repas" className="titre mt-3 text-4xl sm:text-5xl">Mangez <em>avant le départ</em></h2>
@@ -203,7 +203,7 @@ export function Accueil() {
           </div>
           <div className="relative mb-5 mr-5">
             <div aria-hidden="true" className="absolute inset-0 translate-x-5 translate-y-5 rounded-2xl border border-terre" />
-            <img src="/assets/site/atelier.webp" alt="Quatre personnes de l'atelier impriment un tissu rouge au cadre de sérigraphie" loading="lazy" width={1200} height={900} className="relative w-full rounded-2xl" />
+            <img src="/assets/site/atelier.webp" srcSet={jeuDePhotos('/assets/site/atelier.webp')} sizes="(min-width: 1024px) 50vw, 100vw" alt="Quatre personnes de l'atelier impriment un tissu rouge au cadre de sérigraphie" loading="lazy" width={1200} height={900} className="relative w-full rounded-2xl" />
           </div>
         </div>
       </section>
@@ -211,7 +211,7 @@ export function Accueil() {
       <section aria-labelledby="t-pro" className="pb-20 sm:pb-28">
         <div className="largeur">
           <div className="fond-nuit relative isolate overflow-hidden rounded-3xl bg-encre px-6 py-14 text-white sm:px-14 sm:py-20">
-            <img src="/assets/site/gare.webp" alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+            <img src="/assets/site/gare.webp" srcSet={jeuDePhotos('/assets/site/gare.webp')} sizes="100vw" alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-encre via-encre/90 to-encre/40" />
             <div className="max-w-xl">
               <p className="surtitre">Transporteurs</p>

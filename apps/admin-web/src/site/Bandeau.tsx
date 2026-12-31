@@ -9,6 +9,9 @@ interface BandeauProps {
   children?: ReactNode;
 }
 
+/** Version légère pour les téléphones et les petites connexions. */
+export const jeuDePhotos = (src: string) => `${src.replace('.webp', '-m.webp')} 760w, ${src} 1200w`;
+
 const Route = () => (
   <svg className="route" viewBox="0 0 1440 80" fill="none" aria-hidden="true">
     <path d="M-60 52C160 22 330 22 560 48S1000 74 1500 38" stroke="#BA4A0C" strokeOpacity=".45" />
@@ -31,7 +34,7 @@ export function Bandeau({ surtitre, titre, photo, accueil, children }: BandeauPr
     <section className="courbes relative isolate overflow-hidden">
       {photo && (
         <>
-          <img src={photo.src} alt={photo.alt} fetchPriority="high" style={{ objectPosition: photo.position }} className="absolute inset-0 -z-10 h-full w-full object-cover lg:left-[52%] lg:w-[48%]" />
+          <img src={photo.src} srcSet={jeuDePhotos(photo.src)} sizes="(min-width: 1024px) 60vw, 100vw" alt={photo.alt} fetchPriority="high" style={{ objectPosition: photo.position }} className="absolute inset-0 -z-10 h-full w-full object-cover lg:left-[52%] lg:w-[48%]" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-encre/95 via-encre/75 to-encre/60 lg:hidden" />
           <div aria-hidden="true" className="absolute inset-y-0 left-[52%] -z-10 hidden w-32 bg-gradient-to-r from-sable to-transparent lg:block" />
         </>

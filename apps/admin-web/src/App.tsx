@@ -52,7 +52,7 @@ function Espace() {
 
 export default function App() {
   return (
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter>
       <AuthProvider>
         <Suspense fallback={<Patience />}>
           <Routes>
