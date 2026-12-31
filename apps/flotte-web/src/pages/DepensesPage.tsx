@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Receipt, Plus, X, Save, Trash2, Search } from 'lucide-react';
 import { api, messageErreur } from '../api/client';
 import { ceMoisCi } from '../utils/date';
+import { nomComplet } from '../utils/libelles';
 
 const categories = [
   { code: 'CARBURANT', nom: 'Carburant' },
@@ -12,7 +13,7 @@ const categories = [
   { code: 'REPARATION', nom: 'Réparation' },
   { code: 'DIVERS', nom: 'Divers' },
 ];
-const nomCategorie = (code: string) => categories.find((c) => c.code === code)?.nom || code || 'Autre';
+const nomCategorie = (code: string) => categories.find((c) => c.code === code)?.nom || (code ? code.charAt(0) + code.slice(1).toLowerCase().replace(/_/g, ' ') : 'Autre');
 
 export function DepensesPage() {
   const [depenses, setDepenses] = useState<any[]>([]);
@@ -20,7 +21,7 @@ export function DepensesPage() {
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; texte: string } | null>(null);
-  const [form, setForm] = useState({ type: 'CARBURANT', montant: '', description: '', date: new Date().toISOString().split('T')[0] });
+  const [form, setForm] = useState({ type: 'CARBURANT', montant: '', description: '', date: new Date().toLocaleDateString('fr-CA') });
 
   useEffect(function() {
     loadDepenses();
@@ -37,7 +38,7 @@ export function DepensesPage() {
     api.post('/depenses', form).then(function() {
       setMsg({ ok: true, texte: 'Dépense ajoutée' });
       setShowForm(false);
-      setForm({ type: 'CARBURANT', montant: '', description: '', date: new Date().toISOString().split('T')[0] });
+      setForm({ type: 'CARBURANT', montant: '', description: '', date: new Date().toLocaleDateString('fr-CA') });
       loadDepenses();
       setTimeout(function() { setMsg(null); }, 3000);
     }).catch(function(err) {
@@ -67,12 +68,12 @@ export function DepensesPage() {
   if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div></div>;
 
   return (
-    <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
           <h2 className="text-3xl font-bold">Dépenses</h2>
           <p className="text-gray-500">
-            <span className="text-green-600 font-bold">Ce mois : {totalMois.toLocaleString()} Ar</span> · 
+            <span className="text-green-600 font-bold">Ce mois : {totalMois.toLocaleString()} Ar</span> ·
             <span className="text-amber-600 font-bold ml-2">Total : {totalGeneral.toLocaleString()} Ar</span>
           </p>
         </div>
@@ -96,7 +97,7 @@ export function DepensesPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border mb-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-lg"><Plus size={18} className="inline mr-2" />Ajouter une dépense</h3>
-            <button onClick={function() { setShowForm(false); }}><X size={20} /></button>
+            <button aria-label="Fermer" onClick={function() { setShowForm(false); }}><X size={20} /></button>
           </div>
           <form onSubmit={addDepense} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -110,7 +111,7 @@ export function DepensesPage() {
             </div>
             <div>
               <label className="text-sm font-semibold">Montant (Ar)</label>
-              <input type="number" value={form.montant} onChange={function(e) { setForm({...form, montant: e.target.value}); }}
+              <input type="number" min="1" value={form.montant} onChange={function(e) { setForm({...form, montant: e.target.value}); }}
                 placeholder="ex: 25000" required className="w-full p-3 border rounded-xl dark:bg-gray-700" />
             </div>
             <div>
@@ -137,8 +138,9 @@ export function DepensesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-orange-50 dark:bg-orange-900/20 text-orange-700">
+              <tr className="bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400">
                 <th className="text-left py-3 px-4">Date</th>
+                <th className="text-left py-3 px-4">Déclarée par</th>
                 <th className="text-left py-3 px-4">Catégorie</th>
                 <th className="text-left py-3 px-4">Description</th>
                 <th className="text-right py-3 px-4">Montant</th>
@@ -147,17 +149,18 @@ export function DepensesPage() {
             </thead>
             <tbody className="divide-y">
               {filtered.length === 0 ? (
-                <tr><td colSpan={5} className="py-12 text-center text-gray-400">Aucune dépense</td></tr>
+                <tr><td colSpan={6} className="py-12 text-center text-gray-400">Aucune dépense</td></tr>
               ) : (
                 filtered.map(function(d: any) {
                   return (
                     <tr key={d.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                       <td className="py-3 px-4">{new Date(d.date).toLocaleDateString('fr')}</td>
+                      <td className="py-3 px-4">{nomComplet(d.user)}</td>
                       <td className="py-3 px-4">{nomCategorie(d.type)}</td>
                       <td className="py-3 px-4">{d.description || '-'}</td>
                       <td className="py-3 px-4 text-right font-bold text-red-600">-{(d.montant || 0).toLocaleString()} Ar</td>
                       <td className="py-3 px-4 text-center">
-                        <button onClick={function() { deleteDepense(d.id); }} className="p-1.5 hover:bg-red-100 rounded-lg text-red-500">
+                        <button aria-label="Supprimer la dépense" title="Supprimer" onClick={function() { deleteDepense(d.id); }} className="p-1.5 hover:bg-red-100 rounded-lg text-red-500">
                           <Trash2 size={16} />
                         </button>
                       </td>
@@ -168,7 +171,7 @@ export function DepensesPage() {
             </tbody>
             <tfoot>
               <tr className="bg-gray-50 dark:bg-gray-700/50 font-bold">
-                <td className="py-3 px-4" colSpan={3}>Total affiché :</td>
+                <td className="py-3 px-4" colSpan={4}>Total affiché :</td>
                 <td className="py-3 px-4 text-right text-red-600">{filtered.reduce(function(s: number, d: any) { return s + (d.montant || 0); }, 0).toLocaleString()} Ar</td>
                 <td></td>
               </tr>

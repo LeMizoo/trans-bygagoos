@@ -3,6 +3,8 @@ import { Users, Search, DollarSign, TrendingUp } from 'lucide-react';
 import { api, messageErreur } from '../../api/client';
 import { commission } from '../../utils/commission';
 import { ceMoisCi } from '../../utils/date';
+import { nombre, nomComplet } from '../../utils/libelles';
+import { CodesAcces, type Codes } from '../../components/common/CodesAcces';
 
 export const ChauffeursPage: React.FC = () => {
   const [chauffeurs, setChauffeurs] = useState<any[]>([]);
@@ -11,6 +13,7 @@ export const ChauffeursPage: React.FC = () => {
   const [taux, setTaux] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [codes, setCodes] = useState<Codes | null>(null);
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -25,7 +28,7 @@ export const ChauffeursPage: React.FC = () => {
       ]).then(([flotteRes, coursesRes, depensesRes, parametres]) => {
         const users = flotteRes.data.users || [];
         setChauffeurs(users.filter((u: any) => u.role === 'CHAUFFEUR'));
-        setCourses(Array.isArray(coursesRes.data) ? coursesRes.data : []);
+        setCourses((Array.isArray(coursesRes.data) ? coursesRes.data : []).filter((x: any) => !['ANNULEE', 'ANNULE'].includes(x.statut)));
         setTaux(parametres.data.commissionFlotte);
         setDepenses(Array.isArray(depensesRes.data) ? depensesRes.data : []);
       }).finally(() => setLoading(false));
@@ -38,7 +41,8 @@ export const ChauffeursPage: React.FC = () => {
     if (!confirm(`Créer un nouveau PIN pour ${p.prenom || ''} ${p.nom} ? L'ancien ne fonctionnera plus.`)) return;
     try {
       const { data } = await api.post('/auth/generate-codes/' + p.id);
-      alert(`Code : ${data.codeAcces}\nPIN : ${data.pin}\n\nNotez-le maintenant : il ne sera plus affiché.`);
+      setCodes({ nom: nomComplet(p), codeAcces: data.codeAcces, pin: data.pin });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       alert(messageErreur(err));
     }
@@ -97,11 +101,11 @@ export const ChauffeursPage: React.FC = () => {
   );
 
   return (
-    <div className="p-6 lg:p-8 max-w-full mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h2 className="text-3xl font-bold">Gestion des chauffeurs</h2>
-          <p className="text-gray-500">{filtered.length} chauffeur(s)</p>
+          <h2 className="text-3xl font-bold">Chauffeurs</h2>
+          <p className="text-gray-500">{nombre(filtered.length, 'chauffeur')}</p>
         </div>
         <div className="flex gap-2">
           <div className="relative">
@@ -112,13 +116,15 @@ export const ChauffeursPage: React.FC = () => {
         </div>
       </div>
 
+      {codes && <CodesAcces codes={codes} onClose={() => setCodes(null)} />}
+
       {/* Mini Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {[
           { label: 'Chauffeurs', value: filtered.length, icon: Users, color: 'bg-orange-100 text-orange-700' },
-          { label: 'CA aujourd\'hui', value: `${totalCAJour.toLocaleString()} Ar`, icon: DollarSign, color: 'bg-green-100 text-green-700' },
-          { label: 'Commission jour', value: `${totalCommissionJour.toLocaleString()} Ar`, icon: TrendingUp, color: 'bg-amber-100 text-amber-700' },
-          { label: 'Gain net jour', value: `${totalGainNetJour.toLocaleString()} Ar`, icon: DollarSign, color: totalGainNetJour >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' },
+          { label: 'Revenus aujourd\'hui', value: `${totalCAJour.toLocaleString()} Ar`, icon: DollarSign, color: 'bg-green-100 text-green-700' },
+          { label: 'Commission du jour', value: `${totalCommissionJour.toLocaleString()} Ar`, icon: TrendingUp, color: 'bg-amber-100 text-amber-700' },
+          { label: 'Gain net du jour', value: `${totalGainNetJour.toLocaleString()} Ar`, icon: DollarSign, color: totalGainNetJour >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' },
         ].map((s, i) => (
           <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-4 border text-center">
             <s.icon size={20} className={`mx-auto mb-1 ${s.color} p-1 rounded-lg`} />
@@ -136,10 +142,10 @@ export const ChauffeursPage: React.FC = () => {
               <tr className="bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400">
                 <th className="text-left py-3 px-4 font-semibold">Chauffeur</th>
                 <th className="text-center py-3 px-4 font-semibold">Code</th>
-                <th className="text-center py-3 px-4 font-semibold">Aujourd'hui</th>
-                <th className="text-center py-3 px-4 font-semibold">Semaine</th>
-                <th className="text-center py-3 px-4 font-semibold">Mois</th>
-                <th className="text-center py-3 px-4 font-semibold">Gain net/jour</th>
+                <th className="text-center py-3 px-4 font-semibold">Commission du jour</th>
+                <th className="text-center py-3 px-4 font-semibold">Revenus sur 7 jours</th>
+                <th className="text-center py-3 px-4 font-semibold">Commission du mois</th>
+                <th className="text-center py-3 px-4 font-semibold">Gain net du jour</th>
                 <th className="text-center py-3 px-4 font-semibold">Actions</th>
               </tr>
             </thead>
@@ -150,29 +156,29 @@ export const ChauffeursPage: React.FC = () => {
                 filtered.map(c => (
                   <tr key={c.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                     <td className="py-3 px-4">
-                      <div className="font-bold">{c.nom} {c.prenom}</div>
+                      <div className="font-bold">{nomComplet(c)}</div>
                       <div className="text-xs text-gray-400">{c.email || 'Email non renseigné'}</div>
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <span className="font-mono font-bold text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg">{c.codeAcces || '---'}</span>
+                      <span className="font-mono font-bold text-sm whitespace-nowrap bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg">{c.codeAcces || '---'}</span>
                     </td>
                     <td className="py-3 px-4 text-center">
                       <div className="font-bold text-amber-600">{c.commissionJour.toLocaleString()} Ar</div>
-                      <div className="text-xs text-gray-400">{c.nbCoursesJour} courses</div>
+                      <div className="text-xs text-gray-400">{nombre(c.nbCoursesJour, 'course')}</div>
                     </td>
                     <td className="py-3 px-4 text-center">
                       <div className="font-bold">{c.caSemaine.toLocaleString()} Ar</div>
-                      <div className="text-xs text-gray-400">{c.nbCoursesSemaine} courses</div>
+                      <div className="text-xs text-gray-400">{nombre(c.nbCoursesSemaine, 'course')}</div>
                     </td>
                     <td className="py-3 px-4 text-center">
                       <div className="font-bold">{c.commissionMois.toLocaleString()} Ar</div>
-                      <div className="text-xs text-gray-400">{c.nbCoursesMois} courses</div>
+                      <div className="text-xs text-gray-400">{nombre(c.nbCoursesMois, 'course')}</div>
                     </td>
                     <td className="py-3 px-4 text-center">
                       <div className={`font-bold ${c.gainNetJour >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                         {c.gainNetJour.toLocaleString()} Ar
                       </div>
-                      <div className="text-xs text-gray-400">{c.gainNetMois.toLocaleString()} Ar/mois</div>
+                      <div className="text-xs text-gray-400">{c.gainNetMois.toLocaleString()} Ar ce mois</div>
                     </td>
                     <td className="py-3 px-4 text-center">
                       <button onClick={() => renouvelerPin(c)} className="px-2 py-1 text-xs rounded-lg border hover:bg-orange-50 dark:hover:bg-gray-700">Nouveau PIN</button>
@@ -184,7 +190,7 @@ export const ChauffeursPage: React.FC = () => {
             {filtered.length > 0 && (
               <tfoot>
                 <tr className="bg-orange-50/50 dark:bg-orange-900/10 font-bold">
-                  <td className="py-3 px-4">TOTAUX</td>
+                  <td className="py-3 px-4">Totaux</td>
                   <td className="py-3 px-4 text-center">-</td>
                   <td className="py-3 px-4 text-center text-amber-600">{totalCommissionJour.toLocaleString()} Ar</td>
                   <td className="py-3 px-4 text-center">{filtered.reduce((s, c) => s + c.caSemaine, 0).toLocaleString()} Ar</td>
@@ -200,9 +206,8 @@ export const ChauffeursPage: React.FC = () => {
 
       {/* Légende */}
       <div className="mt-4 p-4 bg-white dark:bg-gray-800 rounded-xl border text-sm text-gray-500 flex flex-wrap gap-4">
-        <span><b>Gain net positif</b> = Commission - Dépenses</span>
-        <span className="font-mono bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded">CODE</span>
-        <span>= Code d'accès application</span>
+        <span><b>Gain net</b> : commission moins dépenses du chauffeur</span>
+        <span><b>Code</b> : identifiant du chauffeur dans l'application mobile</span>
       </div>
     </div>
   );

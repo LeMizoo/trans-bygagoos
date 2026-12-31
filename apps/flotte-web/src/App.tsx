@@ -11,11 +11,13 @@ import { BilanPage } from './pages/BilanPage';
 import { RapportsPage } from './pages/RapportsPage';
 import { ParametresPage } from './pages/ParametresPage';
 import { MotosPage } from './pages/MotosPage';
+import { AssistancePage } from './pages/AssistancePage';
 import { Layout } from './components/common/Layout';
+import { EtatServeur } from './components/common/EtatServeur';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div></div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div></div>;
   if (!user) return <Routes><Route path="*" element={<LoginPage />} /></Routes>;
   return (
     <Layout>
@@ -27,6 +29,7 @@ function AppRoutes() {
         <Route path="/versements" element={<VersementsPage />} />
         <Route path="/bilan" element={<BilanPage />} />
         <Route path="/rapports" element={<RapportsPage />} />
+        <Route path="/assistance" element={<AssistancePage />} />
         <Route path="/parametres" element={<ParametresPage />} />
         <Route path="/vehicules" element={<MotosPage />} />
         <Route path="*" element={<Navigate to="/dashboard" />} />
@@ -40,6 +43,7 @@ function App() {
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
         <AppRoutes />
+        <EtatServeur />
       </AuthProvider>
     </BrowserRouter>
   );

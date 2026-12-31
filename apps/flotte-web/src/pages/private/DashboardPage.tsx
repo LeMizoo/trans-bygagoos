@@ -1,65 +1,157 @@
-import React, { useState, useEffect } from 'react';
-import { Bike, Users, MapPin, DollarSign, CheckCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { DollarSign, Users, Bike, MapPin, TrendingUp, TrendingDown, Wallet, LifeBuoy, ArrowRight, RefreshCw, AlertTriangle } from 'lucide-react';
 import { api } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import { ceMoisCi } from '../../utils/date';
+import { ariary, nombre } from '../../utils/libelles';
+
+const liste = (r: any): any[] => (Array.isArray(r.data) ? r.data : []);
+const somme = (l: any[], champ: string) => l.reduce((s, x) => s + (x[champ] || 0), 0);
+const leJour = (d: string | undefined, jour: Date) => !!d && new Date(d).toDateString() === jour.toDateString();
 
 export const DashboardPage: React.FC = () => {
-  const [stats, setStats] = useState<any>({});
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const structureId = user?.flotteId;
+  const [s, setStats] = useState<any>(null);
+  const [erreur, setErreur] = useState(false);
+
+  const charger = useCallback(async () => {
+    if (!structureId) return;
+    try {
+      const [structure, activite, depenses, versements, tickets] = await Promise.all([
+        api.get('/flottes/' + structureId), api.get('/courses'), api.get('/depenses'), api.get('/versements'), api.get('/assistance'),
+      ]);
+      const actives = liste(activite).filter((x) => !['ANNULEE', 'ANNULE'].includes(x.statut));
+      const duMois = actives.filter((x) => ceMoisCi(x.dateCourse));
+      const duJour = actives.filter((x) => leJour(x.dateCourse, new Date()));
+      const semaine = [6, 5, 4, 3, 2, 1, 0].map((n) => {
+        const jour = new Date();
+        jour.setDate(jour.getDate() - n);
+        const lignes = actives.filter((x) => leJour(x.dateCourse, jour));
+        return { nom: jour.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }), revenus: somme(lignes, 'prix'), n: lignes.length };
+      });
+      const parc: any[] = structure.data.motos || [];
+      setStats({
+        nom: structure.data.nom,
+        membres: (structure.data.users || []).filter((u: any) => u.role === 'CHAUFFEUR').length,
+        parc: parc.length,
+        parcActif: parc.filter((v) => v.statut === 'ACTIF').length,
+        nJour: duJour.length, nMois: duMois.length, total: actives.length,
+        revJour: somme(duJour, 'prix'), revMois: somme(duMois, 'prix'),
+        depMois: somme(liste(depenses).filter((x) => ceMoisCi(x.date)), 'montant'),
+        aValider: liste(versements).filter((v) => v.statut === 'EN_ATTENTE').length,
+        aides: liste(tickets).filter((t) => t.statut === 'EN_ATTENTE').length,
+        semaine, maj: new Date(),
+      });
+      setErreur(false);
+    } catch {
+      setErreur(true);
+    }
+  }, [structureId]);
 
   useEffect(() => {
-    // Récupérer le profil pour avoir le flotteId
-    api.get('/auth/me').then(meRes => {
-      const flotteId = meRes.data.flotteId || meRes.data.flotte?.id;
-      if (flotteId) {
-        localStorage.setItem('user', JSON.stringify(meRes.data));
-        return Promise.all([
-          api.get(`/flottes/${flotteId}`),
-          api.get('/courses/today'),
-        ]).then(([flotteRes, coursesRes]) => {
-          const f = flotteRes.data;
-          const courses = Array.isArray(coursesRes.data) ? coursesRes.data : [];
-          setStats({
-            flotteNom: f.nom,
-            totalMotos: f.motos?.length || f._count?.motos || 0,
-            totalChauffeurs: f.users?.filter((u: any) => u.role === 'CHAUFFEUR').length || 0,
-            coursesToday: courses.length,
-            revenuToday: courses.reduce((s: number, c: any) => s + (c.prix || 0), 0),
-            motosActives: f.motos?.filter((m: any) => m.statut === 'ACTIF').length || 0,
-          });
-        });
-      }
-    }).finally(() => setLoading(false));
-  }, []);
+    charger();
+    // Rien n'est demandé au serveur quand l'onglet est en arrière-plan.
+    const actualiser = () => { if (!document.hidden) charger(); };
+    const minuterie = setInterval(actualiser, 60000);
+    document.addEventListener('visibilitychange', actualiser);
+    return () => { clearInterval(minuterie); document.removeEventListener('visibilitychange', actualiser); };
+  }, [charger]);
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-96">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+  if (!structureId) return (
+    <div className="p-8 max-w-xl mx-auto text-center">
+      <AlertTriangle size={48} className="mx-auto text-amber-500 mb-4" />
+      <h2 className="text-2xl font-bold mb-2">Compte sans flotte</h2>
+      <p className="text-gray-500">Votre compte n'est rattaché à aucune flotte. Contactez l'administration ByGagoos.</p>
     </div>
   );
+  if (!s && erreur) return (
+    <div className="p-8 text-center">
+      <AlertTriangle size={48} className="mx-auto text-red-500 mb-4" />
+      <p className="mb-4 text-gray-500">Le tableau de bord n'a pas pu être chargé.</p>
+      <button onClick={charger} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">Réessayer</button>
+    </div>
+  );
+  if (!s) return <div className="flex items-center justify-center h-96"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div></div>;
 
-  const s = stats;
+  const aTraiter = [
+    { n: s.aValider, texte: nombre(s.aValider, 'versement à valider', 'versements à valider'), icon: Wallet, lien: '/versements' },
+    { n: s.aides, texte: nombre(s.aides, "demande d'aide", "demandes d'aide"), icon: LifeBuoy, lien: '/assistance' },
+  ].filter((t) => t.n > 0);
+
+  const benefice = s.revMois - s.depMois;
+  const cartes = [
+    { label: "Revenus aujourd'hui", value: ariary(s.revJour), sub: nombre(s.nJour, 'course'), icon: DollarSign, color: 'from-green-500 to-emerald-600', lien: '/courses' },
+    { label: 'Revenus du mois', value: ariary(s.revMois), sub: nombre(s.nMois, 'course'), icon: MapPin, color: 'from-blue-500 to-cyan-600', lien: '/bilan' },
+    { label: 'Dépenses du mois', value: ariary(s.depMois), icon: TrendingDown, color: 'from-red-500 to-pink-600', lien: '/depenses' },
+    { label: 'Bénéfice du mois', value: ariary(benefice), sub: 'Revenus moins dépenses', icon: TrendingUp, color: benefice >= 0 ? 'from-emerald-500 to-green-600' : 'from-red-500 to-pink-600', lien: '/bilan' },
+    { label: 'Chauffeurs', value: s.membres, icon: Users, color: 'from-orange-500 to-amber-600', lien: '/chauffeurs' },
+    { label: 'Motos', value: s.parc, sub: `${s.parcActif} en service`, icon: Bike, color: 'from-purple-500 to-pink-600', lien: '/vehicules' },
+  ];
+  const max = Math.max(...s.semaine.map((j: any) => j.revenus), 1);
+  const carte = 'bg-white dark:bg-gray-800 rounded-2xl shadow-sm border';
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-l-4 border-l-orange-500">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{s.flotteNom || 'Ma Flotte'}</h2>
-        <p className="text-gray-500 text-sm mt-1">Tableau de bord</p>
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div className={`${carte} p-5 border-l-4 border-l-orange-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4`}>
+        <div>
+          <h2 className="text-2xl font-bold">{s.nom || 'Ma Flotte'}</h2>
+          <p className="text-gray-500 text-sm mt-1">{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-gray-500">
+          Mis à jour à {s.maj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+          <button onClick={charger} aria-label="Actualiser" title="Actualiser" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"><RefreshCw size={16} /></button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {[
-          { label: 'Motos', value: s.totalMotos || 0, icon: Bike, color: 'bg-orange-100 text-orange-700' },
-          { label: 'Actives', value: s.motosActives || 0, icon: CheckCircle, color: 'bg-green-100 text-green-700' },
-          { label: 'Chauffeurs', value: s.totalChauffeurs || 0, icon: Users, color: 'bg-blue-100 text-blue-700' },
-          { label: 'Courses du jour', value: s.coursesToday || 0, icon: MapPin, color: 'bg-purple-100 text-purple-700' },
-          { label: 'Revenu du jour', value: `${(s.revenuToday || 0).toLocaleString()} Ar`, icon: DollarSign, color: 'bg-amber-100 text-amber-700' },
-        ].map((card, i) => (
-          <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-4 border text-center">
-            <card.icon size={20} className={`mx-auto mb-2 ${card.color} p-1 rounded-lg`} />
-            <div className="text-xl font-bold">{card.value}</div>
-            <div className="text-xs text-gray-400">{card.label}</div>
+      {s.membres === 0 && (
+        <div className={`${carte} p-5`}>
+          <h3 className="font-bold text-lg">Votre flotte n'a pas encore de chauffeur</h3>
+          <p className="text-sm text-gray-500 mt-1">L'administration ByGagoos crée les comptes des chauffeurs. Ils apparaîtront ici dès leur ajout.</p>
+        </div>
+      )}
+
+      {aTraiter.length > 0 && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 rounded-2xl p-5 border border-amber-200 dark:border-amber-700/50">
+          <h3 className="font-bold text-lg mb-3">À traiter</h3>
+          <div className="grid md:grid-cols-3 gap-3">
+            {aTraiter.map((t) => (
+              <Link key={t.lien} to={t.lien} className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-gray-800 border hover:border-amber-400 transition-colors">
+                <t.icon size={20} className="text-amber-600 flex-shrink-0" />
+                <span className="text-sm font-medium flex-1">{t.texte}</span>
+                <ArrowRight size={16} className="text-gray-400" />
+              </Link>
+            ))}
           </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {cartes.map((x) => (
+          <Link key={x.label} to={x.lien} className={`${carte} block p-5 hover:shadow-md hover:border-orange-400 transition-all`}>
+            <div className={`bg-gradient-to-br ${x.color} w-11 h-11 rounded-xl flex items-center justify-center mb-3`}><x.icon size={22} className="text-white" /></div>
+            <div className="text-2xl font-extrabold">{x.value}</div>
+            <div className="text-sm font-medium text-gray-500">{x.label}</div>
+            {x.sub && <div className="text-xs text-gray-400 mt-1">{x.sub}</div>}
+          </Link>
         ))}
+      </div>
+
+      <div className={`${carte} p-6`}>
+        <h3 className="font-bold text-lg mb-4">Revenus des 7 derniers jours</h3>
+        <div className="flex items-end gap-2">
+          {s.semaine.map((j: any) => (
+            <div key={j.nom} title={`${ariary(j.revenus)} · ${nombre(j.n, 'course')}`} className="flex-1 min-w-0 flex flex-col items-center gap-1">
+              <span className="text-[10px] sm:text-xs font-bold text-gray-500">{j.revenus ? j.revenus.toLocaleString('fr-FR') : ''}</span>
+              <div className="w-full h-36 flex items-end border-b border-gray-200">
+                <div className="w-full bg-gradient-to-t from-orange-500 to-orange-400 rounded-t-lg" style={{ height: `${(j.revenus / max) * 100}%` }} />
+              </div>
+              <span className="text-[10px] sm:text-xs text-gray-500">{j.nom}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-gray-500 mt-3 text-center">Montants en ariary, courses annulées exclues</p>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { BarChart3, Download, FileText, Loader2, Wallet } from 'lucide-react';
 import { api, messageErreur } from '../api/client';
 import { telechargerCsv } from '../utils/csv';
 import { ceMoisCi } from '../utils/date';
+import { libelle } from '../utils/libelles';
 
 const jour = (d: string) => new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 const estAujourdhui = (d: string) => new Date(d).toDateString() === new Date().toDateString();
@@ -11,7 +12,7 @@ const membre = (x: any) => [x.user?.prenom, x.user?.nom].filter(Boolean).join(' 
 const exporterActivite = async (nom: string, garder: (d: string) => boolean) => {
   const { data } = await api.get('/commandes');
   const lignes = data.filter((x: any) => garder(x.createdAt));
-  telechargerCsv(nom, ['Date', 'Référence', 'Livreur', 'Description', 'Statut', 'Prix (Ar)'], lignes.map((x: any) => [jour(x.createdAt), x.reference, membre(x), x.description, x.statut, x.prix]));
+  telechargerCsv(nom, ['Date', 'Référence', 'Livreur', 'Description', 'Statut', 'Prix (Ar)'], lignes.map((x: any) => [jour(x.createdAt), x.reference, membre(x), x.description, libelle(x.statut), x.prix]));
   return lignes.length;
 };
 
@@ -23,7 +24,7 @@ const RAPPORTS = [
     exporter: async () => {
       const { data } = await api.get('/depenses');
       telechargerCsv('depenses', ['Date', 'Membre', 'Catégorie', 'Description', 'Montant (Ar)'],
-        data.map((d: any) => [jour(d.date), membre(d), d.type, d.description, d.montant]));
+        data.map((d: any) => [jour(d.date), membre(d), libelle(d.type), d.description, d.montant]));
       return data.length;
     },
   },
@@ -32,7 +33,7 @@ const RAPPORTS = [
     exporter: async () => {
       const { data } = await api.get('/versements');
       telechargerCsv('versements', ['Date', 'Membre', 'Montant (Ar)', 'Mode', 'Référence', 'Statut'],
-        data.map((v: any) => [jour(v.date), membre(v), v.montant, v.mode, v.reference, v.statut]));
+        data.map((v: any) => [jour(v.date), membre(v), v.montant, libelle(v.mode), v.reference, libelle(v.statut)]));
       return data.length;
     },
   },
@@ -56,7 +57,7 @@ export const RapportsPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <h2 className="text-3xl font-bold">Rapports</h2>
       <p className="text-gray-500 mt-1 mb-6">Téléchargez vos données au format CSV, à ouvrir dans Excel.</p>
       {msg && <div role="status" className={`mb-6 p-4 rounded-xl text-sm ${msg.ok ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{msg.texte}</div>}
