@@ -5,9 +5,9 @@ import { useAlerte } from '../components/Alerte';
 import DepensesChauffeurPage from './DepensesChauffeurPage';
 
 const STATUTS: Record<string, { label: string; couleur: string }> = {
-  EN_ATTENTE: { label: 'En attente', couleur: '#f39c12' },
-  VALIDE: { label: 'Validé', couleur: '#2ecc71' },
-  REFUSE: { label: 'Refusé', couleur: '#ff7b6b' },
+  EN_ATTENTE: { label: 'En attente', couleur: '#9A5B00' },
+  VALIDE: { label: 'Validé', couleur: '#15803D' },
+  REFUSE: { label: 'Refusé', couleur: '#B3261E' },
 };
 
 function Versements() {
@@ -55,7 +55,7 @@ function Versements() {
               <div>
                 <div style={{ fontWeight: 'bold' }}>{v.montant.toLocaleString('fr')} Ar</div>
                 <div className="course-date">{[new Date(v.date).toLocaleDateString('fr'), v.reference].filter(Boolean).join(' · ')}</div>
-                {v.commentaire && <div style={{ fontSize: 13, color: '#ccc' }}>{v.statut === 'REFUSE' ? 'Motif : ' : ''}{v.commentaire}</div>}
+                {v.commentaire && <div style={{ fontSize: 13, color: '#50605A' }}>{v.statut === 'REFUSE' ? 'Motif : ' : ''}{v.commentaire}</div>}
               </div>
               <span style={{ fontSize: 12, fontWeight: 600, color: statut.couleur }}>{statut.label}</span>
             </div>

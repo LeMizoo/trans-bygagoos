@@ -36,15 +36,15 @@ export default function StatsPage() {
           <div key={titre}>
             <ResumeActivite titre={titre} resume={resume} estLivreur={estLivreur} />
             <div className="course-item" style={{ marginBottom: 18 }}>
-              <span style={{ fontSize: 13, color: '#aaa' }}>Après commission et dépenses ({dep.toLocaleString('fr')} Ar)</span>
-              <strong style={{ color: reste >= 0 ? '#2ecc71' : '#ff7b6b', whiteSpace: 'nowrap' }}>{reste.toLocaleString('fr')} Ar</strong>
+              <span style={{ fontSize: 13, color: '#50605A' }}>Après commission et dépenses ({dep.toLocaleString('fr')} Ar)</span>
+              <strong style={{ color: reste >= 0 ? '#15803D' : '#B3261E', whiteSpace: 'nowrap' }}>{reste.toLocaleString('fr')} Ar</strong>
             </div>
           </div>
         );
       })}
-      <div className="card" style={{ textAlign: 'center', borderColor: '#DAA520' }}>
-        <div style={{ fontSize: 13, color: '#DAA520' }}>Total des versements validés</div>
-        <div style={{ fontSize: 28, fontWeight: 800, color: '#DAA520' }}>{(dash?.totalVerse ?? 0).toLocaleString('fr')} Ar</div>
+      <div className="card" style={{ textAlign: 'center', borderColor: '#BA4A0C' }}>
+        <div style={{ fontSize: 13, color: '#BA4A0C' }}>Total des versements validés</div>
+        <div style={{ fontSize: 28, fontWeight: 600, color: '#BA4A0C' }}>{(dash?.totalVerse ?? 0).toLocaleString('fr')} Ar</div>
       </div>
     </div>
   );

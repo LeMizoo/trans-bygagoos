@@ -1,4 +1,6 @@
-export const ariary = (montant: number | null | undefined) => `${(montant ?? 0).toLocaleString('fr-FR')} Ar`;
+// Espace insécable normale : l'espace fine rendrait les milliers illisibles.
+const milliers = (n: number) => n.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
+export const ariary = (montant: number | null | undefined) => `${milliers((montant ?? 0))}\u00a0Ar`;
 
 export const nombre = (n: number, singulier: string, pluriel = `${singulier}s`) => `${n.toLocaleString('fr-FR')} ${n > 1 ? pluriel : singulier}`;
 

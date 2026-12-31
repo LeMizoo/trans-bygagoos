@@ -26,7 +26,7 @@ export function FormulaireMessage({ type }: { type: keyof typeof TEXTES }) {
     }
   };
 
-  if (etat === 'envoye') return <p role="status" className="rounded-2xl border-2 border-indigo-700 p-6 text-lg">{t.merci}</p>;
+  if (etat === 'envoye') return <p role="status" className="rounded-xl bg-terre-pale p-6 text-lg">{t.merci}</p>;
   return (
     <form onSubmit={envoyer} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -45,8 +45,8 @@ export function Contact() {
   useTitre('Nous écrire');
   return (
     <>
-      <EntetePage titre="Nous écrire">Une question, une remarque, un partenariat : laissez votre numéro, nous vous rappelons.</EntetePage>
-      <div className="largeur max-w-2xl py-10"><FormulaireMessage type="CONTACT" /></div>
+      <EntetePage surtitre="À votre écoute" titre={<>Nous <em>écrire</em></>}>Une question, une remarque, un partenariat : laissez votre numéro, nous vous rappelons.</EntetePage>
+      <div className="largeur max-w-3xl py-12 sm:py-16"><div className="bloc"><FormulaireMessage type="CONTACT" /></div></div>
     </>
   );
 }
@@ -55,8 +55,8 @@ export function Confidentialite() {
   useTitre('Vos données');
   return (
     <>
-      <EntetePage titre="Vos données" />
-      <div className="largeur max-w-2xl space-y-5 py-10 text-lg">
+      <EntetePage surtitre="Confidentialité" titre={<>Vos <em>données</em></>} />
+      <div className="largeur max-w-3xl space-y-6 py-12 text-lg font-light leading-relaxed text-slate-700 sm:py-16 [&_strong]:font-medium [&_strong]:text-encre">
         <p><strong>Ce que nous demandons.</strong> Votre nom, votre téléphone et le détail de votre demande, et votre email si vous l'indiquez.</p>
         <p><strong>Qui les voit.</strong> L'équipe ByGagoos et le transporteur, le restaurant ou l'atelier chargé de votre demande. Personne d'autre : ni les autres clients, ni les autres transporteurs.</p>
         <p><strong>Ce que montre le code de suivi.</strong> L'avancement, le trajet et le prix. Jamais votre nom ni votre téléphone. Gardez-le tout de même pour vous.</p>

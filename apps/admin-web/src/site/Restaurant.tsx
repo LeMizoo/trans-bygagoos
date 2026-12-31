@@ -57,24 +57,24 @@ function Carte({ r }: { r: Restaurant }) {
   return (
     <div className={r.ouvert ? 'grid items-start gap-10 lg:grid-cols-[1fr_22rem]' : ''}>
       <div className="space-y-10">
-        {!r.ouvert && <p role="status" className="rounded-lg bg-taxi-clair px-4 py-3">Le restaurant ne prend pas de commande sur le site en ce moment. La carte reste servie sur place.</p>}
+        {!r.ouvert && <p role="status" className="avis">Le restaurant ne prend pas de commande sur le site en ce moment. La carte reste servie sur place.</p>}
         {r.plats.length === 0 && <p className="text-lg text-slate-700">La carte du jour n'est pas encore publiée.</p>}
         {parCategorie(r.plats).map(([categorie, plats]) => (
           <section key={categorie} aria-label={categorie}>
-            <h2 className="titre text-2xl">{categorie}</h2>
-            <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+            <h2 className="font-accent text-3xl font-medium italic text-terre">{categorie}</h2>
+            <ul className="bloc mt-4 divide-y divide-slate-200 !px-6 !py-2">
               {plats.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-4 py-4">
                   <div>
-                    <p className="text-lg font-semibold">{p.nom}</p>
-                    {p.description && <p className="text-slate-600">{p.description}</p>}
+                    <p className="text-lg font-medium">{p.nom}</p>
+                    {p.description && <p className="font-light text-slate-600">{p.description}</p>}
                     <p className="chiffres mt-1 text-lg">{prixAr(p.prix)}</p>
                   </div>
                   {r.ouvert && (panier[p.id] ? (
                     <div className="flex shrink-0 items-center gap-1">
-                      <button type="button" aria-label={`Retirer un ${p.nom}`} onClick={() => changer(p.id, -1)} className="grid h-11 w-11 place-items-center rounded-lg border-2 border-encre"><Minus size={18} /></button>
+                      <button type="button" aria-label={`Retirer un ${p.nom}`} onClick={() => changer(p.id, -1)} className="grid h-11 w-11 place-items-center rounded-full border border-slate-400 bg-white"><Minus size={18} /></button>
                       <span aria-live="polite" className="chiffres w-9 text-center text-xl">{panier[p.id]}</span>
-                      <button type="button" aria-label={`Ajouter un ${p.nom}`} onClick={() => changer(p.id, 1)} className="grid h-11 w-11 place-items-center rounded-lg border-2 border-encre bg-taxi"><Plus size={18} /></button>
+                      <button type="button" aria-label={`Ajouter un ${p.nom}`} onClick={() => changer(p.id, 1)} className="grid h-11 w-11 place-items-center rounded-full bg-terre text-white"><Plus size={18} /></button>
                     </div>
                   ) : <button type="button" aria-label={`Ajouter ${p.nom}`} onClick={() => changer(p.id, 1)} className="btn-discret shrink-0">Ajouter</button>)}
                 </li>
@@ -84,12 +84,12 @@ function Carte({ r }: { r: Restaurant }) {
         ))}
       </div>
       {r.ouvert && r.plats.length > 0 && (
-        <form onSubmit={envoyer} className="space-y-4 rounded-2xl border-2 border-encre p-5 lg:sticky lg:top-20">
-          <h2 className="titre text-2xl">Votre commande</h2>
+        <form onSubmit={envoyer} className="bloc space-y-4 !p-6 lg:sticky lg:top-24">
+          <h2 className="titre text-3xl">Votre <em>commande</em></h2>
           {lignes.length ? (
             <ul className="space-y-1">{lignes.map((l) => <li key={l.id} className="flex justify-between gap-3"><span>{l.quantite} × {l.nom}</span><span className="chiffres whitespace-nowrap">{prixAr(l.quantite * l.prix)}</span></li>)}</ul>
           ) : <p className="text-slate-600">Ajoutez des plats depuis la carte.</p>}
-          <p className="flex items-baseline justify-between border-t border-slate-300 pt-3" aria-live="polite"><span>Total</span><span className="chiffres text-3xl">{prixAr(total)}</span></p>
+          <p className="flex items-baseline justify-between border-t border-slate-300 pt-3" aria-live="polite"><span>Total</span><span className="chiffres text-3xl text-terre">{prixAr(total)}</span></p>
           <Champ label="Où mangez-vous ?"><select name="mode" className="champ-site"><option value="SUR_PLACE">Sur place</option><option value="A_EMPORTER">À emporter</option></select></Champ>
           <Champ label="Prêt pour (facultatif)" aide="Laissez vide pour dès que possible."><input name="heure" type="time" className="champ-site" /></Champ>
           <Champ label="Votre nom"><input name="nom" required maxLength={100} autoComplete="name" className="champ-site" /></Champ>
@@ -113,8 +113,8 @@ export function RestaurantPage() {
 
   return (
     <>
-      <EntetePage titre={r?.nom ?? 'Restaurants de la gare'}>{r ? r.description ?? 'Sur place ou à emporter avant le départ.' : 'Commandez avant votre départ, sur place ou à emporter.'}</EntetePage>
-      <div className="largeur py-10">
+      <EntetePage surtitre={r ? 'Restaurant de la gare' : 'Sur place ou à emporter'} titre={r?.nom ?? <>Restaurants <em>de la gare</em></>} photo={{ src: '/assets/site/chef.webp', alt: "Un cuisinier en tablier ByGagoos CDA", position: '50% 18%' }}>{r ? r.description ?? 'Sur place ou à emporter avant le départ.' : 'Commandez avant votre départ, sur place ou à emporter.'}</EntetePage>
+      <div className="largeur py-12 sm:py-16">
         {isLoading ? <Attente texte="Chargement de la carte…" /> : error ? <Erreur>{messageErreur(error)}</Erreur> : r ? (
           <>
             {data.length > 1 && <Link to="/restaurant" className="lien-site mb-6 inline-block">Tous les restaurants</Link>}
@@ -123,18 +123,18 @@ export function RestaurantPage() {
                 <Infos r={r} />
                 {r.reservations && <a href="#table" className="btn-discret">Réserver une table</a>}
               </div>
-              {r.image && <img src={r.image} alt="" width={1100} height={733} className="w-full rounded-2xl" />}
+              {r.image && <img src={r.image} alt="" width={1100} height={733} className="w-full rounded-2xl shadow-carte" />}
             </div>
             <div className="mt-10"><Carte key={r.code} r={r} /></div>
             {r.reservations && <ReserverTable key={`t-${r.code}`} r={r} />}
           </>
         ) : data.length ? (
           <>
-            {code && <p role="status" className="mb-6 rounded-lg bg-taxi-clair px-4 py-3">Ce restaurant n'est plus affiché. Voici les autres.</p>}
+            {code && <p role="status" className="avis mb-6">Ce restaurant n'est plus affiché. Voici les autres.</p>}
             <ul className="grid gap-4 sm:grid-cols-2">
               {data.map((x) => (
-                <li key={x.code} className="rounded-2xl border border-slate-300 p-6">
-                  <h2 className="titre text-2xl">{x.nom}</h2>
+                <li key={x.code} className="bloc">
+                  <h2 className="titre text-3xl">{x.nom}</h2>
                   {x.description && <p className="mt-2 text-slate-700">{x.description}</p>}
                   <div className="mt-4"><Infos r={x} /></div>
                   <Link to={`/restaurant/${x.code}`} className="btn-principal mt-5">{x.ouvert ? 'Voir la carte et commander' : 'Voir la carte'}</Link>

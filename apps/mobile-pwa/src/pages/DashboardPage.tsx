@@ -73,7 +73,7 @@ function NouvelleCourse({ enService, afficher }: { enService: boolean; afficher:
   return (
     <form className="card" onSubmit={(e: FormEvent) => { e.preventDefault(); creer.mutate(); }}>
       <div className="card-title">Nouvelle course</div>
-      {!enService && <p style={{ fontSize: 13, color: '#f8a5a5', marginBottom: 12 }}>Commencez votre service pour enregistrer une course.</p>}
+      {!enService && <p style={{ fontSize: 13, color: '#B3261E', marginBottom: 12 }}>Commencez votre service pour enregistrer une course.</p>}
       <fieldset disabled={!enService} style={{ border: 'none', opacity: enService ? 1 : 0.5 }}>
         <div className="form-group">
           <label htmlFor="type">Type de course</label>
@@ -87,7 +87,7 @@ function NouvelleCourse({ enService, afficher }: { enService: boolean; afficher:
         {(type === 'FORFAIT' || type === 'ADY_VAROTRA') && champ('prix', 'Montant convenu (Ar)', { requis: true, nombre: true })}
         {type !== 'LOCATION_JOURNALIERE' && champ('depart', 'Départ (facultatif)')}
         {type !== 'LOCATION_JOURNALIERE' && champ('arrivee', 'Arrivée (facultatif)')}
-        {estimation !== null && <p style={{ textAlign: 'center', marginBottom: 12 }}>Prix : <strong style={{ color: '#2ecc71' }}>{estimation.toLocaleString('fr')} Ar</strong></p>}
+        {estimation !== null && <p style={{ textAlign: 'center', marginBottom: 12 }}>Prix : <strong style={{ color: '#15803D' }}>{estimation.toLocaleString('fr')} Ar</strong></p>}
         <button type="submit" disabled={creer.isPending} className="btn-primary">{creer.isPending ? 'Enregistrement...' : 'Enregistrer la course'}</button>
       </fieldset>
     </form>
@@ -155,7 +155,7 @@ export default function DashboardPage() {
   return (
     <div>
       {alerte}
-      {error && <p role="alert" className="card" style={{ color: '#f8a5a5' }}>{messageErreur(error)}</p>}
+      {error && <p role="alert" className="card" style={{ color: '#B3261E' }}>{messageErreur(error)}</p>}
 
       {!enService && !enPause && (
         <div className="form-group">

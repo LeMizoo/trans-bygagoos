@@ -110,13 +110,13 @@ export const DashboardPage = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {[
-          { label: "Revenus aujourd'hui", value: ariary(f.revenusCoursesToday), icon: DollarSign, lien: '/bilan', color: 'from-green-500 to-emerald-600' },
-          { label: "Courses aujourd'hui", value: a.coursesToday || 0, icon: ShoppingCart, lien: '/courses', color: 'from-blue-500 to-cyan-600' },
-          { label: 'Chauffeurs', value: r.chauffeurs || 0, sub: nombre(r.livreurs || 0, 'livreur'), icon: Users, lien: '/chauffeurs', color: 'from-orange-500 to-amber-600' },
-          { label: 'Flottes / coopératives', value: `${r.flottes || 0} / ${r.cooperatives || 0}`, icon: Building2, lien: '/flottes', color: 'from-purple-500 to-pink-600' },
+          { label: "Revenus aujourd'hui", value: ariary(f.revenusCoursesToday), icon: DollarSign, lien: '/bilan', color: 'bg-green-100 text-green-700' },
+          { label: "Courses aujourd'hui", value: a.coursesToday || 0, icon: ShoppingCart, lien: '/courses', color: 'bg-slate-200 text-slate-700' },
+          { label: 'Chauffeurs', value: r.chauffeurs || 0, sub: nombre(r.livreurs || 0, 'livreur'), icon: Users, lien: '/chauffeurs', color: 'bg-orange-100 text-orange-700' },
+          { label: 'Flottes / coopératives', value: `${r.flottes || 0} / ${r.cooperatives || 0}`, icon: Building2, lien: '/flottes', color: 'bg-amber-100 text-amber-700' },
         ].map((card, i) => (
           <Link key={i} to={card.lien} className="block bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border hover:shadow-md hover:border-indigo-400 transition-all">
-            <div className={`bg-gradient-to-br ${card.color} w-11 h-11 rounded-xl flex items-center justify-center shadow-lg mb-3`}><card.icon size={22} className="text-white" /></div>
+            <div className={`${card.color} w-11 h-11 rounded-xl flex items-center justify-center mb-3`}><card.icon size={22} /></div>
             <div className="text-3xl font-extrabold mb-1">{card.value}</div>
             <div className="text-sm font-medium text-gray-500">{card.label}</div>
             {card.sub && <div className="text-xs text-gray-400 mt-1">{card.sub}</div>}

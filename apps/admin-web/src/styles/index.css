@@ -2,18 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --primary: #4F46E5;
-  --primary-light: #818CF8;
-}
-
-.dark {
-  --primary: #818CF8;
-}
+@font-face { font-family: 'Outfit'; src: url('/assets/police/outfit.woff2') format('woff2'); font-weight: 100 900; font-display: swap;
+  /* Sans l'espace fine U+202F, absente de la police : elle collerait les milliers. */
+  unicode-range: U+0000-1FFF, U+2000-202E, U+2030-FFFF; }
+@font-face { font-family: 'Fraunces'; src: url('/assets/police/fraunces.woff2') format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  @apply font-sans;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -25,13 +21,13 @@ body {
 
 /* Scrollbar global */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+::-webkit-scrollbar-track { background: #F3EEE5; }
+::-webkit-scrollbar-thumb { background: #CFC5B5; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #948C7F; }
 
-.dark ::-webkit-scrollbar-track { background: #1a1a1a; }
-.dark ::-webkit-scrollbar-thumb { background: #444; }
-.dark ::-webkit-scrollbar-thumb:hover { background: #555; }
+.dark ::-webkit-scrollbar-track { background: #132521; }
+.dark ::-webkit-scrollbar-thumb { background: #2F4640; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #50605A; }
 
 /* Animations */
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -50,55 +46,70 @@ html.dark { color-scheme: dark; }
 .dark .card-hover:hover { box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
 
 @layer base {
-  .dark *, .dark *::before, .dark *::after { border-color: #374151; }
+  .dark *, .dark *::before, .dark *::after { border-color: #2F4640; }
   /* Lisibilité : contraste suffisant pour les textes secondaires. */
-  .dark ::placeholder { color: #9ca3af; }
+  .dark ::placeholder { color: #A9B8B2; }
   .dark input, .dark select, .dark textarea { color: #f3f4f6; }
 }
 
 /* Lisibilité : textes secondaires assez contrastés sur fond clair comme sur fond sombre. */
-.dark .text-gray-500, .dark .text-gray-400 { color: #a3acba; }
-html:not(.dark) main .text-gray-400 { color: #6b7280; }
+.dark .text-gray-500, .dark .text-gray-400 { color: #A9B8B2; }
+html:not(.dark) main .text-gray-400 { color: #6A6A62; }
 
 /* ===== Site public ===== */
-@font-face {
-  font-family: 'Archivo';
-  src: url('/assets/police/archivo.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-display: swap;
-}
-
 @layer components {
-  .titre { @apply font-titre font-extrabold tracking-tight text-encre; font-stretch: 116%; text-wrap: balance; }
-  .chiffres { @apply font-titre font-bold tabular-nums; font-stretch: 88%; }
-  .largeur { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  /* Un titre, un seul mot en italique : <em>. */
+  .titre { @apply font-titre font-normal leading-[1.1] text-encre; letter-spacing: -0.025em; text-wrap: balance; }
+  .titre em { @apply font-accent font-medium italic text-terre; letter-spacing: -0.015em; }
+  .fond-nuit .titre, .fond-nuit.titre { @apply text-white; }
+  .fond-nuit .titre em { @apply text-taxi; }
+  .surtitre { @apply text-xs font-semibold uppercase text-terre; letter-spacing: 0.22em; }
+  .fond-nuit .surtitre { @apply text-taxi; }
+  .chiffres { @apply font-titre font-medium tabular-nums; letter-spacing: -0.02em; }
+  .largeur { @apply mx-auto w-full max-w-[77rem] px-5 sm:px-8; }
+  .section { @apply py-16 sm:py-24; }
 
-  .champ-site { @apply mt-1 block w-full rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base text-encre outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/30; }
-  .btn-site { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60; }
-  .btn-principal { @apply btn-site bg-indigo-700 text-white hover:bg-indigo-800; }
+  .champ-site { @apply mt-1.5 block w-full rounded-xl border border-slate-400 bg-white px-4 py-3 text-base font-normal text-encre outline-none focus:border-terre focus:ring-2 focus:ring-terre/25; }
+  input.champ-site, select.champ-site { min-height: 3.125rem; }
+  .btn-site { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terre disabled:opacity-60; }
+  .btn-principal { @apply btn-site bg-terre text-white hover:bg-terre-fonce; box-shadow: 0 12px 30px -14px rgba(186, 74, 12, 0.9); }
   .btn-sombre { @apply btn-site bg-encre text-white hover:bg-encre-doux; }
-  .btn-discret { @apply btn-site border border-slate-400 bg-white text-encre hover:bg-slate-100; }
-  .lien-site { @apply font-semibold text-indigo-700 underline decoration-2 underline-offset-4 hover:text-indigo-900; }
+  .btn-or { @apply btn-site bg-taxi text-encre hover:bg-taxi-vif; }
+  .btn-discret { @apply btn-site border border-slate-400 bg-white text-encre hover:border-encre; }
+  .lien-site { @apply font-medium text-terre underline decoration-1 underline-offset-4 hover:text-terre-fonce hover:decoration-2; }
+  .fond-nuit .lien-site { @apply text-taxi hover:text-taxi-vif; }
+  .bloc { @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-carte sm:p-8; }
+  .avis { @apply rounded-xl bg-taxi-clair px-5 py-3.5 text-encre; }
 
   /* Pages de gestion partagées : le bouton prend la couleur de l'espace ouvert. */
-  .btn-gestion { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-white transition disabled:opacity-50 hover:brightness-90; background: var(--espace, #0F6563); }
-  .btn-leger { @apply inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-50 dark:hover:bg-gray-700; }
-  .champ-gestion { @apply mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-base font-normal dark:border-gray-600 dark:bg-gray-700; }
+  .btn-gestion { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 font-medium text-white transition disabled:opacity-50 hover:brightness-90; background: var(--espace, #235648); }
+  .btn-leger { @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-gray-300 px-3.5 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-50 dark:hover:bg-gray-700; }
+  .champ-gestion { @apply mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-normal dark:border-gray-600 dark:bg-gray-700; }
   .carte { @apply rounded-2xl border bg-white p-5 dark:bg-gray-800; }
 }
 
-[data-espace='flotte'] { --espace: #c2410c; }
+/* Espaces de gestion : mêmes titres légers et boutons ronds que le site. */
+main :is(h1, h2, h3).font-bold { font-weight: 500; letter-spacing: -0.02em; }
+main .font-extrabold { font-weight: 600; letter-spacing: -0.02em; }
+main :is(button, a):is(.bg-indigo-600, .bg-orange-600, .bg-green-600).rounded-lg { border-radius: 9999px; padding-inline: 1.15rem; }
+
+[data-espace='flotte'] { --espace: #BA4A0C; }
 [data-espace='coop'] { --espace: #15803d; }
 
-/* Damier des taxis : la signature du site. */
-.damier {
-  height: 16px;
-  background: repeating-conic-gradient(#14191C 0% 25%, #FFFFFF 0% 50%) 0 0 / 16px 16px;
+/* Courbes de niveau : le relief des Hautes Terres, en fond des bandeaux sable. */
+.courbes {
+  background-color: #F6F1E9;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='240' fill='none' stroke='%23BA4A0C' stroke-opacity='.15'%3E%3Cpath d='M0 40C120 5 240 0 380 34S640 78 760 40M0 96c140-30 250-10 380 14s260 6 380-14M0 150c110 26 240 30 380-4s270-26 380 4M0 210c150-34 260-26 380 0s250 24 380 0'/%3E%3C/svg%3E");
 }
+
+/* Le taxi-brousse suit sa route en haut du bandeau. */
+.route { position: absolute; left: 0; top: 0; width: 1440px; height: 80px; pointer-events: none; }
+.route .roule { offset-path: path('M-60 44C160 14 330 14 560 40S1000 66 1500 30'); offset-rotate: auto; animation: rouler 38s linear -6s infinite; }
+@keyframes rouler { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .route .roule { animation: none; offset-distance: 22%; }
 }
 
 @media print {

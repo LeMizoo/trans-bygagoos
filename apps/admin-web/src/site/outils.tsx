@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
+import { Bandeau } from './Bandeau';
 
 const ZONE = 'Indian/Antananarivo';
 
@@ -45,7 +46,9 @@ export const urlRealisation = (r: Realisation) =>
 
 export const heure = (d: string) => new Date(d).toLocaleTimeString('fr-FR', { timeZone: ZONE, hour: '2-digit', minute: '2-digit' });
 export const jour = (d: string) => new Date(d).toLocaleDateString('fr-FR', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short' });
-export const prixAr = (n: number) => `${n.toLocaleString('fr-FR')} Ar`;
+// Espace insécable normale : l'espace fine rendrait les milliers illisibles.
+const milliers = (n: number) => n.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
+export const prixAr = (n: number) => `${milliers(n)}\u00a0Ar`;
 export const libres = (d: Depart) => d.places - d.prises.length;
 export const placesLibres = (d: Depart) => {
   const n = libres(d);
@@ -62,7 +65,7 @@ export function useTitre(titre: string) {
 
 export function Champ({ label, aide, children }: { label: string; aide?: string; children: ReactNode }) {
   return (
-    <label className="block text-sm font-semibold text-encre">
+    <label className="block text-sm font-medium text-encre">
       {label}
       {children}
       {aide && <span className="mt-1 block text-sm font-normal text-slate-600">{aide}</span>}
@@ -71,29 +74,21 @@ export function Champ({ label, aide, children }: { label: string; aide?: string;
 }
 
 export const Erreur = ({ children }: { children?: ReactNode }) =>
-  children ? <p role="alert" className="rounded-lg bg-red-100 px-4 py-3 text-red-900">{children}</p> : null;
+  children ? <p role="alert" className="rounded-xl bg-red-100 px-5 py-3.5 text-red-900">{children}</p> : null;
 
 export const Attente = ({ texte = 'Chargement…' }: { texte?: string }) => <p role="status" className="py-10 text-slate-600">{texte}</p>;
 
-export function EntetePage({ titre, children }: { titre: string; children?: ReactNode }) {
-  return (
-    <div className="bg-taxi">
-      <div className="largeur py-10 sm:py-14">
-        <h1 className="titre text-4xl sm:text-5xl">{titre}</h1>
-        {children && <p className="mt-3 max-w-2xl text-lg text-encre">{children}</p>}
-      </div>
-      <div className="damier" aria-hidden="true" />
-    </div>
-  );
+export function EntetePage({ surtitre = 'Trans ByGagoos', titre, photo, children }: { surtitre?: string; titre: ReactNode; photo?: { src: string; alt: string; position?: string }; children?: ReactNode }) {
+  return <Bandeau surtitre={surtitre} titre={titre} photo={photo}>{children && <p>{children}</p>}</Bandeau>;
 }
 
 /** Code à conserver après un envoi réussi. */
 export function CodeRecu({ code, titre, children }: { code: string; titre: string; children: ReactNode }) {
   return (
-    <div role="status" className="rounded-2xl border-2 border-indigo-700 bg-white p-6 sm:p-8">
+    <div role="status" className="bloc">
       <h2 className="titre text-2xl">{titre}</h2>
-      <p className="mt-4 text-slate-700">Votre code de suivi</p>
-      <p className="chiffres mt-1 select-all text-4xl tracking-wide text-encre">{code}</p>
+      <p className="surtitre mt-6">Votre code de suivi</p>
+      <p className="chiffres mt-2 inline-block select-all rounded-xl bg-sable px-5 py-3 text-4xl !tracking-wide text-encre">{code}</p>
       <div className="mt-4 space-y-2 text-slate-700">{children}</div>
       <a href={`/suivi?code=${code}`} className="btn-principal mt-6">Suivre mon dossier</a>
     </div>

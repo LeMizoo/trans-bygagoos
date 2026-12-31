@@ -37,7 +37,7 @@ const ETAPES = [
 ];
 
 const Ligne = ({ nom, children }: { nom: string; children: ReactNode }) => (
-  <div className="flex justify-between gap-6 py-3"><dt className="text-slate-600">{nom}</dt><dd className="text-right font-semibold">{children}</dd></div>
+  <div className="flex justify-between gap-6 py-3"><dt className="text-slate-600">{nom}</dt><dd className="text-right font-medium">{children}</dd></div>
 );
 
 function AvancementAtelier({ statut }: { statut: string }) {
@@ -46,8 +46,8 @@ function AvancementAtelier({ statut }: { statut: string }) {
   return (
     <ol className="mt-6 space-y-3">
       {ETAPES.map(([cle, label], i) => (
-        <li key={cle} aria-current={i === rang ? 'step' : undefined} className={`flex items-center gap-3 ${i > rang ? 'text-slate-500' : ''} ${i === rang ? 'font-bold' : ''}`}>
-          <span aria-hidden="true" className={`h-5 w-5 shrink-0 rounded border-2 ${i < rang ? 'border-encre bg-encre' : i === rang ? 'border-encre bg-taxi' : 'border-slate-300'}`} />
+        <li key={cle} aria-current={i === rang ? 'step' : undefined} className={`flex items-center gap-3 ${i > rang ? 'text-slate-500' : ''} ${i === rang ? 'font-medium' : ''}`}>
+          <span aria-hidden="true" className={`h-5 w-5 shrink-0 rounded-full border-2 ${i < rang ? 'border-terre bg-terre' : i === rang ? 'border-terre bg-white ring-4 ring-terre/20' : 'border-slate-300'}`} />
           {label}
         </li>
       ))}
@@ -105,16 +105,16 @@ export function Suivi() {
   const [etat, detail] = (dossier && ETATS[dossier.nature]?.[dossier.statut]) || ['', ''];
   return (
     <>
-      <EntetePage titre="Suivre un dossier">Demande, réservation, table, repas ou commande à l'atelier : entrez le code reçu.</EntetePage>
-      <div className="largeur max-w-2xl py-10">
-        <form onSubmit={envoyer} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex-1"><Champ label="Code de suivi"><input value={saisie} onChange={(e) => setSaisie(e.target.value.toUpperCase())} required maxLength={12} placeholder="R-ABCD2345" autoComplete="off" className="champ-site chiffres text-xl tracking-wide" /></Champ></div>
+      <EntetePage surtitre="Avec votre code" titre={<>Suivre <em>un dossier</em></>}>Demande, réservation, table, repas ou commande à l'atelier : entrez le code reçu.</EntetePage>
+      <div className="largeur max-w-3xl py-12 sm:py-16">
+        <form onSubmit={envoyer} className="bloc flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div className="flex-1"><Champ label="Code de suivi"><input value={saisie} onChange={(e) => setSaisie(e.target.value.toUpperCase())} required maxLength={12} placeholder="R-ABCD2345" autoComplete="off" className="champ-site chiffres text-xl !tracking-wide" /></Champ></div>
           <button disabled={charge} className="btn-principal">{charge ? 'Un instant…' : 'Voir où ça en est'}</button>
         </form>
         <div className="mt-5"><Erreur>{erreur}</Erreur></div>
 
         {dossier && (
-          <section aria-live="polite" className="mt-6 rounded-2xl border-2 border-encre p-6 sm:p-8">
+          <section aria-live="polite" className="bloc mt-6">
             <h2 className="titre text-3xl">{dossier.nature === 'ATELIER' ? dossier.titre : etat}</h2>
             {detail && <p className="mt-2 text-lg text-slate-700">{detail}</p>}
             {dossier.nature === 'ATELIER' ? (
@@ -148,7 +148,7 @@ export function Suivi() {
             )}
             {dossier.annulable && !annule && <button type="button" onClick={() => setAnnule(true)} className="btn-discret mt-6">Annuler</button>}
             {dossier.annulable && annule && (
-              <form onSubmit={annuler} className="mt-6 space-y-4 rounded-xl bg-slate-100 p-5">
+              <form onSubmit={annuler} className="mt-6 space-y-4 rounded-2xl bg-sable p-5">
                 <Champ label="Pour confirmer, indiquez le téléphone donné à la réservation"><input name="telephone" type="tel" required autoComplete="tel" className="champ-site" /></Champ>
                 <div className="flex flex-wrap gap-3">
                   <button disabled={charge} className="btn-site bg-red-700 text-white hover:bg-red-800">Confirmer l'annulation</button>

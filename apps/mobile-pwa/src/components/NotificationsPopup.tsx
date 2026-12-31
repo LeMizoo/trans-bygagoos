@@ -6,7 +6,7 @@ export default function NotificationsPopup({ onClose, onViewAll }: { onClose: ()
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" role="dialog" aria-modal="true" aria-label="Notifications" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h3 style={{ color: '#DAA520', fontSize: 16 }}>Notifications</h3>
+          <h3 style={{ color: '#BA4A0C', fontSize: 16 }}>Notifications</h3>
           <button className="icon-btn" onClick={onClose} aria-label="Fermer"><X size={18} /></button>
         </div>
         <ListeNotifications max={5} />

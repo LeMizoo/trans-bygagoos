@@ -61,10 +61,10 @@ export default function DepensesChauffeurPage() {
           <div key={d.id} className="course-item">
             <div>
               <div style={{ fontWeight: 'bold', fontSize: 13 }}>{CATEGORIES[d.type] || 'Autre'}</div>
-              {d.description && <div style={{ fontSize: 12, color: '#ccc' }}>{d.description}</div>}
+              {d.description && <div style={{ fontSize: 12, color: '#50605A' }}>{d.description}</div>}
               <div className="course-date">{new Date(d.date).toLocaleDateString('fr')}</div>
             </div>
-            <span style={{ color: '#ff7b6b', fontWeight: 600, whiteSpace: 'nowrap' }}>−{d.montant.toLocaleString('fr')} Ar</span>
+            <span style={{ color: '#B3261E', fontWeight: 600, whiteSpace: 'nowrap' }}>−{d.montant.toLocaleString('fr')} Ar</span>
           </div>
         ))}
         {!error && depenses.length === 0 && <p className="loading">Aucune dépense pour l'instant.</p>}

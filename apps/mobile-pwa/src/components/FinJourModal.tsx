@@ -14,7 +14,7 @@ export default function FinJourModal({ kmDebut, onAnnuler, onConfirmer }: FinJou
   return (
     <div className="modal-overlay" onClick={onAnnuler}>
       <div className="modal-content" role="dialog" aria-modal="true" aria-label="Terminer la journée" onClick={(e) => e.stopPropagation()}>
-        <h3 style={{ color: '#DAA520', marginBottom: 12 }}>Terminer la journée ?</h3>
+        <h3 style={{ color: '#BA4A0C', marginBottom: 12 }}>Terminer la journée ?</h3>
         {kmDebut && (
           <div className="form-group">
             <label htmlFor="km-fin">Compteur à l'arrivée (départ : {kmDebut} km)</label>
@@ -23,7 +23,7 @@ export default function FinJourModal({ kmDebut, onAnnuler, onConfirmer }: FinJou
         )}
         {distance > 0 && <p style={{ textAlign: 'center', marginBottom: 12 }}>Distance du jour : <strong>{distance.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km</strong></p>}
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={onAnnuler} style={{ ...bouton, background: '#333' }}>Annuler</button>
+          <button onClick={onAnnuler} style={{ ...bouton, background: '#50605A' }}>Annuler</button>
           <button onClick={() => onConfirmer(distance)} style={{ ...bouton, background: '#c0392b' }}>Terminer</button>
         </div>
       </div>

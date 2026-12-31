@@ -30,22 +30,22 @@ export const RegisterPage = () => {
 
   return (
     <>
-      <EntetePage titre="Inscrire ma structure">Demandez votre espace. Notre équipe vérifie votre demande, puis l'ouvre.</EntetePage>
-      <div className="largeur max-w-2xl py-10">
+      <EntetePage surtitre="Flottes et coopératives" titre={<>Inscrire <em>ma structure</em></>} photo={{ src: '/assets/site/marque.webp', alt: "Casque, veste et moto aux couleurs de ByGagoos" }}>Demandez votre espace. Notre équipe vérifie votre demande, puis l'ouvre.</EntetePage>
+      <div className="largeur max-w-3xl py-12 sm:py-16">
         {etat === 'envoye' ? (
-          <div role="status" className="rounded-2xl border-2 border-indigo-700 p-6 text-lg">
-            <h2 className="titre text-2xl">Votre demande est enregistrée</h2>
+          <div role="status" className="bloc text-lg">
+            <h2 className="titre text-3xl">Votre demande est enregistrée</h2>
             <p className="mt-3">Un administrateur va la vérifier et rattacher votre compte à votre structure. Vous pourrez ensuite <Link to="/login" className="lien-site">vous connecter</Link> avec votre adresse email.</p>
           </div>
         ) : (
-          <form onSubmit={envoyer} className="space-y-5">
+          <form onSubmit={envoyer} className="bloc space-y-5">
             <fieldset>
-              <legend className="text-sm font-semibold">Vous gérez</legend>
+              <legend className="text-sm font-medium">Vous gérez</legend>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 {ACTIVITES.map((a) => (
-                  <label key={a.cle} className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-300 p-4 has-[:checked]:border-encre has-[:checked]:bg-taxi-clair">
-                    <input type="radio" name="activite" value={a.cle} required className="mt-1 h-5 w-5 accent-encre" />
-                    <span><strong className="block text-lg">{a.nom}</strong><span className="text-slate-700">{a.detail}</span></span>
+                  <label key={a.cle} className="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-300 p-5 transition has-[:checked]:border-terre has-[:checked]:bg-terre-pale">
+                    <input type="radio" name="activite" value={a.cle} required className="mt-1 h-5 w-5 accent-terre" />
+                    <span><strong className="block text-lg font-medium">{a.nom}</strong><span className="font-light text-slate-700">{a.detail}</span></span>
                   </label>
                 ))}
               </div>

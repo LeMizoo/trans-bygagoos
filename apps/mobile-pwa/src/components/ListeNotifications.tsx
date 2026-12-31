@@ -18,9 +18,9 @@ export default function ListeNotifications({ max }: { max?: number }) {
   return (
     <div>
       {notifs.slice(0, max).map((n) => (
-        <div key={n.id} style={{ background: '#252525', borderRadius: 10, padding: 10, marginBottom: 8, borderLeft: `3px solid ${n.lu ? '#444' : '#DAA520'}` }}>
-          <div style={{ fontWeight: 'bold', color: '#DAA520', fontSize: 13 }}>{n.titre}</div>
-          <div style={{ fontSize: 13, color: '#ddd' }}>{n.message}</div>
+        <div key={n.id} style={{ background: '#F6F1E9', borderRadius: 10, padding: 10, marginBottom: 8, borderLeft: `3px solid ${n.lu ? '#DAD1C2' : '#BA4A0C'}` }}>
+          <div style={{ fontWeight: 'bold', color: '#BA4A0C', fontSize: 13 }}>{n.titre}</div>
+          <div style={{ fontSize: 13, color: '#50605A' }}>{n.message}</div>
           <div className="course-date">{new Date(n.createdAt).toLocaleString('fr', { dateStyle: 'medium', timeStyle: 'short' })}</div>
         </div>
       ))}

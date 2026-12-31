@@ -22,7 +22,7 @@ const MENU: PageMenu[] = [
     { icon: Settings, label: 'Paramètres', path: '/parametres' },
 ];
 
-const ligne = 'flex items-center gap-3 w-full px-5 py-2.5 border-l-2 transition-colors text-sm';
+const ligne = 'flex items-center gap-3 w-full px-4 py-2.5 rounded-full transition-colors text-sm';
 
 export const Layout: React.FC<LayoutProps> = ({ children, pages = [] }) => {
   // Les pages venues du site suivent le tableau de bord ; sans elles, le menu reste celui de l'application seule.
@@ -45,38 +45,36 @@ export const Layout: React.FC<LayoutProps> = ({ children, pages = [] }) => {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 transition-colors duration-200">
-      <aside className={`fixed top-0 left-0 z-40 w-64 h-screen bg-orange-700 dark:bg-gray-900 text-white transition-transform duration-300 overflow-y-auto flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
-        <div className="p-5 border-b border-orange-600 dark:border-gray-700 flex-shrink-0">
+      <aside className={`fixed top-0 left-0 z-40 w-64 h-screen bg-[#13302A] dark:bg-gray-900 text-white transition-transform duration-300 overflow-y-auto flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
+        <div className="p-5 border-b border-white/10 dark:border-gray-700 flex-shrink-0">
           <Link to="/dashboard" className="flex items-center gap-3" onClick={() => setSidebarOpen(false)}>
-            <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
-              <span className="text-orange-600 font-bold">F</span>
-            </div>
-            <div><h1 className="text-lg font-bold leading-tight">Ma Flotte</h1><p className="text-orange-100 dark:text-gray-400 text-xs">Trans ByGagoos</p></div>
+            <img src="/assets/logo/b-trans.png" alt="" className="h-10 w-11 object-contain" />
+            <div><h1 className="text-lg font-medium leading-tight">Ma Flotte</h1><p className="text-white/60 text-xs">Trans ByGagoos</p></div>
           </Link>
         </div>
-        <nav className="flex-1 mt-2 pb-4">
+        <nav className="flex-1 mt-4 space-y-0.5 px-3 pb-4">
           {menu.map((item) => (
             <Link key={item.path} to={item.path} onClick={() => setSidebarOpen(false)}
-              className={`${ligne} hover:bg-orange-600 dark:hover:bg-gray-800 ${isActive(item.path) ? 'bg-orange-600 dark:bg-gray-800 font-bold border-white' : 'border-transparent'}`}>
+              className={`${ligne} ${isActive(item.path) ? 'bg-[#BA4A0C] font-medium' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}>
               <item.icon size={17} />{item.label}
             </Link>
           ))}
         </nav>
-        <div className="flex-shrink-0 py-3 border-t border-orange-600 dark:border-gray-700">
-          <a href={APPLICATION_MOBILE} target="_blank" rel="noopener noreferrer" className={`${ligne} border-transparent hover:bg-orange-600 dark:hover:bg-gray-800`}>
+        <div className="flex-shrink-0 px-3 py-3 border-t border-white/10 dark:border-gray-700">
+          <a href={APPLICATION_MOBILE} target="_blank" rel="noopener noreferrer" className={`${ligne} text-white/80 hover:bg-white/10 hover:text-white`}>
             <Smartphone size={17} /> Application mobile <ExternalLink size={12} className="ml-auto" />
           </a>
-          <button onClick={() => setTheme(toggleTheme())} className={`${ligne} border-transparent hover:bg-orange-600 dark:hover:bg-gray-800`}>
+          <button onClick={() => setTheme(toggleTheme())} className={`${ligne} text-white/80 hover:bg-white/10 hover:text-white`}>
             <ThemeIcon size={17} /> {themeLabel}
           </button>
-          <button onClick={() => { logout(); navigate('/login'); }} className={`${ligne} border-transparent hover:bg-red-600`}>
+          <button onClick={() => { logout(); navigate('/login'); }} className={`${ligne} text-white/80 hover:bg-red-700 hover:text-white`}>
             <LogOut size={17} /> Déconnexion
           </button>
         </div>
       </aside>
       {sidebarOpen && <div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />}
       <div className="lg:ml-64">
-        <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-20">
+        <header className="bg-gray-50/90 backdrop-blur dark:bg-gray-900/90 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-20">
           <div className="flex items-center justify-between px-4 lg:px-8 h-16">
             <button aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">{sidebarOpen ? <X size={20} /> : <Menu size={20} />}</button>
             <div className="flex items-center gap-3 ml-auto">

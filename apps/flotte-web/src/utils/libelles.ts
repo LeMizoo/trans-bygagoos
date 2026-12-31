@@ -22,7 +22,9 @@ export function libelle(code?: string | null): string {
 export const nomComplet = (u?: { prenom?: string | null; nom?: string | null } | null): string =>
   [u?.prenom, u?.nom].filter(Boolean).join(' ');
 
-export const ariary = (montant?: number | null): string => `${(montant || 0).toLocaleString('fr-FR')} Ar`;
+// Espace insécable normale : l'espace fine rendrait les milliers illisibles.
+const milliers = (n: number) => n.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
+export const ariary = (montant?: number | null): string => `${milliers((montant || 0))}\u00a0Ar`;
 
 export const nombre = (n: number, singulier: string, pluriel = `${singulier}s`): string =>
   `${n.toLocaleString('fr-FR')} ${n > 1 ? pluriel : singulier}`;

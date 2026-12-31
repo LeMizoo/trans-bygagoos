@@ -9,14 +9,14 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['assets/logo/*.png'],
+      includeAssets: ['assets/logo/*.png', 'assets/police/*.woff2'],
       manifest: {
         name: 'ByGagoos Ride',
         short_name: 'ByGagoos Ride',
         description: "L'application des chauffeurs et livreurs ByGagoos",
         lang: 'fr',
-        theme_color: '#0a0a0a',
-        background_color: '#0a0a0a',
+        theme_color: '#13302A',
+        background_color: '#13302A',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

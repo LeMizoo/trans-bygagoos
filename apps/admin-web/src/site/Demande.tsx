@@ -53,14 +53,14 @@ export function Demande() {
 
   return (
     <>
-      <EntetePage titre="Taxi, colis et location">Décrivez votre besoin, un transporteur vous rappelle avec un prix.</EntetePage>
-      <div className="largeur max-w-3xl py-10">
+      <EntetePage surtitre="Sur demande" titre={<>Taxi, colis et <em>location</em></>} photo={{ src: '/assets/site/gare.webp', alt: "Un minibus chargé, un bajaj, des taxis et une moto sur la gare", position: '55% 60%' }}>Décrivez votre besoin, un transporteur vous rappelle avec un prix.</EntetePage>
+      <div className="largeur max-w-4xl py-12 sm:py-16">
         {code ? (
           <CodeRecu code={code} titre="Votre demande est envoyée">
             <p>Restez joignable : le transporteur vous appelle au numéro indiqué. Notez ce code pour suivre ou annuler la demande.</p>
           </CodeRecu>
         ) : (
-          <form onSubmit={envoyer} className="space-y-5">
+          <form onSubmit={envoyer} className="bloc space-y-5">
             <Champ label="Votre besoin">
               <select value={type} onChange={(e) => setType(e.target.value as Type)} className="champ-site">
                 {Object.entries(TYPES).map(([cle, v]) => <option key={cle} value={cle}>{v.label}</option>)}
@@ -81,12 +81,12 @@ export function Demande() {
               </Champ>
             )}
             {type === 'TAXI' && tarifs && (
-              <div className="rounded-2xl bg-taxi-clair p-5">
+              <div className="rounded-2xl bg-sable p-5">
                 <div className="flex flex-wrap items-end gap-4">
-                  <label className="text-sm font-semibold">Distance approximative, en km
+                  <label className="text-sm font-medium">Distance approximative, en km
                     <input inputMode="decimal" value={distance} onChange={(e) => setDistance(e.target.value)} className="champ-site w-40 font-normal" />
                   </label>
-                  <p aria-live="polite" className="chiffres text-3xl">{km > 0 && km <= 2000 ? `environ ${prixAr(Math.round(tarifs.prixBaseKm + km * tarifs.prixParKm))}` : ''}</p>
+                  <p aria-live="polite" className="chiffres text-3xl text-terre">{km > 0 && km <= 2000 ? `environ ${prixAr(Math.round(tarifs.prixBaseKm + km * tarifs.prixParKm))}` : ''}</p>
                 </div>
                 <p className="mt-2 text-slate-700">Tarif indicatif : {prixAr(tarifs.prixBaseKm)} de prise en charge, puis {prixAr(tarifs.prixParKm)} par kilomètre.</p>
               </div>

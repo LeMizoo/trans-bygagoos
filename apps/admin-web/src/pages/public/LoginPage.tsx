@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { APPLICATION_MOBILE } from '../../config/applications';
-import { Champ, EntetePage, Erreur, useTitre } from '../../site/outils';
+import { Champ, Erreur, useTitre } from '../../site/outils';
 
 export const LoginPage = () => {
   useTitre('Se connecter');
@@ -25,9 +25,12 @@ export const LoginPage = () => {
 
   return (
     <>
-      <EntetePage titre="Se connecter">Gérants, atelier et équipe ByGagoos : une seule connexion, votre espace s'ouvre tout seul.</EntetePage>
-      <div className="largeur max-w-lg py-10">
-        <form onSubmit={envoyer} className="space-y-5">
+      <div className="courbes grid lg:grid-cols-[1.1fr_1fr]">
+        <div className="largeur max-w-lg py-14 sm:py-20">
+          <p className="surtitre">Gérants, restaurant, atelier, équipe</p>
+          <h1 className="titre mb-3 mt-4 text-4xl !font-medium sm:text-5xl">Se <em>connecter</em></h1>
+          <p className="mb-8 text-lg font-light text-slate-600">Une seule connexion : votre espace s'ouvre tout seul.</p>
+        <form onSubmit={envoyer} className="bloc space-y-5">
           <Champ label="Email"><input name="email" type="email" required autoComplete="username" className="champ-site" /></Champ>
           <div className="relative">
             <Champ label="Mot de passe"><input name="password" type={visible ? 'text' : 'password'} required autoComplete="current-password" className="champ-site pr-12" /></Champ>
@@ -36,10 +39,12 @@ export const LoginPage = () => {
           <Erreur>{error}</Erreur>
           <button disabled={envoi} className="btn-principal w-full">{envoi ? 'Connexion…' : 'Se connecter'}</button>
         </form>
-        <ul className="mt-8 space-y-3 border-t border-slate-300 pt-6">
+        <ul className="mt-8 space-y-3">
           <li>Chauffeur ou livreur ? <a href={APPLICATION_MOBILE} className="lien-site">Ouvrir l'application mobile</a></li>
           <li>Pas encore de compte ? <Link to="/register" className="lien-site">Inscrire ma structure</Link></li>
         </ul>
+        </div>
+        <img src="/assets/site/marque.webp" alt="" className="hidden h-full min-h-[40rem] w-full object-cover lg:block" />
       </div>
     </>
   );

@@ -89,7 +89,7 @@ export default function CoursesPage() {
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div className="course-price" style={annulee(x) ? { textDecoration: 'line-through', color: '#aaa' } : undefined}>{ariary(x.prix)}</div>
+                    <div className="course-price" style={annulee(x) ? { textDecoration: 'line-through', color: '#50605A' } : undefined}>{ariary(x.prix)}</div>
                     {(estLivreur || x.statut !== 'TERMINE') && <span className={`etiquette ${x.statut}`}>{STATUTS[x.statut] || x.statut}</span>}
                   </div>
                 </div>

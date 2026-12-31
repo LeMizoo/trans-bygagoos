@@ -27,10 +27,10 @@ export function ReserverTable({ r }: { r: Restaurant }) {
 
   const aujourdhui = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
   return (
-    <section id="table" aria-labelledby="t-table" className="mt-14 max-w-3xl scroll-mt-20">
-      <h2 id="t-table" className="titre text-3xl">Réserver une table</h2>
-      {code ? <div className="mt-5"><CodeRecu code={code} titre="Demande envoyée"><p>Le restaurant vous appelle pour confirmer votre table.</p></CodeRecu></div> : (
-        <form onSubmit={envoyer} className="mt-5 grid gap-4 sm:grid-cols-3">
+    <section id="table" aria-labelledby="t-table" className="mt-20 scroll-mt-24">
+      <h2 id="t-table" className="titre text-4xl sm:text-5xl">Réserver <em>une table</em></h2>
+      {code ? <div className="mt-8 max-w-3xl"><CodeRecu code={code} titre="Demande envoyée"><p>Le restaurant vous appelle pour confirmer votre table.</p></CodeRecu></div> : (
+        <form onSubmit={envoyer} className="bloc mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
           <Champ label="Jour"><input name="jour" type="date" required min={aujourdhui} className="champ-site" /></Champ>
           <Champ label="Heure"><input name="heure" type="time" required className="champ-site" /></Champ>
           <Champ label="Personnes"><input name="personnes" type="number" required min={1} max={50} defaultValue={2} className="champ-site" /></Champ>

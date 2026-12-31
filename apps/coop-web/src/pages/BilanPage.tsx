@@ -60,14 +60,14 @@ export const BilanPage: React.FC = () => {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Chiffre d'affaires du mois", value: `${(b.caMois || 0).toLocaleString()} Ar`, icon: DollarSign, color: 'from-green-500 to-emerald-600' },
-          { label: 'Dépenses', value: `${(b.depensesMois || 0).toLocaleString()} Ar`, icon: TrendingDown, color: 'from-red-500 to-pink-600' },
-          { label: 'Bénéfice', value: `${benefice.toLocaleString()} Ar`, icon: TrendingUp, color: benefice >= 0 ? 'from-emerald-500 to-green-600' : 'from-red-500 to-pink-600' },
-          { label: 'Commandes du mois', value: b.nbCmdMois || 0, icon: Package, color: 'from-blue-500 to-cyan-600' },
+          { label: "Chiffre d'affaires du mois", value: `${(b.caMois || 0).toLocaleString()} Ar`, icon: DollarSign, color: 'bg-green-100 text-green-700' },
+          { label: 'Dépenses', value: `${(b.depensesMois || 0).toLocaleString()} Ar`, icon: TrendingDown, color: 'bg-red-100 text-red-700' },
+          { label: 'Bénéfice', value: `${benefice.toLocaleString()} Ar`, icon: TrendingUp, color: benefice >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' },
+          { label: 'Commandes du mois', value: b.nbCmdMois || 0, icon: Package, color: 'bg-slate-200 text-slate-700' },
         ].map((card, i) => (
           <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border">
-            <div className={`bg-gradient-to-br ${card.color} w-11 h-11 rounded-xl flex items-center justify-center mb-3`}>
-              <card.icon size={22} className="text-white" />
+            <div className={`${card.color} w-11 h-11 rounded-xl flex items-center justify-center mb-3`}>
+              <card.icon size={22} />
             </div>
             <div className="text-2xl font-extrabold">{card.value}</div>
             <div className="text-sm text-gray-500">{card.label}</div>

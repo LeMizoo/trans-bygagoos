@@ -82,12 +82,12 @@ export const DashboardPage: React.FC = () => {
 
   const benefice = s.revMois - s.depMois;
   const cartes = [
-    { label: "Revenus aujourd'hui", value: ariary(s.revJour), sub: nombre(s.nJour, 'course'), icon: DollarSign, color: 'from-green-500 to-emerald-600', lien: '/courses' },
-    { label: 'Revenus du mois', value: ariary(s.revMois), sub: nombre(s.nMois, 'course'), icon: MapPin, color: 'from-blue-500 to-cyan-600', lien: '/bilan' },
-    { label: 'Dépenses du mois', value: ariary(s.depMois), icon: TrendingDown, color: 'from-red-500 to-pink-600', lien: '/depenses' },
-    { label: 'Bénéfice du mois', value: ariary(benefice), sub: 'Revenus moins dépenses', icon: TrendingUp, color: benefice >= 0 ? 'from-emerald-500 to-green-600' : 'from-red-500 to-pink-600', lien: '/bilan' },
-    { label: 'Chauffeurs', value: s.membres, icon: Users, color: 'from-orange-500 to-amber-600', lien: '/chauffeurs' },
-    { label: 'Motos', value: s.parc, sub: `${s.parcActif} en service`, icon: Bike, color: 'from-purple-500 to-pink-600', lien: '/vehicules' },
+    { label: "Revenus aujourd'hui", value: ariary(s.revJour), sub: nombre(s.nJour, 'course'), icon: DollarSign, color: 'bg-green-100 text-green-700', lien: '/courses' },
+    { label: 'Revenus du mois', value: ariary(s.revMois), sub: nombre(s.nMois, 'course'), icon: MapPin, color: 'bg-slate-200 text-slate-700', lien: '/bilan' },
+    { label: 'Dépenses du mois', value: ariary(s.depMois), icon: TrendingDown, color: 'bg-red-100 text-red-700', lien: '/depenses' },
+    { label: 'Bénéfice du mois', value: ariary(benefice), sub: 'Revenus moins dépenses', icon: TrendingUp, color: benefice >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700', lien: '/bilan' },
+    { label: 'Chauffeurs', value: s.membres, icon: Users, color: 'bg-orange-100 text-orange-700', lien: '/chauffeurs' },
+    { label: 'Motos', value: s.parc, sub: `${s.parcActif} en service`, icon: Bike, color: 'bg-amber-100 text-amber-700', lien: '/vehicules' },
   ];
   const max = Math.max(...s.semaine.map((j: any) => j.revenus), 1);
   const carte = 'bg-white dark:bg-gray-800 rounded-2xl shadow-sm border';
@@ -130,7 +130,7 @@ export const DashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {cartes.map((x) => (
           <Link key={x.label} to={x.lien} className={`${carte} block p-5 hover:shadow-md hover:border-orange-400 transition-all`}>
-            <div className={`bg-gradient-to-br ${x.color} w-11 h-11 rounded-xl flex items-center justify-center mb-3`}><x.icon size={22} className="text-white" /></div>
+            <div className={`${x.color} w-11 h-11 rounded-xl flex items-center justify-center mb-3`}><x.icon size={22} /></div>
             <div className="text-2xl font-extrabold">{x.value}</div>
             <div className="text-sm font-medium text-gray-500">{x.label}</div>
             {x.sub && <div className="text-xs text-gray-400 mt-1">{x.sub}</div>}

@@ -44,14 +44,14 @@ export default function ProfilPage() {
       <div className="card">
         <div className="card-title" style={{ fontSize: 18 }}>{[chauffeur?.prenom, chauffeur?.nom].filter(Boolean).join(' ')}</div>
         {infos.map(([label, valeur]) => (
-          <div className="profil-item" key={label}><span style={{ color: '#aaa' }}>{label}</span><span>{valeur}</span></div>
+          <div className="profil-item" key={label}><span style={{ color: '#50605A' }}>{label}</span><span>{valeur}</span></div>
         ))}
       </div>
 
       {ouvert ? (
         <form className="card" onSubmit={(e: FormEvent) => { e.preventDefault(); demander.mutate(); }}>
           <div className="card-title">Demander de l'aide</div>
-          <p style={{ fontSize: 13, color: '#f8a5a5', marginBottom: 12 }}>En cas de blessure ou de danger, appelez d'abord les secours.</p>
+          <p style={{ fontSize: 13, color: '#B3261E', marginBottom: 12 }}>En cas de blessure ou de danger, appelez d'abord les secours.</p>
           <div className="form-group">
             <label htmlFor="aide-type">Nature du problème</label>
             <select id="aide-type" value={type} onChange={(e) => setType(e.target.value)}>
@@ -87,7 +87,7 @@ export default function ProfilPage() {
         </div>
       )}
 
-      <button onClick={() => { if (confirm('Voulez-vous vous déconnecter ?')) logout(); }} className="btn-primary" style={{ background: 'rgba(239,68,68,0.15)', color: '#f8a5a5' }}><LogOut size={18} /> Se déconnecter</button>
+      <button onClick={() => { if (confirm('Voulez-vous vous déconnecter ?')) logout(); }} className="btn-primary" style={{ background: 'rgba(239,68,68,0.15)', color: '#B3261E' }}><LogOut size={18} /> Se déconnecter</button>
     </div>
   );
 }

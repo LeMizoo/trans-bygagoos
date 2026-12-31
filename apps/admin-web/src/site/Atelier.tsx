@@ -16,13 +16,16 @@ export function Atelier() {
 
   return (
     <>
-      <EntetePage titre="L'atelier de sérigraphie">Nous dessinons et imprimons à la main, à Antananarivo, sur tee-shirts, polos, sweats et sacs.</EntetePage>
-      <div className="largeur py-12">
-        <div className="grid items-center gap-8 lg:grid-cols-2">
-          <img src="/assets/site/atelier.webp" alt="Quatre personnes de l'atelier impriment un tissu rouge au cadre de sérigraphie" width={1200} height={900} className="rounded-2xl" />
+      <EntetePage surtitre="ByGagoos Ink" titre={<>L'atelier de <em>sérigraphie</em></>} photo={{ src: '/assets/site/equipe.webp', alt: "L'équipe de l'atelier imprime des tee-shirts rouges" }}>Nous dessinons et imprimons à la main, à Antananarivo, sur tee-shirts, polos, sweats et sacs.</EntetePage>
+      <div className="largeur py-16 sm:py-24">
+        <div className="grid items-center gap-14 lg:grid-cols-2">
+          <div className="relative mb-5 mr-5">
+            <div aria-hidden="true" className="absolute inset-0 translate-x-5 translate-y-5 rounded-2xl border border-terre" />
+            <img src="/assets/site/atelier.webp" alt="Quatre personnes de l'atelier impriment un tissu rouge au cadre de sérigraphie" width={1200} height={900} className="relative w-full rounded-2xl" />
+          </div>
           <div>
-            <h2 className="titre text-3xl">Comment ça se passe</h2>
-            <ol className="mt-5 space-y-4 text-lg">
+            <h2 className="titre text-4xl">Comment ça <em>se passe</em></h2>
+            <ol className="mt-7 space-y-5 text-lg font-light text-slate-600 [&_strong]:font-medium [&_strong]:text-encre">
               <li><strong>Vous décrivez.</strong> Le support, la quantité, la date, et une idée ou un logo.</li>
               <li><strong>Nous chiffrons et dessinons.</strong> Vous validez le devis et le visuel avant l'impression.</li>
               <li><strong>Nous imprimons.</strong> Vous suivez chaque étape avec votre code, jusqu'au retrait.</li>
@@ -31,24 +34,24 @@ export function Atelier() {
           </div>
         </div>
 
-        <section aria-labelledby="t-creations" className="mt-16">
-          <h2 id="t-creations" className="titre text-3xl">Nos créations</h2>
+        <section aria-labelledby="t-creations" className="mt-20 sm:mt-28">
+          <h2 id="t-creations" className="titre text-4xl sm:text-5xl">Nos <em>créations</em></h2>
           {isLoading ? <Attente /> : error ? <div className="mt-4"><Erreur>{messageErreur(error)}</Erreur></div> : (
             <>
               {categories.length > 1 && (
                 <div role="group" aria-label="Filtrer par thème" className="mt-5 flex flex-wrap gap-2">
                   {['', ...categories].map((c) => (
                     <button key={c} type="button" aria-pressed={categorie === c} onClick={() => setCategorie(c)}
-                      className={`rounded-lg border-2 px-4 py-2 font-semibold ${categorie === c ? 'border-encre bg-taxi' : 'border-slate-300 hover:border-encre'}`}>{c || 'Tout'}</button>
+                      className={`rounded-full border px-5 py-2 transition ${categorie === c ? 'border-encre bg-encre text-white' : 'border-slate-300 bg-white hover:border-encre'}`}>{c || 'Tout'}</button>
                   ))}
                 </div>
               )}
-              <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3">
+              <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3">
                 {visibles.map((r) => (
                   <li key={r.id}>
-                    <img src={urlRealisation(r)} alt="" loading="lazy" className="aspect-square w-full rounded-2xl border border-slate-200 object-cover" />
-                    <h3 className="mt-3 font-titre text-lg font-bold">{r.titre}</h3>
-                    {r.description && <p className="text-slate-700">{r.description}</p>}
+                    <img src={urlRealisation(r)} alt="" loading="lazy" className="aspect-square w-full rounded-2xl border border-slate-200 bg-white object-cover shadow-carte" />
+                    <h3 className="mt-4 text-xl">{r.titre}</h3>
+                    {r.description && <p className="font-light text-slate-600">{r.description}</p>}
                   </li>
                 ))}
               </ul>
@@ -56,9 +59,9 @@ export function Atelier() {
           )}
         </section>
 
-        <section id="devis" aria-labelledby="t-devis" className="mt-16 max-w-2xl scroll-mt-20">
-          <h2 id="t-devis" className="titre text-3xl">Demander un devis</h2>
-          <div className="mt-6"><FormulaireMessage type="DEVIS" /></div>
+        <section id="devis" aria-labelledby="t-devis" className="mt-20 scroll-mt-24 sm:mt-28">
+          <h2 id="t-devis" className="titre text-center text-4xl sm:text-5xl">Demander <em>un devis</em></h2>
+          <div className="bloc mx-auto mt-10 max-w-2xl"><FormulaireMessage type="DEVIS" /></div>
         </section>
       </div>
     </>

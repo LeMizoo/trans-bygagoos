@@ -123,17 +123,17 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 transition-colors duration-200">
-      <aside className={`fixed top-0 left-0 z-40 w-64 h-screen bg-indigo-700 dark:bg-gray-900 text-white transition-transform duration-300 overflow-y-auto sidebar-scroll flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
-        <div className="p-5 border-b border-indigo-600 dark:border-gray-700 flex-shrink-0">
+      <aside className={`fixed top-0 left-0 z-40 w-64 h-screen bg-encre dark:bg-gray-900 text-white transition-transform duration-300 overflow-y-auto sidebar-scroll flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
+        <div className="p-5 border-b border-white/10 dark:border-gray-700 flex-shrink-0">
           <Link to={accueilDe(user?.role || '')} className="flex items-center gap-3" onClick={() => setSidebarOpen(false)}>
             <img src="/assets/logo/b-trans.png" alt="Trans ByGagoos" className="w-10 h-10 object-contain rounded-lg" />
             <div>
-              <h1 className="text-lg font-bold leading-tight">Trans ByGagoos</h1>
-              <p className="text-indigo-200 dark:text-gray-400 text-xs">{equipe ? 'Administration' : restaurant ? 'Restaurant' : 'Atelier'}</p>
+              <h1 className="titre text-lg !font-medium !text-white">Trans <em className="!text-taxi">ByGagoos</em></h1>
+              <p className="text-white/60 text-xs">{equipe ? 'Administration' : restaurant ? 'Restaurant' : 'Atelier'}</p>
             </div>
           </Link>
         </div>
-        <nav className="flex-1 mt-2 pb-4">
+        <nav className="flex-1 mt-4 space-y-0.5 px-3 pb-4">
           {menuStructure.map((item: any) => {
             if (item.children) {
               const isExpanded = expanded.includes(item.key);
@@ -141,15 +141,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               return (
                 <div key={item.key}>
                   <button onClick={() => toggleExpand(item.key)}
-                    className={`w-full flex items-center justify-between px-5 py-2.5 border-l-2 border-transparent hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm ${hasActiveChild ? 'bg-indigo-600/50 dark:bg-gray-800/50' : ''}`}>
+                    className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full hover:bg-white/10 transition-colors text-sm ${hasActiveChild ? 'text-taxi' : 'text-white/80 hover:text-white'}`}>
                     <span className="flex items-center gap-3"><item.icon size={17} />{item.label}</span>
                     {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                   </button>
                   {isExpanded && (
-                    <div className="bg-indigo-800/30 dark:bg-gray-800/30 py-1">
+                    <div className="ml-6 space-y-0.5 border-l border-white/15 py-1 pl-2">
                       {item.children.map((child: any) => (
                         <Link key={child.path} to={child.path} onClick={() => setSidebarOpen(false)}
-                          className={`flex items-center gap-3 pl-12 pr-5 py-2 text-xs border-l-2 hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors ${isActive(child.path) ? 'bg-indigo-600 dark:bg-gray-800 font-bold border-white' : 'border-transparent'}`}>
+                          className={`flex items-center gap-3 px-4 py-2 text-[13px] rounded-full transition-colors ${isActive(child.path) ? 'bg-terre font-medium text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                           {child.icon && <child.icon size={13} />}{child.label}
                         </Link>
                       ))}
@@ -160,38 +160,38 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             }
             return (
               <Link key={item.path} to={item.path} onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-5 py-2.5 border-l-2 hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm ${isActive(item.path) ? 'bg-indigo-600 dark:bg-gray-800 font-bold border-white' : 'border-transparent'}`}>
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-full transition-colors text-sm ${isActive(item.path) ? 'bg-terre font-medium text-white' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}>
                 <item.icon size={17} />{item.label}
               </Link>
             );
           })}
-          <div className="sm:hidden mt-2 pt-2 border-t border-indigo-600 dark:border-gray-700">
+          <div className="sm:hidden mt-2 pt-2 border-t border-white/10 dark:border-gray-700">
             {applications.map((app) => (
               <a key={app.url} href={app.url} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-3 px-5 py-2.5 border-l-2 border-transparent hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm">
+                className="flex items-center gap-3 px-4 py-2.5 rounded-full text-white/80 hover:bg-white/10 hover:text-white transition-colors text-sm">
                 <app.icon size={17} />{app.label}<ExternalLink size={12} className="ml-auto" />
               </a>
             ))}
           </div>
         </nav>
-        <div className="flex-shrink-0 py-3 border-t border-indigo-600 dark:border-gray-700 bg-indigo-700 dark:bg-gray-900">
-          <button onClick={handleThemeToggle} className="flex items-center gap-3 w-full px-5 py-2.5 border-l-2 border-transparent hover:bg-indigo-600 dark:hover:bg-gray-800 text-sm transition-colors">
+        <div className="flex-shrink-0 py-3 border-t border-white/10 dark:border-gray-700 bg-encre dark:bg-gray-900 px-3">
+          <button onClick={handleThemeToggle} className="flex items-center gap-3 w-full px-4 py-2.5 rounded-full text-white/80 hover:bg-white/10 hover:text-white text-sm transition-colors">
             <ThemeIcon size={17} /> {themeLabel}
           </button>
-          <button onClick={() => { logout(); navigate('/login'); }} className="flex items-center gap-3 w-full px-5 py-2.5 border-l-2 border-transparent hover:bg-red-600 transition-colors text-sm">
+          <button onClick={() => { logout(); navigate('/login'); }} className="flex items-center gap-3 w-full px-4 py-2.5 rounded-full text-white/80 hover:bg-red-700 hover:text-white transition-colors text-sm">
             <LogOut size={17} /> Déconnexion
           </button>
         </div>
       </aside>
       {sidebarOpen && <div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />}
       <div className="lg:ml-64">
-        <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-20 transition-colors duration-200">
+        <header className="bg-gray-50/90 backdrop-blur dark:bg-gray-900/90 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-20 transition-colors duration-200">
           <div className="flex items-center justify-between px-4 lg:px-8 h-16">
             <div className="flex items-center gap-1">
               <button onClick={() => setSidebarOpen(!sidebarOpen)} aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'} className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg mr-2">{sidebarOpen ? <X size={20} /> : <Menu size={20} />}</button>
               <span className="hidden sm:flex items-center gap-1 text-xs font-medium">
-                                {applications.map((app) => (
-                  <a key={app.url} href={app.url} target="_blank" rel="noopener noreferrer" className={`px-3 py-1.5 text-gray-500 dark:text-gray-400 rounded-lg transition-colors flex items-center gap-1 ${app.survol}`}>{app.label} <ExternalLink size={10} /></a>
+                {applications.map((app) => (
+                  <a key={app.url} href={app.url} target="_blank" rel="noopener noreferrer" className={`px-3 py-1.5 text-gray-500 dark:text-gray-400 rounded-full transition-colors flex items-center gap-1 ${app.survol}`}>{app.label} <ExternalLink size={10} /></a>
                 ))}
               </span>
             </div>
@@ -202,7 +202,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   <span className="block text-sm font-medium">{[user?.prenom, user?.nom].filter(Boolean).join(' ')}</span>
                   <span className="block text-xs text-gray-500">{roles[user?.role || ''] || ''}</span>
                 </span>
-                <div className="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-sm font-bold">{user?.nom?.charAt(0) || 'A'}</div>
+                <div className="w-8 h-8 rounded-full bg-terre flex items-center justify-center text-white text-sm font-bold">{user?.nom?.charAt(0) || 'A'}</div>
               </div>
             </div>
           </div>
