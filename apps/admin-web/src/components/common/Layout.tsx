@@ -135,8 +135,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <button onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg mr-2">{sidebarOpen ? <X size={20} /> : <Menu size={20} />}</button>
               <span className="hidden sm:flex items-center gap-1 text-xs font-medium">
                 <span className="px-3 py-1.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-lg">Admin</span>
-                <a href="https://flotte-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 hover:bg-orange-100 dark:hover:bg-orange-900/30 text-gray-500 hover:text-orange-600 rounded-lg transition-colors flex items-center gap-1">Flotte <ExternalLink size={10} /></a>
-                <a href="https://coop-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 hover:bg-green-100 dark:hover:bg-green-900/30 text-gray-500 hover:text-green-600 rounded-lg transition-colors flex items-center gap-1">Coop <ExternalLink size={10} /></a>
+                <a href="https://trans-bygagoos-flotte.netlify.app" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 hover:bg-orange-100 dark:hover:bg-orange-900/30 text-gray-500 hover:text-orange-600 rounded-lg transition-colors flex items-center gap-1">Flotte <ExternalLink size={10} /></a>
+                <a href="https://trans-bygagoos-coop.netlify.app" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 hover:bg-green-100 dark:hover:bg-green-900/30 text-gray-500 hover:text-green-600 rounded-lg transition-colors flex items-center gap-1">Coop <ExternalLink size={10} /></a>
                 <a href="https://drivers-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 hover:bg-purple-100 dark:hover:bg-purple-900/30 text-gray-500 hover:text-purple-600 rounded-lg transition-colors flex items-center gap-1">Chauffeurs <ExternalLink size={10} /></a>
               </span>
             </div>

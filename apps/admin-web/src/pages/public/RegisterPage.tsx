@@ -140,7 +140,7 @@ export const RegisterPage = () => {
                 Un administrateur va la vérifier et rattacher votre compte à votre {form.appType === 'coop' ? 'coopérative' : 'flotte'}.
                 Vous pourrez ensuite vous connecter avec votre adresse email.
               </p>
-              <a href={form.appType === 'coop' ? 'https://coop-bygagoos.pages.dev' : 'https://flotte-bygagoos.pages.dev'} className="inline-block text-indigo-600 font-medium hover:underline">
+              <a href={form.appType === 'coop' ? 'https://trans-bygagoos-coop.netlify.app' : 'https://trans-bygagoos-flotte.netlify.app'} className="inline-block text-indigo-600 font-medium hover:underline">
                 Aller à mon espace
               </a>
             </div>
