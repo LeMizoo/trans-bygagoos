@@ -22,6 +22,10 @@ export class AlerteService {
     return this.envoyer({ role: { in: [...ADMINS, 'GERANT_ATELIER'] } }, titre, message);
   }
 
+  restaurant(restaurantId: string, titre: string, message: string) {
+    return this.envoyer({ role: 'GERANT_RESTAURANT', restaurantId }, titre, message);
+  }
+
   equipe(titre: string, message: string) {
     return this.envoyer({ role: { in: ADMINS } }, titre, message);
   }

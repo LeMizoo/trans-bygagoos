@@ -39,7 +39,7 @@ export class PublicService {
     const departs = await this.prisma.depart.findMany({
       where: { ...this.aVenir(), cooperative: EN_LIGNE },
       select: {
-        id: true, villeDepart: true, villeArrivee: true, date: true, prix: true, places: true, note: true,
+        id: true, villeDepart: true, villeArrivee: true, date: true, prix: true, places: true, note: true, quai: true,
         cooperative: { select: { nom: true, code: true } },
         vehicule: { select: { marque: true, modele: true } },
         reservations: { where: { statut: { not: 'ANNULEE' } }, select: { places: true } },
@@ -75,6 +75,14 @@ export class PublicService {
         where: { code }, select: { titre: true, statut: true, echeance: true, etapes: { select: { statut: true, createdAt: true }, orderBy: { createdAt: 'asc' } } },
       });
       if (a) return { nature: 'ATELIER', code, statut: a.statut, titre: a.titre, date: a.echeance, etapes: a.etapes, annulable: false };
+    } else if (code.startsWith('C-')) {
+      const c = await this.prisma.commandeRepas.findUnique({
+        where: { code }, include: { restaurant: TRANSPORTEUR, lignes: { select: { nom: true, quantite: true } } },
+      });
+      if (c) return {
+        nature: 'REPAS', code, statut: c.statut, numero: c.numero, mode: c.mode, heure: c.heure, prix: c.total, paye: !!c.payeLe,
+        lignes: c.lignes, restaurant: c.restaurant, annulable: c.statut === 'NOUVELLE',
+      };
     }
     throw new NotFoundException('Aucun dossier ne correspond à ce code. Vérifiez-le et réessayez.');
   }
@@ -92,6 +100,12 @@ export class PublicService {
       if (!count) throw new BadRequestException('Cette demande ne peut plus être annulée en ligne. Appelez le transporteur.');
       await this.alerte.structure(demande, 'Demande annulée', `${demande.nom} a annulé sa demande ${code}.`);
       if (demande.chauffeurId) await this.alerte.personne(demande.chauffeurId, 'Mission annulée', `La demande ${code} a été annulée par le client.`);
+    } else if (code.startsWith('C-')) {
+      const commande = await this.prisma.commandeRepas.findUnique({ where: { code } });
+      if (!commande?.telephone || !memeTelephone(commande.telephone, telephone)) throw refus;
+      const { count } = await this.prisma.commandeRepas.updateMany({ where: { code, statut: 'NOUVELLE', payeLe: null }, data: { statut: 'ANNULEE' } });
+      if (!count) throw new BadRequestException('Le restaurant prépare déjà cette commande. Appelez-le pour la modifier.');
+      await this.alerte.restaurant(commande.restaurantId, 'Commande annulée', `La commande n° ${commande.numero} a été annulée par le client.`);
     } else {
       const reservation = await this.prisma.reservation.findUnique({ where: { code }, include: { depart: true } });
       if (!reservation || !memeTelephone(reservation.telephone, telephone)) throw refus;

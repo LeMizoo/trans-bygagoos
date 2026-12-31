@@ -4,13 +4,14 @@ import { AuthUser, STAFF } from './auth';
 /** Champs utilisateur exposables. Le mot de passe et le PIN n'en font jamais partie. */
 export const USER_PUBLIC = {
   id: true, email: true, nom: true, prenom: true, role: true, statut: true,
-  codeAcces: true, flotteId: true, cooperativeId: true, createdAt: true, updatedAt: true,
+  codeAcces: true, flotteId: true, cooperativeId: true, restaurantId: true, createdAt: true, updatedAt: true,
 } satisfies Prisma.UserSelect;
 
 export const USER_WITH_ORG = {
   ...USER_PUBLIC,
   flotte: { select: { id: true, nom: true, code: true } },
   cooperative: { select: { id: true, nom: true, code: true } },
+  restaurant: { select: { id: true, nom: true, code: true } },
 } satisfies Prisma.UserSelect;
 
 export const USER_BRIEF = {

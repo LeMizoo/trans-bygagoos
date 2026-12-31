@@ -10,10 +10,11 @@ export interface AuthUser {
   role: string;
   flotteId: string | null;
   cooperativeId: string | null;
+  restaurantId: string | null;
 }
 
 export const ROLES = [
-  'SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'GERANT_FLOTTE', 'GERANT_COOP', 'GERANT_ATELIER', 'CHAUFFEUR', 'LIVREUR',
+  'SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'GERANT_FLOTTE', 'GERANT_COOP', 'GERANT_ATELIER', 'GERANT_RESTAURANT', 'CHAUFFEUR', 'LIVREUR',
 ] as const;
 export const ADMINS = ['SUPER_ADMIN', 'ADMIN'];
 /** Équipe ByGagoos : accès en lecture à toute la plateforme. */

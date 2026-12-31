@@ -15,6 +15,9 @@ import { DepartsModule } from '../departs/departs.module';
 import { DepartsService } from '../departs/departs.service';
 import { CreateMessageDto, MessagesModule, MessagesService } from '../messages/messages.module';
 import { ParametresModule } from '../parametres/parametres.module';
+import { CommandeRepasEnLigneDto } from '../restaurants/restaurants.dto';
+import { RestaurantsModule } from '../restaurants/restaurants.module';
+import { RestaurantsService } from '../restaurants/restaurants.service';
 import { PublicService } from './public.service';
 
 export class AnnulerDto {
@@ -35,6 +38,7 @@ export class PublicController {
     private readonly departsService: DepartsService,
     private readonly messages: MessagesService,
     private readonly atelier: AtelierService,
+    private readonly restaurantsService: RestaurantsService,
     private readonly limite: LoginThrottleService,
   ) {}
 
@@ -70,6 +74,16 @@ export class PublicController {
     return { code, places, transporteur: depart.cooperative };
   }
 
+  @Get('restaurants')
+  restaurants() { return this.restaurantsService.enLigne(); }
+
+  @Post('restaurants/:code/commandes')
+  async commander(@Ip() ip: string, @Param('code') code: string, @Body() dto: CommandeRepasEnLigneDto) {
+    this.compter(ip, dto.telephone);
+    const commande = await this.restaurantsService.commanderEnLigne(code, dto);
+    return { code: commande.code, numero: commande.numero, total: commande.total };
+  }
+
   @Post('messages')
   async ecrire(@Ip() ip: string, @Body() dto: CreateMessageDto) {
     this.compter(ip, dto.telephone);
@@ -98,7 +112,7 @@ export class PublicController {
 }
 
 @Module({
-  imports: [DemandesModule, DepartsModule, MessagesModule, AtelierModule, ParametresModule],
+  imports: [DemandesModule, DepartsModule, MessagesModule, AtelierModule, ParametresModule, RestaurantsModule],
   controllers: [PublicController],
   // Compteurs propres au site public, séparés de ceux de la connexion.
   providers: [PublicService, LoginThrottleService],

@@ -28,6 +28,9 @@ export class CreateDepartDto {
   @Texte() @IsOptional() @IsString() @MaxLength(300)
   note?: string;
 
+  @Texte() @IsOptional() @IsString() @MaxLength(20)
+  quai?: string;
+
   @Texte() @IsOptional() @IsString()
   vehiculeId?: string;
 

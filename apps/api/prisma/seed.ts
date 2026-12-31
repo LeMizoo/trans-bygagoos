@@ -196,7 +196,7 @@ async function main() {
     const vehicule = vehicules[i % vehicules.length];
     await prisma.depart.create({
       data: {
-        villeDepart, villeArrivee, prix, date, places: 14, cooperativeId: vehicule.cooperativeId, vehiculeId: vehicule.id,
+        villeDepart, villeArrivee, prix, date, places: 14, quai: String(i + 1), cooperativeId: vehicule.cooperativeId, vehiculeId: vehicule.id,
         reservations: { create: [{ code: `R-DEMO000${i}`, nom: 'Hanta', telephone: '+261 34 00 000 01', places: [1, 2 + i], statut: i % 2 ? 'EN_ATTENTE' : 'CONFIRMEE' }] },
       },
     });
@@ -228,6 +228,31 @@ async function main() {
     },
   });
   await prisma.messageContact.create({ data: { type: 'DEVIS', nom: 'Tiana', telephone: '+261 34 00 000 06', message: '40 casquettes avec notre logo, pour le mois prochain.' } });
+
+  // ========== RESTAURANT DE LA GARE ==========
+  const restaurant = await prisma.restaurant.create({
+    data: {
+      nom: 'Restaurant de la gare', code: 'RESTO-GARE', visible: true, emplacement: 'Hall principal, à côté du guichet', horaires: 'Tous les jours, 5 h à 21 h',
+      telephone: '+261 34 00 000 07', description: 'Plats malgaches servis en quelques minutes, sur place ou à emporter avant le départ.',
+      plats: {
+        create: [
+          { nom: 'Vary amin\'anana', categorie: 'Plats', description: 'Riz aux brèdes, kitoza', prix: 6000 },
+          { nom: 'Ravitoto sy henakisoa', categorie: 'Plats', description: 'Feuilles de manioc pilées, porc, riz', prix: 9000 },
+          { nom: 'Akoho gasy', categorie: 'Plats', description: 'Poulet fermier, riz, rougail', prix: 10000 },
+          { nom: 'Mofo gasy', categorie: 'Petit-déjeuner', prix: 500 },
+          { nom: 'Café', categorie: 'Boissons', prix: 1000 },
+          { nom: 'Eau, 1,5 L', categorie: 'Boissons', prix: 3000 },
+        ],
+      },
+      users: { create: { email: 'restaurant@bygagoos.com', password: hashedPassword, nom: 'Restaurant', prenom: 'Responsable', role: 'GERANT_RESTAURANT' } },
+    },
+  });
+  await prisma.commandeRepas.create({
+    data: {
+      code: 'C-DEMO0001', numero: 1, nom: 'Vola', telephone: '+261 34 00 000 08', mode: 'A_EMPORTER', heure: '11:30', total: 21000, restaurantId: restaurant.id,
+      lignes: { create: [{ nom: 'Ravitoto sy henakisoa', prix: 9000, quantite: 2 }, { nom: 'Eau, 1,5 L', prix: 3000, quantite: 1 }] },
+    },
+  });
 
   // ========== PARAMETRES ==========
   await prisma.parametre.createMany({

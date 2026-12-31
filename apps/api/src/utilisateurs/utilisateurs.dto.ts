@@ -32,6 +32,9 @@ export class CreateUtilisateurDto {
 
   @IsOptional() @IsString()
   cooperativeId?: string | null;
+
+  @IsOptional() @IsString()
+  restaurantId?: string | null;
 }
 
 export class UpdateUtilisateurDto extends PartialType(CreateUtilisateurDto) {}

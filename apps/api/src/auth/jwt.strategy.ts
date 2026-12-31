@@ -20,7 +20,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: { sub: string }): Promise<AuthUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, nom: true, prenom: true, role: true, statut: true, flotteId: true, cooperativeId: true },
+      select: { id: true, email: true, nom: true, prenom: true, role: true, statut: true, flotteId: true, cooperativeId: true, restaurantId: true },
     });
     if (!user || user.statut !== 'ACTIF') throw new UnauthorizedException('Votre session a expiré. Reconnectez-vous.');
     const { statut, ...rest } = user;

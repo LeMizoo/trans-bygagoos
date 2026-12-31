@@ -25,6 +25,7 @@ import { PointagesModule } from './pointages/pointages.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { PublicModule } from './public/public.module';
 import { RapportsModule } from './rapports/rapports.module';
+import { RestaurantsModule } from './restaurants/restaurants.module';
 import { SocketModule } from './socket/socket.module';
 import { UtilisateursModule } from './utilisateurs/utilisateurs.module';
 import { VehiculesModule } from './vehicules/vehicules.module';
@@ -39,7 +40,7 @@ import { VersementsModule } from './versements/versements.module';
     CoursesModule, PointagesModule, LogsModule,
     NotificationsModule, AssistanceModule, SocketModule,
     AlerteModule, PublicModule, DemandesModule, DepartsModule,
-    EntretiensModule, AtelierModule, MessagesModule,
+    EntretiensModule, AtelierModule, MessagesModule, RestaurantsModule,
   ],
   controllers: [AppController],
   // L'ordre compte : identification d'abord, vérification du rôle ensuite.

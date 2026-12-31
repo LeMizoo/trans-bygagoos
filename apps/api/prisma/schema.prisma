@@ -25,6 +25,8 @@ model User {
   cooperative   Cooperative? @relation(fields: [cooperativeId], references: [id])
   flotteId      String?
   flotte        Flotte?      @relation(fields: [flotteId], references: [id])
+  restaurantId  String?
+  restaurant    Restaurant?  @relation(fields: [restaurantId], references: [id])
 
   // Timestamps
   createdAt DateTime @default(now())
@@ -274,6 +276,7 @@ model Depart {
   places        Int
   statut        String        @default("PUBLIE") // BROUILLON, PUBLIE, PARTI, ANNULE
   note          String?
+  quai          String? // Quai ou emplacement dans la gare routière
   cooperativeId String
   cooperative   Cooperative   @relation(fields: [cooperativeId], references: [id])
   vehiculeId    String?
@@ -323,6 +326,78 @@ model Entretien {
 }
 
 // ===== Atelier de sérigraphie =====
+
+// Restaurants de la gare routière : carte, commandes et caisse.
+model Restaurant {
+  id          String          @id @default(uuid())
+  nom         String
+  code        String          @unique
+  emplacement String?
+  horaires    String?
+  telephone   String?
+  description String?
+  visible     Boolean         @default(false)
+  ouvert      Boolean         @default(true) // Accepte les commandes du site en ce moment
+  statut      String          @default("ACTIF")
+  users       User[]
+  plats       Plat[]
+  commandes   CommandeRepas[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model Plat {
+  id           String       @id @default(uuid())
+  nom          String
+  categorie    String?
+  description  String?
+  prix         Float
+  disponible   Boolean      @default(true)
+  restaurantId String
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id])
+  lignes       LigneRepas[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([restaurantId])
+}
+
+model CommandeRepas {
+  id           String       @id @default(uuid())
+  code         String       @unique // Code de suivi remis au client
+  numero       Int // Numéro appelé au comptoir, repart de 1 chaque jour
+  nom          String
+  telephone    String?
+  mode         String // SUR_PLACE, A_EMPORTER
+  heure        String? // Heure souhaitée, HH:MM
+  note         String?
+  statut       String       @default("NOUVELLE") // NOUVELLE, EN_PREPARATION, PRETE, SERVIE, ANNULEE
+  total        Float
+  payeLe       DateTime?
+  modePaiement String?
+  restaurantId String
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id])
+  lignes       LigneRepas[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([restaurantId, statut])
+  @@index([restaurantId, createdAt])
+}
+
+// Nom et prix sont recopiés : modifier la carte ne change pas les commandes passées.
+model LigneRepas {
+  id         String        @id @default(uuid())
+  nom        String
+  prix       Float
+  quantite   Int
+  platId     String?
+  plat       Plat?         @relation(fields: [platId], references: [id], onDelete: SetNull)
+  commandeId String
+  commande   CommandeRepas @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+
+  @@index([commandeId])
+}
 
 model ClientAtelier {
   id        String            @id @default(uuid())
