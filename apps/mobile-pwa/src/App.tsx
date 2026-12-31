@@ -24,31 +24,30 @@ export default function App() {
 }
 
 function AppContent() {
-  const { isLoggedIn, page, showNotif, setPage, setShowNotif } = useAuth();
+  const { isLoggedIn, page, showNotif, estLivreur, setPage, setShowNotif } = useAuth();
 
   if (!isLoggedIn) return <LoginPage />;
+
+  const titres: Partial<Record<typeof page, string>> = {
+    courses: estLivreur ? 'Mes livraisons' : 'Mes courses',
+    stats: 'Statistiques',
+    versements: 'Finances',
+    profil: 'Mon profil',
+    notifications: 'Notifications',
+  };
 
   return (
     <>
       <Header onNotifications={() => setShowNotif(!showNotif)} />
-      <div className="main-content">
-        {page !== 'accueil' && (
-          <div className="page-title">
-            {{
-              courses: '📋 Mes courses',
-              stats: '📊 Statistiques',
-              versements: '💰 Versements',
-              profil: '👤 Mon profil',
-            }[page]}
-          </div>
-        )}
+      <main className="main-content">
+        {titres[page] && <h2 className="page-title">{titres[page]}</h2>}
         {page === 'accueil' && <DashboardPage />}
         {page === 'courses' && <CoursesPage />}
         {page === 'versements' && <FinancesPage />}
         {page === 'stats' && <StatsPage />}
         {page === 'profil' && <ProfilPage />}
         {page === 'notifications' && <NotificationsPage onBack={() => setPage('accueil')} />}
-      </div>
+      </main>
       {showNotif && (
         <NotificationsPopup
           onClose={() => setShowNotif(false)}

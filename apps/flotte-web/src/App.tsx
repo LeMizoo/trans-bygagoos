@@ -7,6 +7,7 @@ import { ChauffeursPage } from './pages/private/ChauffeursPage';
 import { CoursesPage } from './pages/CoursesPage';
 import { DepensesPage } from './pages/DepensesPage';
 import { VersementsPage } from './pages/VersementsPage';
+import { BilanPage } from './pages/BilanPage';
 import { RapportsPage } from './pages/RapportsPage';
 import { ParametresPage } from './pages/ParametresPage';
 import { MotosPage } from './pages/MotosPage';
@@ -24,6 +25,7 @@ function AppRoutes() {
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/depenses" element={<DepensesPage />} />
         <Route path="/versements" element={<VersementsPage />} />
+        <Route path="/bilan" element={<BilanPage />} />
         <Route path="/rapports" element={<RapportsPage />} />
         <Route path="/parametres" element={<ParametresPage />} />
         <Route path="/vehicules" element={<MotosPage />} />

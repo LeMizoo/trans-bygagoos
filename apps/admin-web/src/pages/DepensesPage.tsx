@@ -33,7 +33,7 @@ export function DepensesPage() {
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">💰 Dépenses</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Dépenses</h2>
           <p className="text-gray-500 mt-1">{filtered.length} dépense(s) · Total: {total.toLocaleString()} Ar</p>
         </div>
         <div className="flex gap-2">

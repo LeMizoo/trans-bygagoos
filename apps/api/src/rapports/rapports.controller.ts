@@ -1,30 +1,19 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
+import { Roles, STAFF } from '../common/auth';
 import { RapportsService } from './rapports.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
+@Roles(...STAFF)
 @Controller('rapports')
-@UseGuards(JwtAuthGuard)
 export class RapportsController {
-  constructor(private readonly rapportsService: RapportsService) {}
-
-  @Get()
-  async getRapport() {
-    return { message: 'Rapports disponibles', endpoints: ['/dashboard', '/monthly'] };
-  }
+  constructor(private readonly service: RapportsService) {}
 
   @Get('dashboard')
-  async getDashboard() {
-    return this.rapportsService.getDashboardStats();
+  getDashboard() {
+    return this.service.getDashboard();
   }
 
   @Get('monthly')
-  async getMonthlyRevenue(
-    @Query('month') month?: number,
-    @Query('year') year?: number,
-  ) {
-    return this.rapportsService.getMonthlyRevenue(
-      month ? Number(month) : undefined,
-      year ? Number(year) : undefined,
-    );
+  getMonthly() {
+    return this.service.getMonthly();
   }
 }

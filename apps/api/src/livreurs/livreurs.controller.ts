@@ -1,32 +1,37 @@
-import { Controller, Get, Post, Put, Body, Param, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { ADMINS, AuthUser, CurrentUser, Roles, STAFF } from '../common/auth';
+import { CreateLivreurDto, UpdateLivreurDto } from './livreurs.dto';
 import { LivreursService } from './livreurs.service';
 
+@Roles(...STAFF, 'GERANT_COOP')
 @Controller('livreurs')
 export class LivreursController {
   constructor(private readonly livreursService: LivreursService) {}
 
   @Get()
-  async findAll() {
-    return this.livreursService.findAll();
+  findAll(@CurrentUser() user: AuthUser) {
+    return this.livreursService.findAll(user);
   }
 
   @Get('disponibles')
-  async findAvailable(@Query('cooperativeId') cooperativeId: string) {
-    return this.livreursService.findAvailable(cooperativeId);
+  findAvailable(@CurrentUser() user: AuthUser) {
+    return this.livreursService.findAll(user, 'ACTIF');
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.livreursService.findOne(id);
+  findOne(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.livreursService.findOne(user, id);
   }
 
+  @Roles(...ADMINS, 'GERANT_COOP')
   @Post()
-  async create(@Body() body: any) {
-    return this.livreursService.create(body);
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateLivreurDto) {
+    return this.livreursService.create(user, dto);
   }
 
+  @Roles(...ADMINS, 'GERANT_COOP')
   @Put(':id')
-  async update(@Param('id') id: string, @Body() body: any) {
-    return this.livreursService.update(id, body);
+  update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: UpdateLivreurDto) {
+    return this.livreursService.update(user, id, dto);
   }
 }

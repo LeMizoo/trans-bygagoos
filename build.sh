@@ -1,15 +1,12 @@
 #!/bin/bash
 set -e
 
-echo "📦 Installation dépendances..."
+echo "Installation dépendances..."
 npm install
 
-echo "🔨 Build API..."
+# Le build met le schéma à jour et s'arrête si une donnée risque d'être perdue.
+echo "Build API..."
 cd apps/api
-npx prisma generate
 npm run build
 
-echo "🗄️ Push DB schema..."
-npx prisma db push --accept-data-loss
-
-echo "✅ Build terminé"
+echo "Build terminé"

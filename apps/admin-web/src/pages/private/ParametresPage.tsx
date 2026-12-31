@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Settings, Save, Sun, Moon, Monitor, Globe, ToggleLeft, Percent, Bike, Users, ArrowLeft } from 'lucide-react';
-import { api } from '../../api/client';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Settings, Save, Sun, Moon, Monitor, Globe, ToggleLeft, Percent, Bike, Package, Users, ArrowLeft } from 'lucide-react';
+import { api, messageErreur } from '../../api/client';
 import { setTheme } from '../../stores/themeStore';
 
 export const ParametresPage = () => {
   const [searchParams] = useSearchParams();
   const type = searchParams.get('type') || 'GENERAL';
   const [loading, setLoading] = useState(true);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; texte: string } | null>(null);
   const [params, setParams] = useState<any>({});
   const [theme, setThemeState] = useState(localStorage.getItem('theme') || 'system');
   const [plansFlotte, setPlansFlotte] = useState<any[]>([]);
@@ -38,7 +38,7 @@ export const ParametresPage = () => {
   }, []);
 
   const save = async () => {
-    setMsg('');
+    setMsg(null);
     try {
       const payload: any = {};
       if (type === 'FLOTTE') {
@@ -56,11 +56,11 @@ export const ParametresPage = () => {
         payload.maintenanceMode = params.maintenanceMode ?? false;
       }
       await api.put('/parametres', payload);
-      setMsg('✅ Paramètres sauvegardés avec succès !');
+      setMsg({ ok: true, texte: 'Paramètres enregistrés.' });
     } catch (err: any) {
-      setMsg('❌ Erreur: ' + (err.response?.data?.message || err.message));
+      setMsg({ ok: false, texte: messageErreur(err) });
     }
-    setTimeout(() => setMsg(''), 4000);
+    setTimeout(() => setMsg(null), 4000);
   };
 
   const updatePlan = (plans: any[], setPlans: any, i: number, field: string, value: any) => {
@@ -88,27 +88,27 @@ export const ParametresPage = () => {
         </div>
 
         {msg && (
-          <div className={`mb-6 p-4 rounded-xl text-sm font-medium animate-fade-in-up ${msg.startsWith('✅') ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
-            {msg}
+          <div className={`mb-6 p-4 rounded-xl text-sm font-medium animate-fade-in-up ${msg.ok ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
+            {msg.texte}
           </div>
         )}
 
         {/* Liens rapides */}
         <div className="grid grid-cols-2 gap-3 mb-6">
-          <a href="/parametres?type=FLOTTE" className="bg-white dark:bg-gray-800 rounded-xl p-4 border hover:shadow-md transition-all flex items-center gap-3">
-            <span className="text-2xl">🏍️</span>
+          <Link to="/parametres?type=FLOTTE" className="bg-white dark:bg-gray-800 rounded-xl p-4 border hover:shadow-md transition-all flex items-center gap-3">
+            <Bike size={24} className="text-orange-500" />
             <div>
               <div className="font-bold text-sm">Plans Flotte</div>
               <div className="text-xs text-gray-400">Configurer les abonnements</div>
             </div>
-          </a>
-          <a href="/parametres?type=COOP" className="bg-white dark:bg-gray-800 rounded-xl p-4 border hover:shadow-md transition-all flex items-center gap-3">
-            <span className="text-2xl">📦</span>
+          </Link>
+          <Link to="/parametres?type=COOP" className="bg-white dark:bg-gray-800 rounded-xl p-4 border hover:shadow-md transition-all flex items-center gap-3">
+            <Package size={24} className="text-green-500" />
             <div>
               <div className="font-bold text-sm">Plans Coop</div>
               <div className="text-xs text-gray-400">Configurer les abonnements</div>
             </div>
-          </a>
+          </Link>
         </div>
 
         {/* Thème */}
@@ -116,9 +116,9 @@ export const ParametresPage = () => {
           <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Sun size={20} /> Apparence</h3>
           <div className="grid grid-cols-3 gap-3">
             {[
-              { key: 'light', icon: Sun, label: '☀️ Clair', desc: 'Thème clair' },
-              { key: 'dark', icon: Moon, label: '🌙 Sombre', desc: 'Thème sombre' },
-              { key: 'system', icon: Monitor, label: '💻 Système', desc: 'Auto' },
+              { key: 'light', icon: Sun, label: 'Clair', desc: 'Thème clair' },
+              { key: 'dark', icon: Moon, label: 'Sombre', desc: 'Thème sombre' },
+              { key: 'system', icon: Monitor, label: 'Système', desc: 'Auto' },
             ].map(t => (
               <button key={t.key} onClick={() => handleThemeChange(t.key)}
                 className={`p-4 rounded-xl border-2 transition-all text-center hover:shadow-md ${
@@ -136,17 +136,17 @@ export const ParametresPage = () => {
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border space-y-5 mb-6">
           <h3 className="font-bold text-lg flex items-center gap-2"><Globe size={20} /> Général</h3>
           <div>
-            <label className="block text-sm font-semibold mb-2">💱 Monnaie</label>
+            <label className="block text-sm font-semibold mb-2">Monnaie</label>
             <input value={params.monnaie || 'Ar'} onChange={e => setParams({...params, monnaie: e.target.value})} 
               className="w-full p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
           </div>
           <div>
-            <label className="block text-sm font-semibold mb-2">🌐 Langue</label>
+            <label className="block text-sm font-semibold mb-2">Langue</label>
             <select value={params.langue || 'fr'} onChange={e => setParams({...params, langue: e.target.value})} 
               className="w-full p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
-              <option value="fr">🇫🇷 Français</option>
-              <option value="mg">🇲🇬 Malagasy</option>
-              <option value="en">🇬🇧 English</option>
+              <option value="fr">Français</option>
+              <option value="mg">Malagasy</option>
+              <option value="en">English</option>
             </select>
           </div>
         </div>
@@ -155,8 +155,8 @@ export const ParametresPage = () => {
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border space-y-5 mb-8">
           <h3 className="font-bold text-lg flex items-center gap-2"><ToggleLeft size={20} /> Interrupteurs</h3>
           {[
-            { key: 'notificationsActives', label: '🔔 Notifications globales', desc: 'Activer/désactiver toutes les notifications' },
-            { key: 'maintenanceMode', label: '🚧 Mode maintenance', desc: 'Désactive l\'accès à la plateforme pour les utilisateurs' },
+            { key: 'notificationsActives', label: 'Notifications globales', desc: 'Activer/désactiver toutes les notifications' },
+            { key: 'maintenanceMode', label: 'Mode maintenance', desc: 'Désactive l\'accès à la plateforme pour les utilisateurs' },
           ].map(item => (
             <div key={item.key} className="flex items-center justify-between py-2">
               <div>
@@ -185,26 +185,26 @@ export const ParametresPage = () => {
   const reduction = type === 'FLOTTE' ? reductionFlotte : reductionCoop;
   const setReduction = type === 'FLOTTE' ? setReductionFlotte : setReductionCoop;
   const isFlotte = type === 'FLOTTE';
-  const title = isFlotte ? '🏍️ Plans Flotte' : '📦 Plans Coop';
+  const title = isFlotte ? 'Plans Flotte' : 'Plans Coop';
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto">
       <div className="mb-8">
-        <a href="/parametres" className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600 mb-3">
+        <Link to="/parametres" className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600 mb-3">
           <ArrowLeft size={16} /> Retour aux paramètres généraux
-        </a>
+        </Link>
         <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{title}</h2>
         <p className="text-gray-500 mt-1">Configuration des plans d'abonnement</p>
       </div>
 
       {msg && (
-        <div className={`mb-6 p-4 rounded-xl text-sm font-medium animate-fade-in-up ${msg.startsWith('✅') ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
-          {msg}
+        <div className={`mb-6 p-4 rounded-xl text-sm font-medium animate-fade-in-up ${msg.ok ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
+          {msg.texte}
         </div>
       )}
 
       <div className="space-y-4 mb-8">
-        <h3 className="font-bold text-lg">📋 Plans mensuels</h3>
+        <h3 className="font-bold text-lg">Plans mensuels</h3>
         {plans.map((plan: any, i: number) => (
           <div key={plan.nom} className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border flex flex-wrap items-center gap-4 card-hover">
             <div className="w-28 font-bold text-lg">{plan.nom}</div>
@@ -232,7 +232,7 @@ export const ParametresPage = () => {
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                 plan.actif ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
               }`}>
-              {plan.actif ? '✅ Actif' : '❌ Inactif'}
+              {plan.actif ? 'Actif' : 'Inactif'}
             </button>
           </div>
         ))}

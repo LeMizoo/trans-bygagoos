@@ -40,7 +40,7 @@ export const CommandesPage = () => {
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">📋 Suivi des commandes</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Suivi des commandes</h2>
           <p className="text-gray-500 mt-1">{commandes.length} commande(s)</p>
         </div>
         <div className="flex gap-2">
@@ -52,9 +52,9 @@ export const CommandesPage = () => {
           <select value={filterStatut} onChange={e => setFilterStatut(e.target.value)}
             className="px-3 py-2 bg-white dark:bg-gray-800 border rounded-lg text-sm">
             <option value="TOUS">Tous</option>
-            <option value="EN_ATTENTE">🟡 En attente</option>
-            <option value="EN_COURS">🔵 En cours</option>
-            <option value="LIVREE">🟢 Livrées</option>
+            <option value="EN_ATTENTE">En attente</option>
+            <option value="EN_COURS">En cours</option>
+            <option value="LIVREE">Livrées</option>
           </select>
         </div>
       </div>
@@ -102,7 +102,7 @@ export const CommandesPage = () => {
                   </div>
                 </div>
                 <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center gap-4 text-xs text-gray-400">
-                  <span className="flex items-center gap-1"><User size={12} /> {c.user?.nom || 'N/A'}</span>
+                  <span className="flex items-center gap-1"><User size={12} /> {c.user?.nom || 'Non renseigné'}</span>
                 </div>
               </div>
             );

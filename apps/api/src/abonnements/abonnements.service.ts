@@ -1,5 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 
+// À FAIRE : données d'exemple gardées en mémoire, perdues à chaque redémarrage.
+// Les relier au modèle Abonnement avant toute facturation réelle.
 @Injectable()
 export class AbonnementsService {
   private abonnements = [
@@ -19,19 +22,21 @@ export class AbonnementsService {
   }
 
   findOne(id: string) {
-    return this.abonnements.find(a => a.id === id);
+    const abonnement = this.abonnements.find(a => a.id === id);
+    if (!abonnement) throw new NotFoundException('Abonnement introuvable');
+    return abonnement;
   }
 
   create(data: any) {
-    const nouvel = { id: String(this.abonnements.length + 6), ...data };
+    const nouvel = { ...data, id: randomUUID() };
     this.abonnements.push(nouvel);
     return nouvel;
   }
 
   update(id: string, data: any) {
     const index = this.abonnements.findIndex(a => a.id === id);
-    if (index === -1) return null;
-    this.abonnements[index] = { ...this.abonnements[index], ...data };
+    if (index === -1) throw new NotFoundException('Abonnement introuvable');
+    this.abonnements[index] = { ...this.abonnements[index], ...JSON.parse(JSON.stringify(data)) };
     return this.abonnements[index];
   }
 }

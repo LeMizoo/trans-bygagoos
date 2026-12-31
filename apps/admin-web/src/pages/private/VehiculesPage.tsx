@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Bike, Truck, CheckCircle, XCircle, Building2 } from 'lucide-react';
+import { Search, Bike, Truck, CheckCircle, XCircle, Building2, Calendar } from 'lucide-react';
 import { api } from '../../api/client';
 
 export const VehiculesPage = () => {
@@ -49,7 +49,7 @@ export const VehiculesPage = () => {
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">🚛 Véhicules</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Véhicules</h2>
           <p className="text-gray-500 mt-1">{motos.length} motos · {vehicules.length} véhicules</p>
         </div>
         <div className="relative">
@@ -62,9 +62,9 @@ export const VehiculesPage = () => {
       {/* Tabs */}
       <div className="flex gap-2 mb-6">
         {[
-          { key: 'TOUS', label: '📋 Tous', count: allVehicules.length },
-          { key: 'MOTOS', label: '🏍️ Motos', count: motos.length },
-          { key: 'VEHICULES', label: '🚛 Véhicules', count: vehicules.length },
+          { key: 'TOUS', label: 'Tous', count: allVehicules.length },
+          { key: 'MOTOS', label: 'Motos', count: motos.length },
+          { key: 'VEHICULES', label: 'Véhicules', count: vehicules.length },
         ].map(t => (
           <button key={t.key} onClick={() => setTab(t.key as any)}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
@@ -101,13 +101,13 @@ export const VehiculesPage = () => {
                     ? 'bg-green-100 text-green-700' 
                     : 'bg-red-100 text-red-700'
                 }`}>
-                  {v.statut || 'ACTIF'}
+                  {({ ACTIF: 'Actif', DISPONIBLE: 'Disponible', EN_SERVICE: 'En service', MAINTENANCE: 'En maintenance', INACTIF: 'Inactif' } as any)[v.statut] || v.statut || 'Actif'}
                 </span>
               </div>
 
               <div className="space-y-2 text-sm text-gray-500">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs">📅</span> Année {v.annee || 'N/A'}
+                  <Calendar size={14} /> Année {v.annee || 'Non renseigné'}
                 </div>
                 <div className="flex items-center gap-2">
                   <Building2 size={14} />
@@ -115,7 +115,7 @@ export const VehiculesPage = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs">
-                    {v.type === 'MOTO' ? '🏍️' : '🚛'} {v.type}
+                    {v.type === 'MOTO' ? 'Moto' : 'Véhicule'}
                   </span>
                 </div>
               </div>

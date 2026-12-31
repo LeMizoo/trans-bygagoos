@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Users, Package, Mail, Phone, MapPin, CheckCircle, XCircle, Eye, Edit3 } from 'lucide-react';
-import { api } from '../../api/client';
+import { Search, Users, Package, Mail } from 'lucide-react';
+import { api, messageErreur } from '../../api/client';
 
 export const LivreursPage = () => {
   const [livreurs, setLivreurs] = useState<any[]>([]);
@@ -19,7 +19,7 @@ export const LivreursPage = () => {
     const newStatut = l.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
     api.put(`/utilisateurs/${l.id}`, { statut: newStatut }).then(() => {
       setLivreurs(prev => prev.map(x => x.id === l.id ? { ...x, statut: newStatut } : x));
-    });
+    }).catch((err) => alert(messageErreur(err)));
   };
 
   const filtered = livreurs.filter(l => 
@@ -41,7 +41,7 @@ export const LivreursPage = () => {
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">📦 Livreurs</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Livreurs</h2>
           <p className="text-gray-500 mt-1">{filtered.length} livreur(s) · {actifs} actif(s)</p>
         </div>
         <div className="relative">
@@ -78,13 +78,13 @@ export const LivreursPage = () => {
                   className={`px-2 py-1 rounded-full text-xs font-bold cursor-pointer hover:opacity-80 ${
                     l.statut === 'ACTIF' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                   }`}>
-                  {l.statut === 'ACTIF' ? '✅ Actif' : '❌ Inactif'}
+                  {l.statut === 'ACTIF' ? 'Actif' : 'Inactif'}
                 </button>
               </div>
 
               <div className="space-y-2 text-sm text-gray-500">
                 <div className="flex items-center gap-2">
-                  <Mail size={14} /> {l.email || 'N/A'}
+                  <Mail size={14} /> {l.email || 'Non renseigné'}
                 </div>
                 <div className="flex items-center gap-2">
                   <Package size={14} className="text-green-500" />
@@ -92,14 +92,6 @@ export const LivreursPage = () => {
                 </div>
               </div>
 
-              {l.pin && (
-                <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                  <span className="text-xs text-gray-400">🔑 PIN: <span className="font-mono font-bold">{l.pin}</span></span>
-                  <button className="text-xs text-indigo-500 hover:text-indigo-700">
-                    <Eye size={14} className="inline mr-1" /> Détails
-                  </button>
-                </div>
-              )}
             </div>
           ))}
         </div>

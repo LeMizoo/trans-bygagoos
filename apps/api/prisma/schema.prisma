@@ -16,7 +16,7 @@ model User {
   role          String    @default("CHAUFFEUR")
   statut        String    @default("ACTIF")
   
-  // Nouveaux champs pour login mobile
+  // Connexion mobile (le PIN est stocké sous forme d'empreinte bcrypt)
   codeAcces     String?   @unique
   pin           String?
   
@@ -102,6 +102,8 @@ model Course {
   depart    String
   arrivee   String
   prix      Float
+  type      String   @default("NORMALE") // NORMALE, ADY_VAROTRA, LOCATION_JOURNALIERE, TOUR, FORFAIT
+  distance  Float?
   statut    String   @default("EN_COURS")
   userId    String
   user      User     @relation(fields: [userId], references: [id])
@@ -156,6 +158,8 @@ model Versement {
   montant   Float
   mode      String
   reference String?
+  statut    String   @default("EN_ATTENTE") // EN_ATTENTE, VALIDE, REFUSE
+  commentaire String?
   date      DateTime
   userId    String
   user      User     @relation(fields: [userId], references: [id])

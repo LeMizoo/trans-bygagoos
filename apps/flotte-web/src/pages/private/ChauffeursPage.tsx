@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Users, Search, Phone, Bike, DollarSign, TrendingUp, Calendar, AlertTriangle, Eye, Edit3, Clock } from 'lucide-react';
-import { api } from '../../api/client';
+import { Users, Search, DollarSign, TrendingUp } from 'lucide-react';
+import { api, messageErreur } from '../../api/client';
+import { commission } from '../../utils/commission';
+import { ceMoisCi } from '../../utils/date';
 
 export const ChauffeursPage: React.FC = () => {
   const [chauffeurs, setChauffeurs] = useState<any[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
   const [depenses, setDepenses] = useState<any[]>([]);
+  const [taux, setTaux] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
@@ -18,16 +21,28 @@ export const ChauffeursPage: React.FC = () => {
         api.get(`/flottes/${flotteId}`),
         api.get('/courses'),
         api.get('/depenses'),
-      ]).then(([flotteRes, coursesRes, depensesRes]) => {
+        api.get('/parametres'),
+      ]).then(([flotteRes, coursesRes, depensesRes, parametres]) => {
         const users = flotteRes.data.users || [];
         setChauffeurs(users.filter((u: any) => u.role === 'CHAUFFEUR'));
         setCourses(Array.isArray(coursesRes.data) ? coursesRes.data : []);
+        setTaux(parametres.data.commissionFlotte);
         setDepenses(Array.isArray(depensesRes.data) ? depensesRes.data : []);
       }).finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
   }, []);
+
+  const renouvelerPin = async (p: any) => {
+    if (!confirm(`Créer un nouveau PIN pour ${p.prenom || ''} ${p.nom} ? L'ancien ne fonctionnera plus.`)) return;
+    try {
+      const { data } = await api.post('/auth/generate-codes/' + p.id);
+      alert(`Code : ${data.codeAcces}\nPIN : ${data.pin}\n\nNotez-le maintenant : il ne sera plus affiché.`);
+    } catch (err) {
+      alert(messageErreur(err));
+    }
+  };
 
   // Calculer les stats par chauffeur
   const chauffeursWithStats = chauffeurs.map(c => {
@@ -50,16 +65,16 @@ export const ChauffeursPage: React.FC = () => {
       ...c,
       nbCoursesJour: todayCourses.length,
       caJour: todayCourses.reduce((s, co) => s + (co.prix || 0), 0),
-      commissionJour: Math.round(todayCourses.reduce((s, co) => s + (co.prix || 0), 0) * 0.2),
+      commissionJour: commission(todayCourses, taux),
       nbCoursesSemaine: weekCourses.length,
       caSemaine: weekCourses.reduce((s, co) => s + (co.prix || 0), 0),
       nbCoursesMois: monthCourses.length,
       caMois: monthCourses.reduce((s, co) => s + (co.prix || 0), 0),
-      commissionMois: Math.round(monthCourses.reduce((s, co) => s + (co.prix || 0), 0) * 0.2),
+      commissionMois: commission(monthCourses, taux),
       depensesJour: todayDepenses.reduce((s, d) => s + (d.montant || 0), 0),
-      depensesMois: depensesChauffeur.filter(d => new Date(d.date).getMonth() === new Date().getMonth()).reduce((s, d) => s + (d.montant || 0), 0),
-      gainNetJour: Math.round(todayCourses.reduce((s, co) => s + (co.prix || 0), 0) * 0.2) - todayDepenses.reduce((s, d) => s + (d.montant || 0), 0),
-      gainNetMois: Math.round(monthCourses.reduce((s, co) => s + (co.prix || 0), 0) * 0.2) - depensesChauffeur.filter(d => new Date(d.date).getMonth() === new Date().getMonth()).reduce((s, d) => s + (d.montant || 0), 0),
+      depensesMois: depensesChauffeur.filter(d => ceMoisCi(d.date)).reduce((s, d) => s + (d.montant || 0), 0),
+      gainNetJour: commission(todayCourses, taux) - todayDepenses.reduce((s, d) => s + (d.montant || 0), 0),
+      gainNetMois: commission(monthCourses, taux) - depensesChauffeur.filter(d => ceMoisCi(d.date)).reduce((s, d) => s + (d.montant || 0), 0),
     };
   });
 
@@ -85,8 +100,8 @@ export const ChauffeursPage: React.FC = () => {
     <div className="p-6 lg:p-8 max-w-full mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h2 className="text-3xl font-bold">👤 Gestion des chauffeurs</h2>
-          <p className="text-gray-500">{filtered.length} chauffeur(s) actif(s)</p>
+          <h2 className="text-3xl font-bold">Gestion des chauffeurs</h2>
+          <p className="text-gray-500">{filtered.length} chauffeur(s)</p>
         </div>
         <div className="flex gap-2">
           <div className="relative">
@@ -100,7 +115,7 @@ export const ChauffeursPage: React.FC = () => {
       {/* Mini Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {[
-          { label: 'Chauffeurs actifs', value: filtered.length, icon: Users, color: 'bg-orange-100 text-orange-700' },
+          { label: 'Chauffeurs', value: filtered.length, icon: Users, color: 'bg-orange-100 text-orange-700' },
           { label: 'CA aujourd\'hui', value: `${totalCAJour.toLocaleString()} Ar`, icon: DollarSign, color: 'bg-green-100 text-green-700' },
           { label: 'Commission jour', value: `${totalCommissionJour.toLocaleString()} Ar`, icon: TrendingUp, color: 'bg-amber-100 text-amber-700' },
           { label: 'Gain net jour', value: `${totalGainNetJour.toLocaleString()} Ar`, icon: DollarSign, color: totalGainNetJour >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' },
@@ -121,10 +136,10 @@ export const ChauffeursPage: React.FC = () => {
               <tr className="bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400">
                 <th className="text-left py-3 px-4 font-semibold">Chauffeur</th>
                 <th className="text-center py-3 px-4 font-semibold">Code</th>
-                <th className="text-center py-3 px-4 font-semibold">📅 Aujourd'hui</th>
-                <th className="text-center py-3 px-4 font-semibold">📆 Semaine</th>
-                <th className="text-center py-3 px-4 font-semibold">📅 Mois</th>
-                <th className="text-center py-3 px-4 font-semibold">💰 Gain net/jour</th>
+                <th className="text-center py-3 px-4 font-semibold">Aujourd'hui</th>
+                <th className="text-center py-3 px-4 font-semibold">Semaine</th>
+                <th className="text-center py-3 px-4 font-semibold">Mois</th>
+                <th className="text-center py-3 px-4 font-semibold">Gain net/jour</th>
                 <th className="text-center py-3 px-4 font-semibold">Actions</th>
               </tr>
             </thead>
@@ -136,7 +151,7 @@ export const ChauffeursPage: React.FC = () => {
                   <tr key={c.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                     <td className="py-3 px-4">
                       <div className="font-bold">{c.nom} {c.prenom}</div>
-                      <div className="text-xs text-gray-400">📱 {c.telephone || 'N/A'}</div>
+                      <div className="text-xs text-gray-400">{c.email || 'Email non renseigné'}</div>
                     </td>
                     <td className="py-3 px-4 text-center">
                       <span className="font-mono font-bold text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg">{c.codeAcces || '---'}</span>
@@ -157,14 +172,10 @@ export const ChauffeursPage: React.FC = () => {
                       <div className={`font-bold ${c.gainNetJour >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                         {c.gainNetJour.toLocaleString()} Ar
                       </div>
-                      <div className="text-xs text-gray-400">📊 {c.gainNetMois.toLocaleString()} Ar/mois</div>
+                      <div className="text-xs text-gray-400">{c.gainNetMois.toLocaleString()} Ar/mois</div>
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <div className="flex items-center justify-center gap-1">
-                        <button className="p-1.5 hover:bg-gray-100 rounded-lg" title="Voir"><Eye size={14} /></button>
-                        <button className="p-1.5 hover:bg-amber-100 rounded-lg text-amber-600" title="Modifier"><Edit3 size={14} /></button>
-                        <button className="p-1.5 hover:bg-blue-100 rounded-lg text-blue-600" title="Pointages"><Clock size={14} /></button>
-                      </div>
+                      <button onClick={() => renouvelerPin(c)} className="px-2 py-1 text-xs rounded-lg border hover:bg-orange-50 dark:hover:bg-gray-700">Nouveau PIN</button>
                     </td>
                   </tr>
                 ))
@@ -189,10 +200,9 @@ export const ChauffeursPage: React.FC = () => {
 
       {/* Légende */}
       <div className="mt-4 p-4 bg-white dark:bg-gray-800 rounded-xl border text-sm text-gray-500 flex flex-wrap gap-4">
-        <span>🟢 <b>Gain net positif</b> = Commission - Dépenses</span>
+        <span><b>Gain net positif</b> = Commission - Dépenses</span>
         <span className="font-mono bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded">CODE</span>
         <span>= Code d'accès application</span>
-        <span>📅 = Aujourd'hui | 📆 = Cette semaine | 📅 = Ce mois</span>
       </div>
     </div>
   );

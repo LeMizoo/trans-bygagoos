@@ -1,9 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-import { ArrowLeft, Building2, Mail, Phone, Calendar, Users, Car } from 'lucide-react';
-
-const API = 'https://trans-bygagoos-api.onrender.com/api/v1';
+import { ArrowLeft, Building2, Mail, Phone, Calendar, Users } from 'lucide-react';
+import { api } from '../api/client';
 
 export function ProprietaireDetailsPage() {
   const { id } = useParams();
@@ -11,7 +9,7 @@ export function ProprietaireDetailsPage() {
 
   const { data: flotte, isLoading } = useQuery({
     queryKey: ['flotte', id],
-    queryFn: () => axios.get(`${API}/flottes/${id}`).then(r => r.data),
+    queryFn: () => api.get(`/flottes/${id}`).then(r => r.data),
     enabled: !!id,
   });
 
@@ -26,7 +24,7 @@ export function ProprietaireDetailsPage() {
   if (!flotte) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500">Flotte non trouvée</div>
+        <div className="text-gray-500">Cette flotte est introuvable.</div>
       </div>
     );
   }
@@ -34,7 +32,7 @@ export function ProprietaireDetailsPage() {
   return (
     <div className="p-6 max-w-4xl mx-auto">
       <button
-        onClick={() => navigate('/app/flottes')}
+        onClick={() => navigate('/flottes')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
       >
         <ArrowLeft size={20} />
@@ -62,16 +60,12 @@ export function ProprietaireDetailsPage() {
                 <span>{flotte.telephone || 'Téléphone non renseigné'}</span>
               </div>
               <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
-                <Car size={16} />
-                <span>Type: {flotte.typeFlotte === 'TAXI_MOTO' ? '🏍️ Taxi Moto' : flotte.typeFlotte === 'TAXI_BE' ? '🛺 Taxi-Be' : '🚗 Taxi'}</span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
                 <Users size={16} />
-                <span>{flotte._count?.motos || 0} véhicule(s) - {flotte._count?.chauffeurs || 0} chauffeur(s)</span>
+                <span>{flotte._count?.motos || 0} moto(s) · {flotte._count?.users || 0} membre(s)</span>
               </div>
               <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
                 <Calendar size={16} />
-                <span>Statut: {flotte.statut === 'ACTIF' ? '✅ Actif' : flotte.statut === 'EN_ATTENTE' ? '⏳ En attente' : '❌ Inactif'}</span>
+                <span>Statut : {flotte.statut === 'ACTIF' ? 'Actif' : flotte.statut === 'EN_ATTENTE' ? 'En attente' : 'Inactif'}</span>
               </div>
             </div>
           </div>

@@ -1,10 +1,12 @@
 import { Controller, Get } from '@nestjs/common';
+import { Public } from './common/auth';
 
+@Public()
 @Controller()
 export class AppController {
   @Get()
-  getHello(): string {
-    return '🚀 Trans ByGagoos API - Coopérative de Livraison';
+  accueil() {
+    return 'API Trans ByGagoos';
   }
 
   @Get('health')

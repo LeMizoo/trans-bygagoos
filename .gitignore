@@ -11,3 +11,8 @@ uploads/*
 apps/api/tsconfig.build.tsbuildinfo
 apps/api/prisma/schema.prisma.bak
 apps/api/prisma/schema_patch.txt
+
+# Secrets de l'API (modèle : apps/api/.env.example)
+apps/api/.env.*
+!apps/api/.env.example
+docker/.env

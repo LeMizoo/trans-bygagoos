@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Building2, Users, Bike, Phone, MapPin, Search, Plus, Mail, CheckCircle, XCircle, ChevronRight, Package } from 'lucide-react';
+import { Building2, Users, Bike, Phone, MapPin, Search, Mail, CheckCircle, XCircle, ChevronRight, Package } from 'lucide-react';
 import { api } from '../../api/client';
+import { NouvelleStructure } from '../../components/common/NouvelleStructure';
+import { useAuth } from '../../context/AuthContext';
 
 export const CoopsAdminPage = () => {
   const [coops, setCoops] = useState<any[]>([]);
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedCoop, setSelectedCoop] = useState<any>(null);
@@ -38,7 +41,7 @@ export const CoopsAdminPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">📦 Coopératives</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Coopératives</h2>
           <p className="text-gray-500 mt-1">Gestion des coopératives de livraison</p>
         </div>
         <div className="flex gap-2">
@@ -51,9 +54,7 @@ export const CoopsAdminPage = () => {
               className="pl-10 pr-4 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white w-56"
             />
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-            <Plus size={18} /> Nouvelle
-          </button>
+          {user?.role !== 'SUPPORT' && <NouvelleStructure ressource="coops" titre="Nouvelle coopérative" onCree={(s) => setCoops((liste) => [...liste, s])} />}
         </div>
       </div>
 
@@ -98,7 +99,7 @@ export const CoopsAdminPage = () => {
                     ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
                     : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                 }`}>
-                  {coop.statut === 'ACTIF' ? '✅ Actif' : '❌ Inactif'}
+                  {coop.statut === 'ACTIF' ? 'Actif' : 'Inactif'}
                 </span>
               </div>
               
@@ -108,14 +109,14 @@ export const CoopsAdminPage = () => {
               <div className="space-y-2 text-sm text-gray-500">
                 <div className="flex items-center gap-2">
                   <MapPin size={14} className="flex-shrink-0" /> 
-                  <span className="truncate">{coop.adresse || 'N/A'}</span>
+                  <span className="truncate">{coop.adresse || 'Non renseigné'}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Phone size={14} className="flex-shrink-0" /> {coop.telephone || 'N/A'}
+                  <Phone size={14} className="flex-shrink-0" /> {coop.telephone || 'Non renseigné'}
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail size={14} className="flex-shrink-0" /> 
-                  <span className="truncate text-xs">{coop.email || 'N/A'}</span>
+                  <span className="truncate text-xs">{coop.email || 'Non renseigné'}</span>
                 </div>
               </div>
 
@@ -130,7 +131,7 @@ export const CoopsAdminPage = () => {
               {/* Détails étendus */}
               {selectedCoop?.id === coop.id && (
                 <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 space-y-3 animate-fade-in-up">
-                  <h4 className="font-bold text-sm">👤 Membres ({coop.users?.length || 0})</h4>
+                  <h4 className="font-bold text-sm">Membres ({coop.users?.length || 0})</h4>
                   {coop.users?.length > 0 ? (
                     <div className="space-y-2 max-h-40 overflow-y-auto">
                       {coop.users.map((u: any) => (
@@ -147,7 +148,7 @@ export const CoopsAdminPage = () => {
                     <p className="text-xs text-gray-400">Aucun membre</p>
                   )}
                   
-                  <h4 className="font-bold text-sm">🚛 Véhicules ({coop.vehicules?.length || 0})</h4>
+                  <h4 className="font-bold text-sm">Véhicules ({coop.vehicules?.length || 0})</h4>
                   {coop.vehicules?.length > 0 ? (
                     <div className="space-y-2 max-h-40 overflow-y-auto">
                       {coop.vehicules.map((v: any) => (

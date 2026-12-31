@@ -8,10 +8,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: transbygagoos
-      POSTGRES_PASSWORD: transbygagoos123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans docker/.env}
       POSTGRES_DB: transbygagoos
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -25,8 +25,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: postgresql://transbygagoos:transbygagoos123@db:5432/transbygagoos
-      JWT_SECRET: change_this_to_a_strong_secret
+      DATABASE_URL: postgresql://transbygagoos:${POSTGRES_PASSWORD}@db:5432/transbygagoos
+      JWT_SECRET: ${JWT_SECRET:?à définir dans docker/.env}
       PORT: 3000
     depends_on:
       - db

@@ -1,34 +1,23 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { AuthUser, MOBILES } from '../common/auth';
+import { startOfDay } from '../common/query';
+import { USER_BRIEF, userScope } from '../common/scope';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class PointagesService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll(userId?: string, startDate?: Date, endDate?: Date) {
-    const where: any = {};
-    if (userId) where.userId = userId;
-    if (startDate && endDate) where.date = { gte: startDate, lte: endDate };
-
+  async findAll(actor: AuthUser, userId?: string, startDate?: Date, endDate?: Date) {
     return this.prisma.pointage.findMany({
-      where,
-      include: {
-        user: { select: { id: true, nom: true, prenom: true, codeAcces: true, role: true } }
-      },
+      where: { user: userScope(actor), ...(userId && { userId }), date: { gte: startDate, lte: endDate } },
+      include: { user: { select: USER_BRIEF } },
       orderBy: { date: 'desc' },
     });
   }
 
-  async findToday(userId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    return this.prisma.pointage.findMany({
-      where: { userId, date: { gte: today, lt: tomorrow } },
-      orderBy: { date: 'desc' },
-    });
+  async findToday(actor: AuthUser) {
+    return this.findAll(actor, undefined, startOfDay());
   }
 
   async pointer(userId: string, type: 'ENTREE' | 'SORTIE', localisation?: string) {
@@ -39,13 +28,13 @@ export class PointagesService {
 
     if (dernierPointage && dernierPointage.type === type) {
       throw new BadRequestException(
-        `Vous avez déjà pointé une ${type.toLowerCase()} aujourd'hui. ` +
-        `Dernier pointage : ${dernierPointage.date.toLocaleString('fr-FR')}`
+        `Votre ${type === 'ENTREE' ? 'entrée' : 'sortie'} est déjà enregistrée ` +
+        `(${dernierPointage.date.toLocaleString('fr-FR', { timeZone: 'Indian/Antananarivo' })}).`
       );
     }
 
-    if (type === 'SORTIE' && (!dernierPointage || dernierPointage.type !== 'ENTREE')) {
-      throw new BadRequestException('Vous devez d\'abord pointer votre entrée avant de pointer votre sortie');
+    if (type === 'SORTIE' && !dernierPointage) {
+      throw new BadRequestException('Pointez d\'abord votre entrée.');
     }
 
     const pointage = await this.prisma.pointage.create({
@@ -60,7 +49,6 @@ export class PointagesService {
       }
     });
 
-    // 🆕 Logger l'action
     await this.prisma.log.create({
       data: {
         action: `POINTAGE_${type}`,
@@ -69,13 +57,11 @@ export class PointagesService {
       }
     });
 
-    console.log(`✅ Pointage ${type} enregistré pour ${pointage.user.nom} ${pointage.user.prenom}`);
     return pointage;
   }
 
-  async getStats(userId: string, startDate?: Date, endDate?: Date) {
-    const where: any = { userId };
-    if (startDate && endDate) where.date = { gte: startDate, lte: endDate };
+  async getStats(actor: AuthUser, userId: string, startDate?: Date, endDate?: Date) {
+    const where = { userId, user: userScope(actor), date: { gte: startDate, lte: endDate } };
 
     const pointages = await this.prisma.pointage.findMany({
       where,
@@ -99,7 +85,7 @@ export class PointagesService {
     }
 
     const heures = Math.floor(totalMinutes / 60);
-    const minutes = Math.round(totalMinutes % 60);
+    const minutes = Math.floor(totalMinutes % 60);
 
     return {
       totalPointages: pointages.length,
@@ -111,14 +97,14 @@ export class PointagesService {
     };
   }
 
-  async getPresenceToday() {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+  async getPresenceToday(actor: AuthUser) {
+    const today = startOfDay();
+    const effectif = await this.prisma.user.count({
+      where: { AND: [userScope(actor), { role: { in: MOBILES }, statut: 'ACTIF' }] },
+    });
 
     const pointages = await this.prisma.pointage.findMany({
-      where: { date: { gte: today, lt: tomorrow } },
+      where: { user: userScope(actor), date: { gte: today } },
       include: {
         user: {
           select: {
@@ -144,10 +130,11 @@ export class PointagesService {
       presenceByUser.get(p.userId).pointages.push(p);
     }
 
+    const presents = Array.from(presenceByUser.values()).filter((p: any) => p.dernierType === 'ENTREE').length;
     return {
-      date: today.toISOString().split('T')[0],
-      presents: Array.from(presenceByUser.values()).filter((p: any) => p.dernierType === 'ENTREE').length,
-      absents: 0,
+      date: today.toLocaleDateString('fr-CA'),
+      presents,
+      absents: Math.max(0, effectif - presents),
       details: Array.from(presenceByUser.values()),
     };
   }

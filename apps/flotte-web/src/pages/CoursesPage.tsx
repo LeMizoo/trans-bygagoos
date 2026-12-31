@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, MapPin, User, Bike, DollarSign, Filter, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../api/client';
+import { commission } from '../utils/commission';
 
 export function CoursesPage() {
   const [courses, setCourses] = useState<any[]>([]);
@@ -8,11 +9,13 @@ export function CoursesPage() {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [page, setPage] = useState(1);
+  const [taux, setTaux] = useState(0);
   const limit = 15;
 
   useEffect(function() {
-    api.get('/courses').then(function(res) {
+    Promise.all([api.get('/courses'), api.get('/parametres')]).then(function([res, parametres]) {
       setCourses(Array.isArray(res.data) ? res.data : []);
+      setTaux(parametres.data.commissionFlotte);
     }).finally(function() { setLoading(false); });
   }, []);
 
@@ -25,7 +28,7 @@ export function CoursesPage() {
   var totalPages = Math.ceil(filtered.length / limit);
   var paginated = filtered.slice((page - 1) * limit, page * limit);
   var totalCA = filtered.reduce(function(s: number, c: any) { return s + (c.prix || 0); }, 0);
-  var totalCommission = Math.round(totalCA * 0.2);
+  var totalCommission = commission(filtered, taux);
 
   if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div></div>;
 
@@ -33,7 +36,7 @@ export function CoursesPage() {
     <div className="p-6 lg:p-8 max-w-full mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h2 className="text-3xl font-bold">🛵 Gestion des courses</h2>
+          <h2 className="text-3xl font-bold">Gestion des courses</h2>
           <p className="text-gray-500">{filtered.length} course(s) trouvée(s)</p>
         </div>
       </div>
@@ -45,18 +48,18 @@ export function CoursesPage() {
             <label className="text-xs text-gray-400 block mb-1">Recherche</label>
             <div className="relative">
               <Search size={16} className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input value={search} onChange={function(e) { setSearch(e.target.value); }} placeholder="Départ, arrivée..."
+              <input value={search} onChange={function(e) { setSearch(e.target.value); setPage(1); }} placeholder="Départ, arrivée..."
                 className="pl-8 pr-3 py-2 border rounded-lg dark:bg-gray-700 text-sm w-48" />
             </div>
           </div>
           <div>
             <label className="text-xs text-gray-400 block mb-1">Statut</label>
-            <select value={typeFilter} onChange={function(e) { setTypeFilter(e.target.value); }}
+            <select value={typeFilter} onChange={function(e) { setTypeFilter(e.target.value); setPage(1); }}
               className="p-2 border rounded-lg dark:bg-gray-700 text-sm">
               <option value="">Tous</option>
-              <option value="TERMINE">✅ Terminée</option>
-              <option value="EN_COURS">🔵 En cours</option>
-              <option value="ANNULEE">❌ Annulée</option>
+              <option value="TERMINE">Terminée</option>
+              <option value="EN_COURS">En cours</option>
+              <option value="ANNULEE">Annulée</option>
             </select>
           </div>
           <button onClick={function() { setSearch(''); setTypeFilter(''); }}
@@ -71,7 +74,7 @@ export function CoursesPage() {
         {[
           { label: 'Courses trouvées', value: filtered.length, icon: MapPin },
           { label: 'CA total', value: totalCA.toLocaleString() + ' Ar', icon: DollarSign },
-          { label: 'Commission (20%)', value: totalCommission.toLocaleString() + ' Ar', icon: Bike },
+          { label: `Commission (${taux} %)`, value: totalCommission.toLocaleString() + ' Ar', icon: Bike },
         ].map(function(s: any, i: number) {
           return (
             <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-4 border text-center">
@@ -105,15 +108,15 @@ export function CoursesPage() {
                   return (
                     <tr key={c.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                       <td className="py-3 px-4 text-xs">{new Date(c.dateCourse).toLocaleDateString('fr') + ' ' + new Date(c.dateCourse).toLocaleTimeString('fr', {hour:'2-digit',minute:'2-digit'})}</td>
-                      <td className="py-3 px-4"><User size={14} className="inline mr-1" />{c.user?.nom || 'N/A'}</td>
+                      <td className="py-3 px-4"><User size={14} className="inline mr-1" />{c.user?.nom || 'Non renseigné'}</td>
                       <td className="py-3 px-4"><MapPin size={14} className="inline mr-1 text-green-500" />{c.depart} → <MapPin size={14} className="inline mr-1 text-red-500" />{c.arrivee}</td>
                       <td className="py-3 px-4 text-center">
                         <span className={'px-2 py-1 rounded-full text-xs font-bold ' + (c.statut === 'TERMINE' ? 'bg-green-100 text-green-700' : c.statut === 'EN_COURS' ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700')}>
-                          {c.statut}
+                          {({ TERMINE: 'Terminée', EN_COURS: 'En cours', ANNULEE: 'Annulée' } as any)[c.statut] || c.statut}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right font-bold text-amber-600">{(c.prix || 0).toLocaleString()} Ar</td>
-                      <td className="py-3 px-4 text-right">{Math.round((c.prix || 0) * 0.2).toLocaleString()} Ar</td>
+                      <td className="py-3 px-4 text-right">{commission([c], taux).toLocaleString()} Ar</td>
                     </tr>
                   );
                 })

@@ -9,6 +9,7 @@ import { FlottesAdminPage } from './pages/private/FlottesAdminPage';
 import { CoopsAdminPage } from './pages/private/CoopsAdminPage';
 import { AbonnementsPage } from './pages/private/AbonnementsPage';
 import { ParametresPage } from './pages/private/ParametresPage';
+import { BilanPage } from './pages/private/BilanPage';
 import { ChauffeursPage } from './pages/ChauffeursPage';
 import { LivreursPage } from './pages/private/LivreursPage';
 import { VehiculesPage } from './pages/private/VehiculesPage';
@@ -74,6 +75,7 @@ function AppRoutes() {
         <Route path="/rapports" element={<RapportsPage />} />
         
         {/* Administration */}
+        <Route path="/bilan" element={<BilanPage />} />
         <Route path="/parametres" element={<ParametresPage />} />
         <Route path="/utilisateurs" element={<UtilisateursPage />} />
         

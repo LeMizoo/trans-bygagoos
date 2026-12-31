@@ -1,19 +1,19 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuthUser } from '../common/auth';
+import { userScope } from '../common/scope';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class AssistanceService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll(params: {
-    userId?: string;
+  async findAll(actor: AuthUser, params: {
     statut?: string;
     type?: string;
     startDate?: Date;
     endDate?: Date;
   }) {
-    const where: any = {};
-    if (params.userId) where.userId = params.userId;
+    const where: any = { user: userScope(actor) };
     if (params.statut) where.statut = params.statut;
     if (params.type) where.type = params.type;
     if (params.startDate && params.endDate) {
@@ -39,9 +39,9 @@ export class AssistanceService {
     });
   }
 
-  async findOne(id: string) {
-    const ticket = await this.prisma.assistance.findUnique({
-      where: { id },
+  async findOne(actor: AuthUser, id: string) {
+    const ticket = await this.prisma.assistance.findFirst({
+      where: { id, user: userScope(actor) },
       include: {
         user: {
           select: {
@@ -54,7 +54,7 @@ export class AssistanceService {
         }
       }
     });
-    if (!ticket) throw new NotFoundException('Ticket d\'assistance non trouvé');
+    if (!ticket) throw new NotFoundException('Ticket introuvable');
     return ticket;
   }
 
@@ -82,13 +82,11 @@ export class AssistanceService {
       }
     });
 
-    console.log(`🆘 Ticket assistance créé par ${ticket.user.nom} ${ticket.user.prenom}: ${data.type}`);
-    
     // Créer un log
     await this.prisma.log.create({
       data: {
         action: 'ASSISTANCE_CREATED',
-        details: `Ticket ${data.type} - ${data.message.substring(0, 50)}...`,
+        details: `Ticket ${data.type} - ${data.message.substring(0, 50)}`,
         userId: data.userId,
       }
     });
@@ -96,18 +94,14 @@ export class AssistanceService {
     return ticket;
   }
 
-  async respond(id: string, reponse: string, userId?: string) {
-    const ticket = await this.prisma.assistance.findUnique({
-      where: { id },
-    });
-
-    if (!ticket) throw new NotFoundException('Ticket non trouvé');
+  async respond(actor: AuthUser, id: string, reponse: string) {
+    await this.findOne(actor, id);
 
     const updated = await this.prisma.assistance.update({
       where: { id },
       data: {
         reponse,
-        statut: 'TRAITE',
+        statut: 'RESOLU',
       },
       include: {
         user: {
@@ -120,26 +114,20 @@ export class AssistanceService {
       }
     });
 
-    console.log(`✅ Ticket #${id} traité - Réponse envoyée à ${updated.user.nom} ${updated.user.prenom}`);
-
     // Loguer la réponse
     await this.prisma.log.create({
       data: {
         action: 'ASSISTANCE_TRAITE',
         details: `Ticket #${id} traité`,
-        userId: userId || ticket.userId,
+        userId: actor.id,
       }
     });
 
     return updated;
   }
 
-  async updateStatus(id: string, statut: 'EN_ATTENTE' | 'EN_COURS' | 'TRAITE' | 'FERME') {
-    const ticket = await this.prisma.assistance.findUnique({
-      where: { id },
-    });
-
-    if (!ticket) throw new NotFoundException('Ticket non trouvé');
+  async updateStatus(actor: AuthUser, id: string, statut: string) {
+    await this.findOne(actor, id);
 
     return this.prisma.assistance.update({
       where: { id },
@@ -156,18 +144,20 @@ export class AssistanceService {
     });
   }
 
-  async getStats() {
+  async getStats(actor: AuthUser) {
+    const user = userScope(actor);
     const [total, enAttente, enCours, traite, ferme] = await Promise.all([
-      this.prisma.assistance.count(),
-      this.prisma.assistance.count({ where: { statut: 'EN_ATTENTE' } }),
-      this.prisma.assistance.count({ where: { statut: 'EN_COURS' } }),
-      this.prisma.assistance.count({ where: { statut: 'TRAITE' } }),
-      this.prisma.assistance.count({ where: { statut: 'FERME' } }),
+      this.prisma.assistance.count({ where: { user } }),
+      this.prisma.assistance.count({ where: { user, statut: 'EN_ATTENTE' } }),
+      this.prisma.assistance.count({ where: { user, statut: 'EN_COURS' } }),
+      this.prisma.assistance.count({ where: { user, statut: { in: ['RESOLU', 'TRAITE'] } } }),
+      this.prisma.assistance.count({ where: { user, statut: 'FERME' } }),
     ]);
 
     // Tickets par type
     const types = await this.prisma.assistance.groupBy({
       by: ['type'],
+      where: { user },
       _count: true,
     });
 

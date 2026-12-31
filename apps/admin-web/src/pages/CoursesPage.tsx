@@ -35,7 +35,7 @@ export function CoursesPage() {
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">🛵 Courses</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Courses</h2>
           <p className="text-gray-500 mt-1">{courses.length} course(s) · Revenu: {totalRevenu.toLocaleString()} Ar</p>
         </div>
         <div className="relative">
@@ -65,7 +65,7 @@ export function CoursesPage() {
                   </div>
                   <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
                     <span className="flex items-center gap-1"><User size={12} /> {c.user?.nom}</span>
-                    <span className="flex items-center gap-1"><Bike size={12} /> {c.moto?.immatriculation || 'N/A'}</span>
+                    <span className="flex items-center gap-1"><Bike size={12} /> {c.moto?.immatriculation || 'Non renseigné'}</span>
                     <span>{new Date(c.dateCourse).toLocaleDateString('fr')}</span>
                   </div>
                 </div>

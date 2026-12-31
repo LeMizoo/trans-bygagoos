@@ -1,41 +1,49 @@
-import { Controller, Post, Body, Get, UseGuards, Param, Request } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Ip, Param, Post } from '@nestjs/common';
+import { ADMINS, AuthUser, CurrentUser, GERANTS, Public, Roles } from '../common/auth';
 import { AuthService } from './auth.service';
 import { LoginByCodeDto } from './dto/login-by-code.dto';
-import { JwtAuthGuard } from './jwt-auth.guard';
+import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(private readonly authService: AuthService) {}
 
+  @Public()
+  @HttpCode(200)
   @Post('login')
-  async login(@Body() body: { email: string; password: string }) {
-    return this.authService.login(body.email, body.password);
+  login(@Body() dto: LoginDto, @Ip() ip: string) {
+    return this.authService.login(dto.email, dto.password, ip);
   }
 
+  @Public()
   @Post('register')
-  async register(@Body() body: any) {
-    return this.authService.register(body);
+  register(@Body() dto: RegisterDto, @Ip() ip: string) {
+    return this.authService.register(dto, ip);
   }
 
+  @Public()
+  @HttpCode(200)
   @Post('chauffeur/login')
-  async chauffeurLogin(@Body() loginByCodeDto: LoginByCodeDto) {
-    return this.authService.loginByCode(loginByCodeDto);
+  chauffeurLogin(@Body() dto: LoginByCodeDto, @Ip() ip: string) {
+    return this.authService.loginByCode(dto, 'CHAUFFEUR', ip);
   }
 
+  @Public()
+  @HttpCode(200)
   @Post('livreur/login')
-  async livreurLogin(@Body() loginByCodeDto: LoginByCodeDto) {
-    return this.authService.loginByCode(loginByCodeDto);
+  livreurLogin(@Body() dto: LoginByCodeDto, @Ip() ip: string) {
+    return this.authService.loginByCode(dto, 'LIVREUR', ip);
   }
 
   @Get('me')
-  @UseGuards(JwtAuthGuard)
-  async me(@Request() req) {
-    return this.authService.me(req.user.sub);
+  me(@CurrentUser() user: AuthUser) {
+    return this.authService.me(user.id);
   }
 
+  @Roles(...ADMINS, ...GERANTS)
   @Post('generate-codes/:userId')
-  @UseGuards(JwtAuthGuard)
-  async generateAccessCodes(@Param('userId') userId: string) {
-    return this.authService.generateAccessCodes(userId);
+  generateAccessCodes(@CurrentUser() user: AuthUser, @Param('userId') userId: string) {
+    return this.authService.generateAccessCodes(user, userId);
   }
 }

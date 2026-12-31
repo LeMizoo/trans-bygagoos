@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { CreditCard, CheckCircle, XCircle, Calendar, Edit3, Bell, X, Search, DollarSign, Building2 } from 'lucide-react';
-import { api } from '../../api/client';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CreditCard, CheckCircle, XCircle, Calendar, Edit3, X, Search, DollarSign, Building2 } from 'lucide-react';
+import { api, messageErreur } from '../../api/client';
 
 export const AbonnementsPage = () => {
   const [searchParams] = useSearchParams();
@@ -12,7 +12,7 @@ export const AbonnementsPage = () => {
   const [filterStatut, setFilterStatut] = useState('TOUS');
   const [modal, setModal] = useState<any>(null);
   const [modalData, setModalData] = useState<any>({});
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; texte: string } | null>(null);
 
   useEffect(() => {
     api.get('/abonnements').then(res => {
@@ -26,14 +26,15 @@ export const AbonnementsPage = () => {
   const closeModal = () => { setModal(null); setModalData({}); };
   
   const saveModal = () => {
-    api.put(`/abonnements/${modal.id}`, modalData).then(() => {
+    const { id: _id, ...champs } = modalData;
+    api.put(`/abonnements/${modal.id}`, champs).then(() => {
       setAbonnements(prev => prev.map(a => a.id === modal.id ? { ...a, ...modalData } : a));
-      setMsg('✅ Abonnement mis à jour');
-      setTimeout(() => setMsg(''), 3000);
+      setMsg({ ok: true, texte: 'Abonnement mis à jour' });
+      setTimeout(() => setMsg(null), 3000);
       closeModal();
-    }).catch(() => {
-      setMsg('❌ Erreur lors de la sauvegarde');
-      setTimeout(() => setMsg(''), 3000);
+    }).catch((err) => {
+      setMsg({ ok: false, texte: messageErreur(err) });
+      setTimeout(() => setMsg(null), 3000);
     });
   };
 
@@ -41,16 +42,16 @@ export const AbonnementsPage = () => {
     const newStatut = a.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
     api.put(`/abonnements/${a.id}`, { statut: newStatut }).then(() => {
       setAbonnements(prev => prev.map(x => x.id === a.id ? { ...x, statut: newStatut } : x));
-      setMsg(`✅ Statut changé en ${newStatut}`);
-      setTimeout(() => setMsg(''), 2000);
-    }).catch(() => {
-      setMsg('❌ Erreur lors du changement de statut');
-      setTimeout(() => setMsg(''), 2000);
+      setMsg({ ok: true, texte: newStatut === 'ACTIF' ? 'Abonnement activé' : 'Abonnement désactivé' });
+      setTimeout(() => setMsg(null), 2000);
+    }).catch((err) => {
+      setMsg({ ok: false, texte: messageErreur(err) });
+      setTimeout(() => setMsg(null), 2000);
     });
   };
 
   const formatDate = (dateStr: string) => {
-    if (!dateStr) return 'N/A';
+    if (!dateStr) return 'Non renseigné';
     const d = new Date(dateStr);
     return d.toLocaleDateString('fr', { day: 'numeric', month: 'short', year: 'numeric' });
   };
@@ -64,11 +65,11 @@ export const AbonnementsPage = () => {
   const totalActifs = filtered.filter(a => a.statut === 'ACTIF').length;
   const revenuMensuel = filtered.filter(a => a.statut === 'ACTIF').reduce((sum, a) => sum + (a.prix || 0), 0);
 
-  const title = type === 'FLOTTE' ? '🏍️ Abonnements Flottes' : type === 'COOP' ? '📦 Abonnements Coops' : '💳 Tous les abonnements';
+  const title = type === 'FLOTTE' ? 'Abonnements Flottes' : type === 'COOP' ? 'Abonnements Coops' : 'Tous les abonnements';
   const tabs = [
-    { key: 'TOUS', label: '📋 Tous' },
-    { key: 'FLOTTE', label: '🏍️ Flottes' },
-    { key: 'COOP', label: '📦 Coops' },
+    { key: 'TOUS', label: 'Tous' },
+    { key: 'FLOTTE', label: 'Flottes' },
+    { key: 'COOP', label: 'Coops' },
   ];
 
   if (loading) return (
@@ -93,24 +94,24 @@ export const AbonnementsPage = () => {
           <select value={filterStatut} onChange={e => setFilterStatut(e.target.value)} 
             className="px-3 py-2 bg-white dark:bg-gray-800 border rounded-lg text-sm">
             <option value="TOUS">Tous les statuts</option>
-            <option value="ACTIF">✅ Actifs</option>
-            <option value="INACTIF">❌ Inactifs</option>
+            <option value="ACTIF">Actifs</option>
+            <option value="INACTIF">Inactifs</option>
           </select>
         </div>
       </div>
 
       {msg && (
-        <div className={`mb-4 p-3 rounded-xl text-sm font-medium animate-fade-in-up ${msg.startsWith('✅') ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'}`}>
-          {msg}
+        <div className={`mb-4 p-3 rounded-xl text-sm font-medium animate-fade-in-up ${msg.ok ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'}`}>
+          {msg.texte}
         </div>
       )}
 
       <div className="flex gap-2 mb-6">
         {tabs.map(tab => (
-          <a key={tab.key} href={`/abonnements?type=${tab.key}`}
+          <Link key={tab.key} to={`/abonnements?type=${tab.key}`}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${type === tab.key ? 'bg-indigo-600 text-white shadow-md' : 'bg-white dark:bg-gray-800 border hover:bg-gray-50 dark:hover:bg-gray-700'}`}>
             {tab.label}
-          </a>
+          </Link>
         ))}
       </div>
 
@@ -162,7 +163,7 @@ export const AbonnementsPage = () => {
                     </td>
                     <td className="py-4 px-6 text-center">
                       <span className={`inline-flex px-2 py-1 rounded-full text-xs font-bold ${a.type === 'FLOTTE' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'}`}>
-                        {a.type === 'FLOTTE' ? '🏍️ Flotte' : '📦 Coop'}
+                        {a.type === 'FLOTTE' ? 'Flotte' : 'Coop'}
                       </span>
                     </td>
                     <td className="py-4 px-6">
@@ -176,7 +177,7 @@ export const AbonnementsPage = () => {
                     <td className="py-4 px-6 text-center">
                       <button onClick={() => toggleStatut(a)} 
                         className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer hover:opacity-80 transition-opacity ${a.statut === 'ACTIF' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
-                        {a.statut === 'ACTIF' ? '✅ Actif' : '❌ Inactif'}
+                        {a.statut === 'ACTIF' ? 'Actif' : 'Inactif'}
                       </button>
                     </td>
                     <td className="py-4 px-6 text-sm text-gray-500 dark:text-gray-400">
@@ -186,10 +187,6 @@ export const AbonnementsPage = () => {
                       <div className="flex items-center justify-center gap-2">
                         <button onClick={() => openModal(a)} className="p-2 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 rounded-lg text-indigo-600 dark:text-indigo-400" title="Modifier">
                           <Edit3 size={16} />
-                        </button>
-                        <button onClick={() => { setMsg(`📧 Notification envoyée à ${a.nom || 'ce client'} !`); setTimeout(() => setMsg(''), 3000); }} 
-                          className="p-2 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg text-amber-600 dark:text-amber-400" title="Notifier">
-                          <Bell size={16} />
                         </button>
                       </div>
                     </td>
@@ -205,7 +202,7 @@ export const AbonnementsPage = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={closeModal}>
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md shadow-xl animate-fade-in-up" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold">✏️ Modifier l'abonnement</h3>
+              <h3 className="text-xl font-bold">Modifier l'abonnement</h3>
               <button onClick={closeModal} className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"><X size={20} /></button>
             </div>
             <div className="space-y-4">
@@ -231,13 +228,13 @@ export const AbonnementsPage = () => {
               <div>
                 <label className="block text-sm font-semibold mb-1">Échéance</label>
                 <input type="date" value={modalData.fin ? new Date(modalData.fin).toISOString().split('T')[0] : ''} 
-                  onChange={e => setModalData({...modalData, fin: new Date(e.target.value).toISOString()})} 
+                  onChange={e => setModalData({...modalData, fin: e.target.value ? new Date(e.target.value).toISOString() : modalData.fin})} 
                   className="w-full p-3 border rounded-xl dark:bg-gray-700 dark:border-gray-600" />
               </div>
             </div>
             <div className="flex gap-3 mt-6">
               <button onClick={closeModal} className="flex-1 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">Annuler</button>
-              <button onClick={saveModal} className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors">💾 Enregistrer</button>
+              <button onClick={saveModal} className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors">Enregistrer</button>
             </div>
           </div>
         </div>

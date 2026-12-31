@@ -1,27 +1,32 @@
-import { Controller, Get, Post, Put, Body, Param } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { ADMINS, AuthUser, CurrentUser, Roles, STAFF } from '../common/auth';
+import { CreateVehiculeDto, UpdateVehiculeDto } from './vehicules.dto';
 import { VehiculesService } from './vehicules.service';
 
+@Roles(...STAFF, 'GERANT_COOP')
 @Controller('vehicules')
 export class VehiculesController {
   constructor(private readonly vehiculesService: VehiculesService) {}
 
   @Get()
-  async findAll() {
-    return this.vehiculesService.findAll();
+  findAll(@CurrentUser() user: AuthUser) {
+    return this.vehiculesService.findAll(user);
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.vehiculesService.findOne(id);
+  findOne(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.vehiculesService.findOne(user, id);
   }
 
+  @Roles(...ADMINS, 'GERANT_COOP')
   @Post()
-  async create(@Body() body: any) {
-    return this.vehiculesService.create(body);
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateVehiculeDto) {
+    return this.vehiculesService.create(user, dto);
   }
 
+  @Roles(...ADMINS, 'GERANT_COOP')
   @Put(':id')
-  async update(@Param('id') id: string, @Body() body: any) {
-    return this.vehiculesService.update(id, body);
+  update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: UpdateVehiculeDto) {
+    return this.vehiculesService.update(user, id, dto);
   }
 }

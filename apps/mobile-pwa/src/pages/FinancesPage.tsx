@@ -1,82 +1,81 @@
-import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+import { useState, type FormEvent } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import apiClient, { messageErreur } from '../api/client';
+import { useAlerte } from '../components/Alerte';
 import DepensesChauffeurPage from './DepensesChauffeurPage';
 
-const API = 'https://trans-bygagoos-api.onrender.com/api/v1';
-const tk = () => localStorage.getItem('chauffeur-token') || '';
-const chauffeur = () => JSON.parse(localStorage.getItem('chauffeur') || '{}');
+const STATUTS: Record<string, { label: string; couleur: string }> = {
+  EN_ATTENTE: { label: 'En attente', couleur: '#f39c12' },
+  VALIDE: { label: 'Validé', couleur: '#2ecc71' },
+  REFUSE: { label: 'Refusé', couleur: '#ff7b6b' },
+};
 
-function VersementsContent() {
-  const c = chauffeur();
-  const [montant, setMontant] = useState('');
-  const [msg, setMsg] = useState('');
+function Versements() {
   const qc = useQueryClient();
-  
-  const { data } = useQuery({
-    queryKey: ['versements', c?.id],
-    queryFn: () => axios.get(`${API}/versements/chauffeur/${c?.id}`, { headers: { Authorization: `Bearer ${tk()}` } }).then(r => r.data),
-    enabled: !!c?.id
+  const { alerte, afficher } = useAlerte();
+  const [montant, setMontant] = useState('');
+  const [reference, setReference] = useState('');
+  const { data: versements = [], error } = useQuery<any[]>({
+    queryKey: ['versements'],
+    queryFn: () => apiClient.get('/versements').then((r) => r.data),
   });
-  
-  const versements = Array.isArray(data?.versements) ? data.versements : Array.isArray(data) ? data : [];
-  
-  const envoyer = () => {
-    if (!montant) return;
-    axios.post(`${API}/versements`, { chauffeurId: c?.id, montantVerse: parseFloat(montant) }, { headers: { Authorization: `Bearer ${tk()}` } })
-      .then((res) => { 
-        setMsg('✅ Demande envoyée'); 
-        setMontant(''); 
-        qc.invalidateQueries({ queryKey: ['versements'] });
-        qc.invalidateQueries({ queryKey: ['dashboard', c?.id] });
-        if (res.data?.chauffeur?.solde !== undefined) {
-          const chauffeurData = JSON.parse(localStorage.getItem('chauffeur') || '{}');
-          chauffeurData.solde = res.data.chauffeur.solde;
-          localStorage.setItem('chauffeur', JSON.stringify(chauffeurData));
-          window.dispatchEvent(new Event('storage'));
-        }
-      })
-      .catch((err: any) => setMsg('❌ ' + (err.response?.data?.message || 'Erreur')));
-  };
-  
+  const envoyer = useMutation({
+    mutationFn: () => apiClient.post('/versements', { montant: parseFloat(montant), ...(reference.trim() ? { reference: reference.trim() } : {}) }),
+    onSuccess: () => {
+      afficher(true, 'Versement déclaré. Votre gérant va le vérifier.');
+      setMontant('');
+      setReference('');
+      qc.invalidateQueries({ queryKey: ['versements'] });
+    },
+    onError: (err) => afficher(false, messageErreur(err)),
+  });
+
   return (
     <div>
-      {msg && <div className={`floating-alert ${msg.includes('✅') ? 'success' : 'warning'}`}>{msg}</div>}
-      <p style={{ fontSize: 12, color: '#94a3b8', marginBottom: 12 }}>Solde : <strong style={{ color: '#fff' }}>{c?.solde?.toLocaleString() || 0} Ar</strong></p>
-      <div className="card">
-        <div style={{ display: 'flex', gap: 8 }}>
-          <input type="number" value={montant} onChange={e => setMontant(e.target.value)} placeholder="Montant à verser" style={{ flex: '1 1 100%', padding: 10, minWidth: 0, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 14, outline: 'none' }} />
-          <button onClick={envoyer} disabled={!montant} style={{ padding: '12px 20px', background: '#DAA520', color: '#000', border: 'none', borderRadius: 10, fontWeight: 600, cursor: 'pointer', opacity: !montant ? 0.5 : 1 }}>Envoyer</button>
+      {alerte}
+      <form className="card" onSubmit={(e: FormEvent) => { e.preventDefault(); envoyer.mutate(); }}>
+        <div className="card-title">Déclarer un versement</div>
+        <div className="form-group">
+          <label htmlFor="montant">Montant (Ar)</label>
+          <input id="montant" type="number" inputMode="decimal" min="1" required value={montant} onChange={(e) => setMontant(e.target.value)} />
         </div>
-      </div>
+        <div className="form-group">
+          <label htmlFor="reference">Référence du paiement (facultatif)</label>
+          <input id="reference" value={reference} onChange={(e) => setReference(e.target.value)} />
+        </div>
+        <button className="btn-primary" disabled={envoyer.isPending}>{envoyer.isPending ? 'Envoi...' : 'Envoyer'}</button>
+      </form>
       <div className="card">
-        <div className="card-title">📋 Historique</div>
-        {versements.map((v: any) => (
-          <div key={v.id} style={{ background: '#252525', borderRadius: 10, padding: 10, marginBottom: 6, display: 'flex', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{ fontWeight: 'bold' }}>{v.montantVerse?.toLocaleString() || 0} Ar</div>
-              <div style={{ fontSize: 10, color: '#888' }}>{new Date(v.createdAt).toLocaleDateString('fr')}</div>
+        <div className="card-title">Historique</div>
+        {error && <p role="alert">{messageErreur(error)}</p>}
+        {versements.map((v) => {
+          const statut = STATUTS[v.statut] || STATUTS.EN_ATTENTE;
+          return (
+            <div key={v.id} className="course-item">
+              <div>
+                <div style={{ fontWeight: 'bold' }}>{v.montant.toLocaleString('fr')} Ar</div>
+                <div className="course-date">{new Date(v.date).toLocaleDateString('fr')}</div>
+                {v.commentaire && <div style={{ fontSize: 12, color: '#ccc' }}>{v.commentaire}</div>}
+              </div>
+              <span style={{ fontSize: 12, fontWeight: 600, color: statut.couleur }}>{statut.label}</span>
             </div>
-            <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 20, background: v.statut === 'VALIDE' ? 'rgba(39,174,96,0.2)' : 'rgba(243,156,18,0.2)', color: v.statut === 'VALIDE' ? '#27ae60' : '#f39c12' }}>{v.statut === 'VALIDE' ? '✅ Validé' : '⏳ En attente'}</span>
-          </div>
-        ))}
-        {versements.length === 0 && <p style={{ color: '#888', textAlign: 'center', padding: 20 }}>Aucun versement</p>}
+          );
+        })}
+        {!error && versements.length === 0 && <p className="loading">Aucun versement pour l'instant.</p>}
       </div>
     </div>
   );
 }
 
 export default function FinancesPage() {
-  const [tab, setTab] = useState<'depenses' | 'versements'>('depenses');
-  
+  const [tab, setTab] = useState<'versements' | 'depenses'>('versements');
   return (
     <div>
-      <div className="page-title">💰 Finances</div>
       <div className="finances-tabs">
-        <button className={`finances-tab ${tab === 'depenses' ? 'active' : ''}`} onClick={() => setTab('depenses')}>💸 Dépenses</button>
-        <button className={`finances-tab ${tab === 'versements' ? 'active' : ''}`} onClick={() => setTab('versements')}>💰 Versements</button>
+        <button className={`finances-tab ${tab === 'versements' ? 'active' : ''}`} onClick={() => setTab('versements')}>Versements</button>
+        <button className={`finances-tab ${tab === 'depenses' ? 'active' : ''}`} onClick={() => setTab('depenses')}>Dépenses</button>
       </div>
-      {tab === 'depenses' ? <DepensesChauffeurPage /> : <VersementsContent />}
+      {tab === 'depenses' ? <DepensesChauffeurPage /> : <Versements />}
     </div>
   );
 }

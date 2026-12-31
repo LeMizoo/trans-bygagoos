@@ -1,28 +1,29 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { AuthUser } from '../common/auth';
+import { getJwtSecret } from '../config/env';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private readonly prisma: PrismaService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET || 'secret123',
+      secretOrKey: getJwtSecret(),
+      algorithms: ['HS256'],
     });
   }
 
-  async validate(payload: any) {
-    return {
-      id: payload.sub,
-      sub: payload.sub,
-      email: payload.email,
-      nom: payload.nom,
-      prenom: payload.prenom,
-      role: payload.role,
-      cooperativeId: payload.cooperativeId,
-      flotteId: payload.flotteId,
-      codeAcces: payload.codeAcces,
-    };
+  /** Le rôle et la structure viennent de la base : un compte désactivé ou modifié perd ses droits aussitôt. */
+  async validate(payload: { sub: string }): Promise<AuthUser> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, email: true, nom: true, prenom: true, role: true, statut: true, flotteId: true, cooperativeId: true },
+    });
+    if (!user || user.statut !== 'ACTIF') throw new UnauthorizedException('Votre session a expiré. Reconnectez-vous.');
+    const { statut, ...rest } = user;
+    return { ...rest, sub: user.id };
   }
 }

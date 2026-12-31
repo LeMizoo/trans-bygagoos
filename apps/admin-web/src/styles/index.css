@@ -48,3 +48,8 @@ html.dark { color-scheme: dark; }
 .card-hover { transition: all 0.2s ease; }
 .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
 .dark .card-hover:hover { box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+
+@layer base {
+  .dark *, .dark *::before, .dark *::after { border-color: #374151; }
+  .dark input, .dark select, .dark textarea { color: #f3f4f6; }
+}

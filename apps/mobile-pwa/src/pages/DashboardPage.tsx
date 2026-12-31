@@ -1,249 +1,167 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Pause, Play, Square } from 'lucide-react';
 import { useAuth } from '../stores/authStore';
-import apiClient from '../api/client';
+import { RESUME_VIDE, useTableauDeBord } from '../hooks/useTableauDeBord';
+import apiClient, { messageErreur } from '../api/client';
+import { useAlerte } from '../components/Alerte';
 import FinJourModal from '../components/FinJourModal';
+import ResumeActivite from '../components/ResumeActivite';
 
-export default function DashboardPage() {
+type Action = 'ARRIVEE' | 'PAUSE' | 'REPRISE' | 'FIN_SERVICE';
+const MESSAGES: Record<Action, string> = {
+  ARRIVEE: 'Service commencé. Bonne route !',
+  PAUSE: 'Vous êtes en pause.',
+  REPRISE: 'Service repris.',
+  FIN_SERVICE: 'Service terminé. Bon repos !',
+};
+
+const TYPES = [
+  { value: 'NORMALE', label: 'Course au kilomètre' },
+  { value: 'ADY_VAROTRA', label: 'Ady varotra (prix négocié)' },
+  { value: 'FORFAIT', label: 'Forfait' },
+  { value: 'TOUR', label: 'Tour avec passagers' },
+  { value: 'LOCATION_JOURNALIERE', label: 'Location à la journée' },
+];
+const VIDE = { distance: '', prix: '', passagers: '', depart: '', arrivee: '' };
+
+function NouvelleCourse({ enService, afficher }: { enService: boolean; afficher: (ok: boolean, texte: string) => void }) {
   const qc = useQueryClient();
-  const { chauffeur, moto } = useAuth();
-  const [msg, setMsg] = useState('');
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [typeCourse, setTypeCourse] = useState('NORMALE');
-  const [kmDepart, setKmDepart] = useState('');
-  const [kmArrivee, setKmArrivee] = useState('');
-  const [montant, setMontant] = useState('');
-  const [kmDebut, setKmDebut] = useState(localStorage.getItem('kmDebut') || '');
-  const [distanceJour, setDistanceJour] = useState(0);
-
-  const enService = chauffeur?.statut === 'EN_SERVICE';
-
-  const { data: params } = useQuery({
+  const [type, setType] = useState('NORMALE');
+  const [form, setForm] = useState(VIDE);
+  const { data: tarifs } = useQuery({
     queryKey: ['parametres'],
-    queryFn: () => apiClient.get('/parametres').then(r => r.data).catch(() => ({
-      prix_base: 2000, prix_km: 500, tarif_location_journalier: 15000
-    })),
+    queryFn: () => apiClient.get('/parametres').then((r) => r.data),
     staleTime: 300000,
   });
 
-  const { data: dash } = useQuery({
-    queryKey: ['dashboard', chauffeur?.id],
-    queryFn: () => apiClient.get(`/chauffeurs/${chauffeur?.id}/dashboard`).then(r => r.data),
-    enabled: !!chauffeur?.id,
-    refetchInterval: 10000,
+  const creer = useMutation({
+    mutationFn: () => {
+      const corps: Record<string, unknown> = { type };
+      if (form.depart.trim()) corps.depart = form.depart.trim();
+      if (form.arrivee.trim()) corps.arrivee = form.arrivee.trim();
+      if (type === 'NORMALE') corps.distance = parseFloat(form.distance);
+      else if (type === 'TOUR') corps.prix = parseInt(form.passagers) * parseFloat(form.prix);
+      else if (type !== 'LOCATION_JOURNALIERE') corps.prix = parseFloat(form.prix);
+      return apiClient.post('/courses', corps);
+    },
+    onSuccess: ({ data }) => {
+      afficher(true, `Course enregistrée : ${data.prix.toLocaleString('fr')} Ar`);
+      setForm(VIDE);
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      qc.invalidateQueries({ queryKey: ['activite'] });
+    },
+    onError: (err) => afficher(false, messageErreur(err)),
   });
+
+  const champ = (cle: keyof typeof VIDE, label: string, options: { requis?: boolean; nombre?: boolean; pas?: string } = {}) => (
+    <div className="form-group">
+      <label htmlFor={cle}>{label}</label>
+      <input id={cle} required={options.requis} type={options.nombre ? 'number' : 'text'} inputMode={options.nombre ? 'decimal' : 'text'}
+        min={options.nombre ? options.pas || '1' : undefined} step={options.nombre ? options.pas || '1' : undefined}
+        value={form[cle]} onChange={(e) => setForm({ ...form, [cle]: e.target.value })} />
+    </div>
+  );
+
+  let estimation: number | null = null;
+  if (tarifs && type === 'NORMALE' && parseFloat(form.distance) > 0) estimation = Math.round(tarifs.prixBaseKm + parseFloat(form.distance) * tarifs.prixParKm);
+  if (tarifs && type === 'LOCATION_JOURNALIERE') estimation = tarifs.tarifLocationJournaliere;
+  if (type === 'TOUR' && form.passagers && form.prix) estimation = parseInt(form.passagers) * parseFloat(form.prix);
+
+  return (
+    <form className="card" onSubmit={(e: FormEvent) => { e.preventDefault(); creer.mutate(); }}>
+      <div className="card-title">Nouvelle course</div>
+      {!enService && <p style={{ fontSize: 13, color: '#f8a5a5', marginBottom: 12 }}>Commencez votre service pour enregistrer une course.</p>}
+      <fieldset disabled={!enService} style={{ border: 'none', opacity: enService ? 1 : 0.5 }}>
+        <div className="form-group">
+          <label htmlFor="type">Type de course</label>
+          <select id="type" value={type} onChange={(e) => setType(e.target.value)}>
+            {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+        </div>
+        {type === 'NORMALE' && champ('distance', 'Distance parcourue (km)', { requis: true, nombre: true, pas: '0.1' })}
+        {type === 'TOUR' && champ('passagers', 'Nombre de passagers', { requis: true, nombre: true })}
+        {type === 'TOUR' && champ('prix', 'Tarif par passager (Ar)', { requis: true, nombre: true })}
+        {(type === 'FORFAIT' || type === 'ADY_VAROTRA') && champ('prix', 'Montant convenu (Ar)', { requis: true, nombre: true })}
+        {type !== 'LOCATION_JOURNALIERE' && champ('depart', 'Départ (facultatif)')}
+        {type !== 'LOCATION_JOURNALIERE' && champ('arrivee', 'Arrivée (facultatif)')}
+        {estimation !== null && <p style={{ textAlign: 'center', marginBottom: 12 }}>Prix : <strong style={{ color: '#2ecc71' }}>{estimation.toLocaleString('fr')} Ar</strong></p>}
+        <button type="submit" disabled={creer.isPending} className="btn-primary">{creer.isPending ? 'Enregistrement...' : 'Enregistrer la course'}</button>
+      </fieldset>
+    </form>
+  );
+}
+
+export default function DashboardPage() {
+  const qc = useQueryClient();
+  const { estLivreur, enPause, setEnPause } = useAuth();
+  const { data: dash, error, isLoading } = useTableauDeBord();
+  const { alerte, afficher } = useAlerte();
+  const [showFin, setShowFin] = useState(false);
+  const [kmDebut, setKmDebut] = useState(() => localStorage.getItem('kmDebut') || '');
+  const enService = !!dash?.enService;
 
   const pointer = useMutation({
-    mutationFn: (type: string) =>
-      apiClient.post('/pointages', {
-        chauffeurId: chauffeur?.id,
-        type,
-        kmDebut: kmDebut || undefined,
-      }),
-    onSuccess: (_, type) => {
-      const cd = JSON.parse(localStorage.getItem('chauffeur') || '{}');
-      cd.statut = type === 'ARRIVEE' || type === 'REPRISE' ? 'EN_SERVICE'
-        : type === 'PAUSE' ? 'EN_PAUSE' : 'HORS_SERVICE';
-      localStorage.setItem('chauffeur', JSON.stringify(cd));
-      setMsg(
-        type === 'ARRIVEE' ? '✅ Service débuté !'
-        : type === 'PAUSE' ? '⏸️ Pause'
-        : type === 'REPRISE' ? '🔄 Reprise'
-        : `🏁 Service terminé - ${distanceJour.toFixed(1)} km parcourus`
-      );
-      qc.invalidateQueries({ queryKey: ['dashboard'] });
-      setTimeout(() => setMsg(''), 2000);
+    mutationFn: (action: Action) =>
+      apiClient.post(action === 'ARRIVEE' || action === 'REPRISE' ? '/pointages/entree' : '/pointages/sortie', {}),
+    onSuccess: async (_, action) => {
+      setEnPause(action === 'PAUSE');
+      if (action === 'ARRIVEE' && kmDebut) localStorage.setItem('kmDebut', kmDebut);
+      if (action === 'FIN_SERVICE') {
+        localStorage.removeItem('kmDebut');
+        setKmDebut('');
+      }
+      afficher(true, MESSAGES[action]);
+      await qc.invalidateQueries({ queryKey: ['dashboard'] });
     },
+    onError: (err) => afficher(false, messageErreur(err)),
   });
 
-  const createCourse = useMutation({
-    mutationFn: (data: any) => apiClient.post('/courses', data),
-    onSuccess: () => {
-      setMsg('✅ Course enregistrée');
-      setKmDepart(''); setKmArrivee(''); setMontant('');
-      qc.invalidateQueries({ queryKey: ['dashboard'] });
-      setTimeout(() => setMsg(''), 1500);
-    },
-    onError: (err: any) => setMsg('❌ ' + (err?.response?.data?.message || 'Erreur')),
-  });
-
-  const handleCourse = () => {
-    if (!enService) { setMsg('❌ Vous devez être EN SERVICE'); return; }
-    if (typeCourse === 'LOCATION_JOURNALIERE') {
-      createCourse.mutate({ chauffeurId: chauffeur?.id, motoId: moto?.id, type: 'LOCATION_JOURNALIERE', prix: params?.tarif_location_journalier || 15000 });
-    } else if (typeCourse === 'TOUR') {
-      const nbPassagers = prompt('👥 Nombre de passagers:');
-      if (!nbPassagers || parseInt(nbPassagers) <= 0) { setMsg('⚠️ Entrez le nombre de passagers'); return; }
-      const tarifPassager = prompt('💵 Tarif par passager (Ar):');
-      if (!tarifPassager || parseInt(tarifPassager) <= 0) { setMsg('⚠️ Entrez le tarif'); return; }
-      createCourse.mutate({ chauffeurId: chauffeur?.id, motoId: moto?.id, type: 'TOUR', prix: parseInt(nbPassagers) * parseInt(tarifPassager), nbPassagers: parseInt(nbPassagers) });
-    } else if (typeCourse === 'FORFAIT') {
-      if (!montant) { setMsg('⚠️ Entrez un montant'); return; }
-      createCourse.mutate({ chauffeurId: chauffeur?.id, motoId: moto?.id, type: 'FORFAIT', prix: parseFloat(montant) });
-    } else if (typeCourse === 'NORMALE') {
-      const d = parseFloat(kmArrivee) - parseFloat(kmDepart);
-      if (d <= 0) { setMsg('⚠️ Km arrivée > Km départ'); return; }
-      createCourse.mutate({ chauffeurId: chauffeur?.id, motoId: moto?.id, type: 'NORMALE', distance: d });
+  // En pause, la sortie est déjà pointée : il suffit de clore la journée.
+  const terminer = (distance: number) => {
+    setShowFin(false);
+    if (enService) {
+      pointer.mutate('FIN_SERVICE');
     } else {
-      if (!montant) { setMsg('⚠️ Entrez un montant'); return; }
-      createCourse.mutate({ chauffeurId: chauffeur?.id, motoId: moto?.id, type: 'ADY_VAROTRA', prix: parseFloat(montant) });
+      setEnPause(false);
+      localStorage.removeItem('kmDebut');
+      setKmDebut('');
+      afficher(true, distance > 0 ? `Journée terminée : ${distance.toFixed(1)} km parcourus.` : MESSAGES.FIN_SERVICE);
     }
   };
 
-  const addDepense = (cat: string, label: string) => {
-    const mt = prompt(`${label} (Ar):`);
-    if (mt && parseFloat(mt) > 0) {
-      const extra: any = {};
-      if (cat === 'CARBURANT') { const l = prompt('Litres (optionnel):'); if (l) extra.litres = parseFloat(l); const s = prompt('Station (optionnelle):'); if (s) extra.station = s; }
-      if (cat === 'REPARATION') { const d = prompt('Description:'); if (d) extra.description = d; }
-      apiClient.post('/depenses', { description: label, montant: parseFloat(mt), categorie: cat, motoId: moto?.id, ...extra })
-        .then(() => { alert('✅ Déclaré !'); qc.invalidateQueries({ queryKey: ['dashboard'] }); })
-        .catch(() => alert('❌ Erreur'));
-    }
-  };
-
-  const distance = kmDepart && kmArrivee ? Math.max(0, parseFloat(kmArrivee) - parseFloat(kmDepart)) : 0;
-  const stats = { count: 0, prix: 0, commission: 0, gainNet: 0, ...(dash?.aujourdhui ?? {}) };
-  const semaine = { count: 0, prix: 0, commission: 0, gainNet: 0, ...(dash?.semaine ?? {}) };
-  const mois = { count: 0, prix: 0, commission: 0, gainNet: 0, ...(dash?.mois ?? {}) };
+  if (isLoading) return <p className="loading">Chargement...</p>;
 
   return (
     <div>
-      {msg && <div className={`floating-alert ${msg.includes('✅') ? 'success' : 'warning'}`}>{msg}</div>}
+      {alerte}
+      {error && <p role="alert" className="card" style={{ color: '#f8a5a5' }}>{messageErreur(error)}</p>}
 
-      <div className="status-buttons">
-        <button onClick={() => {
-          const horsService = !chauffeur?.statut || chauffeur.statut === 'HORS_SERVICE';
-          if (horsService) {
-            const km = prompt('🏍️ KM au compteur au départ:');
-            if (km) { setKmDebut(km); localStorage.setItem('kmDebut', km); pointer.mutate('ARRIVEE'); }
-          } else { pointer.mutate('ARRIVEE'); }
-        }} className="status-btn debut">▶️ Début</button>
-        <button onClick={() => pointer.mutate(chauffeur?.statut === 'EN_PAUSE' ? 'REPRISE' : 'PAUSE')} className="status-btn standby">
-          {chauffeur?.statut === 'EN_PAUSE' ? '▶️ Reprendre' : '⏸️ Standby'}
-        </button>
-        <button onClick={() => setShowConfirm(true)} className="status-btn fin">⏹️ Fin</button>
-      </div>
-
-      {kmDebut && (
-        <div style={{ background: '#252525', borderRadius: 8, padding: 8, textAlign: 'center', fontSize: 12, marginBottom: 8 }}>
-          🏍️ KM départ: <strong style={{ color: '#DAA520' }}>{kmDebut}</strong>
-        </div>
-      )}
-
-      <div className="card">
-        <div className="card-title">📅 Aujourd'hui</div>
-        <div className="stats-grid">
-          <div className="stat-item"><div className="stat-value">{stats.count}</div><div className="stat-label">Courses</div></div>
-          <div className="stat-item"><div className="stat-value">{(stats.prix || 0).toLocaleString()} Ar</div><div className="stat-label">CA</div></div>
-          <div className="stat-item"><div className="stat-value">{(stats.commission || 0).toLocaleString()} Ar</div><div className="stat-label">Commission</div></div>
-          <div className="stat-item"><div className="stat-value" style={{ color: (stats.gainNet || 0) >= 0 ? '#27ae60' : '#e74c3c' }}>{(stats.gainNet || 0).toLocaleString()} Ar</div><div className="stat-label">Gain net</div></div>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="card-title">➕ Nouvelle course</div>
-        {!enService && (
-          <div style={{ background: 'rgba(239,68,68,0.1)', borderLeft: '3px solid #ef4444', padding: 10, borderRadius: 8, marginBottom: 12, fontSize: 12, color: '#ef4444' }}>
-            🔒 Vous devez être EN SERVICE
-          </div>
-        )}
+      {!enService && !enPause && (
         <div className="form-group">
-          <select value={typeCourse} onChange={e => setTypeCourse(e.target.value)} disabled={!enService}
-            style={{ width: '100%', padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13, opacity: enService ? 1 : 0.5 }}>
-            {moto?.typeVehicule === 'BUS' ? (
-              <option value='TOUR'>🚌 Tour (aller-retour)</option>
-            ) : moto?.typeVehicule === 'TAXI' ? (
-              <><option value='NORMALE'>🚗 Course (km)</option><option value='FORFAIT'>🚗 Forfait</option></>
-            ) : (
-              <><option value='NORMALE'>🏍️ Course (km)</option><option value='ADY_VAROTRA'>🛺 Ady Varotra</option><option value='LOCATION_JOURNALIERE'>📅 Location journée</option></>
-            )}
-          </select>
+          <label htmlFor="km-debut">Compteur au départ, en km (facultatif)</label>
+          <input id="km-debut" type="number" inputMode="decimal" min="0" value={kmDebut} onChange={(e) => setKmDebut(e.target.value)} />
         </div>
-
-        {typeCourse === 'TOUR' && (
-          <div style={{ background: '#1a2a1a', borderRadius: 10, padding: 15, textAlign: 'center', marginBottom: 8, border: '1px solid #2ecc71' }}>
-            <div style={{ fontSize: 11, color: '#888' }}>🚌 Tour = Aller + Retour</div>
-            <div style={{ fontSize: 14, color: '#2ecc71' }}>Prix = Passagers × Tarif unitaire</div>
-          </div>
-        )}
-
-        {typeCourse === 'NORMALE' && (
-          <div>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-              <input type="number" step="0.1" value={kmDepart} onChange={e => setKmDepart(e.target.value)} placeholder="Km départ" disabled={!enService}
-                style={{ flex: 1, padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13 }} />
-              <input type="number" step="0.1" value={kmArrivee} onChange={e => setKmArrivee(e.target.value)} placeholder="Km arrivée" disabled={!enService}
-                style={{ flex: 1, padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13 }} />
-            </div>
-            {distance > 0 && (
-              <div style={{ background: '#252525', borderRadius: 8, padding: 8, textAlign: 'center', fontSize: 12, marginBottom: 8 }}>
-                📏 {distance.toFixed(1)} km · 💰 {((params?.prix_base || 2000) + distance * (params?.prix_km || 500)).toLocaleString()} Ar
-              </div>
-            )}
-          </div>
-        )}
-
-        {typeCourse === 'LOCATION_JOURNALIERE' && (
-          <div style={{ background: '#1a2a1a', borderRadius: 10, padding: 15, textAlign: 'center', marginBottom: 8, border: '1px solid #2ecc71' }}>
-            <div style={{ fontSize: 11, color: '#888' }}>📅 Tarif location journalière</div>
-            <div style={{ fontSize: 24, fontWeight: 'bold', color: '#2ecc71' }}>{(params?.tarif_location_journalier || 15000).toLocaleString()} Ar</div>
-          </div>
-        )}
-
-        {(typeCourse === 'FORFAIT' || typeCourse === 'ADY_VAROTRA') && (
-          <div className="form-group">
-            <input type="number" value={montant} onChange={e => setMontant(e.target.value)}
-              placeholder={typeCourse === 'FORFAIT' ? 'Montant du forfait (Ar)' : 'Montant (Ar)'} disabled={!enService}
-              style={{ width: '100%', padding: 10, background: '#252525', border: '1px solid #333', borderRadius: 10, color: '#fff', fontSize: 13 }} />
-          </div>
-        )}
-
-        <button onClick={handleCourse} disabled={!enService || createCourse.isPending} className="btn-primary" style={{ opacity: enService ? 1 : 0.5 }}>
-          {createCourse.isPending ? '⏳...' : '✅ Enregistrer'}
-        </button>
-
-        {enService && (
-          <div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <button onClick={() => addDepense('CARBURANT', 'Carburant')}
-              style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 20, color: '#f87171', fontSize: 11, cursor: 'pointer' }}>⛽ Carburant</button>
-            <button onClick={() => addDepense('PNEU', 'Pneu')}
-              style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 20, color: '#f87171', fontSize: 11, cursor: 'pointer' }}>🛞 Pneu</button>
-            <button onClick={() => addDepense('REPARATION', 'Réparation')}
-              style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 20, color: '#f87171', fontSize: 11, cursor: 'pointer' }}>🔨 Réparation</button>
-          </div>
-        )}
-      </div>
-
-      <div className="card">
-        <div className="card-title">📆 Cette semaine</div>
-        <div className="stats-grid">
-          <div className="stat-item"><div className="stat-value">{semaine.count}</div><div className="stat-label">Courses</div></div>
-          <div className="stat-item"><div className="stat-value">{(semaine.prix || 0).toLocaleString()} Ar</div><div className="stat-label">CA</div></div>
-          <div className="stat-item"><div className="stat-value">{(semaine.commission || 0).toLocaleString()} Ar</div><div className="stat-label">Commission</div></div>
-          <div className="stat-item"><div className="stat-value" style={{ color: (semaine.gainNet || 0) >= 0 ? '#27ae60' : '#e74c3c' }}>{(semaine.gainNet || 0).toLocaleString()} Ar</div><div className="stat-label">Gain net</div></div>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="card-title">📅 Ce mois</div>
-        <div className="stats-grid">
-          <div className="stat-item"><div className="stat-value">{mois.count}</div><div className="stat-label">Courses</div></div>
-          <div className="stat-item"><div className="stat-value">{(mois.prix || 0).toLocaleString()} Ar</div><div className="stat-label">CA</div></div>
-          <div className="stat-item"><div className="stat-value">{(mois.commission || 0).toLocaleString()} Ar</div><div className="stat-label">Commission</div></div>
-          <div className="stat-item"><div className="stat-value" style={{ color: (mois.gainNet || 0) >= 0 ? '#27ae60' : '#e74c3c' }}>{(mois.gainNet || 0).toLocaleString()} Ar</div><div className="stat-label">Gain net</div></div>
-        </div>
-      </div>
-
-      {showConfirm && (
-        <FinJourModal
-          kmDebut={kmDebut}
-          distanceJour={distanceJour}
-          setDistanceJour={setDistanceJour}
-          setShowConfirm={setShowConfirm}
-          pointer={pointer}
-        />
       )}
+      <div className="status-buttons">
+        {!enService && (
+          <button disabled={pointer.isPending} onClick={() => pointer.mutate(enPause ? 'REPRISE' : 'ARRIVEE')} className="status-btn debut">
+            <Play size={18} /> {enPause ? 'Reprendre' : 'Commencer'}
+          </button>
+        )}
+        {enService && (
+          <button disabled={pointer.isPending} onClick={() => pointer.mutate('PAUSE')} className="status-btn standby"><Pause size={18} /> Pause</button>
+        )}
+        {(enService || enPause) && (
+          <button disabled={pointer.isPending} onClick={() => setShowFin(true)} className="status-btn fin"><Square size={18} /> Terminer</button>
+        )}
+      </div>
+
+      <ResumeActivite titre="Aujourd'hui" resume={dash?.aujourdhui ?? RESUME_VIDE} estLivreur={estLivreur} />
+      {!estLivreur && <NouvelleCourse enService={enService} afficher={afficher} />}
+      <ResumeActivite titre="Cette semaine" resume={dash?.semaine ?? RESUME_VIDE} estLivreur={estLivreur} />
+
+      {showFin && <FinJourModal kmDebut={kmDebut} onAnnuler={() => setShowFin(false)} onConfirmer={terminer} />}
     </div>
   );
 }
