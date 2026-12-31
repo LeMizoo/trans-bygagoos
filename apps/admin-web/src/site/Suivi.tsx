@@ -17,6 +17,13 @@ const ETATS: Record<string, Record<string, [string, string]>> = {
     CONFIRMEE: ['Réservation confirmée', "Arrivez un peu en avance pour l'embarquement."],
     ANNULEE: ['Réservation annulée', ''],
   },
+  TABLE: {
+    EN_ATTENTE: ['Demande de table envoyée', 'Le restaurant vous appelle pour confirmer.'],
+    CONFIRMEE: ['Table réservée', 'Le restaurant vous attend.'],
+    ARRIVEE: ['Vous êtes installés', 'Bon appétit.'],
+    ABSENTE: ['Réservation close', "Vous n'êtes pas venus à l'heure prévue."],
+    ANNULEE: ['Réservation annulée', ''],
+  },
   REPAS: {
     NOUVELLE: ['Commande envoyée', 'Le restaurant va la prendre en charge.'],
     EN_PREPARATION: ['En préparation', 'La cuisine prépare votre commande.'],
@@ -98,7 +105,7 @@ export function Suivi() {
   const [etat, detail] = (dossier && ETATS[dossier.nature]?.[dossier.statut]) || ['', ''];
   return (
     <>
-      <EntetePage titre="Suivre un dossier">Demande, réservation, repas ou commande à l'atelier : entrez le code reçu.</EntetePage>
+      <EntetePage titre="Suivre un dossier">Demande, réservation, table, repas ou commande à l'atelier : entrez le code reçu.</EntetePage>
       <div className="largeur max-w-2xl py-10">
         <form onSubmit={envoyer} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1"><Champ label="Code de suivi"><input value={saisie} onChange={(e) => setSaisie(e.target.value.toUpperCase())} required maxLength={12} placeholder="R-ABCD2345" autoComplete="off" className="champ-site chiffres text-xl tracking-wide" /></Champ></div>
@@ -123,6 +130,12 @@ export function Suivi() {
                 <Ligne nom="Total">{prixAr(dossier.prix)}{dossier.paye && ', payé'}</Ligne>
                 <Ligne nom="Restaurant">{dossier.restaurant.nom}{dossier.restaurant.telephone && <><br /><a className="lien-site" href={`tel:${dossier.restaurant.telephone.replace(/[^+\d]/g, '')}`}>{dossier.restaurant.telephone}</a></>}</Ligne>
               </dl>
+            ) : dossier.nature === 'TABLE' ? (
+              <dl className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
+                <Ligne nom="Date">{jour(dossier.date)} à {heure(dossier.date)}</Ligne>
+                <Ligne nom="Personnes">{dossier.personnes}</Ligne>
+                <Ligne nom="Restaurant">{dossier.restaurant.nom}{dossier.restaurant.telephone && <><br /><a className="lien-site" href={`tel:${dossier.restaurant.telephone.replace(/[^+\d]/g, '')}`}>{dossier.restaurant.telephone}</a></>}</Ligne>
+              </dl>
             ) : (
               <dl className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
                 <Ligne nom="Trajet">{dossier.depart}{dossier.arrivee && ` vers ${dossier.arrivee}`}</Ligne>
@@ -136,7 +149,7 @@ export function Suivi() {
             {dossier.annulable && !annule && <button type="button" onClick={() => setAnnule(true)} className="btn-discret mt-6">Annuler</button>}
             {dossier.annulable && annule && (
               <form onSubmit={annuler} className="mt-6 space-y-4 rounded-xl bg-slate-100 p-5">
-                <Champ label="Pour confirmer, indiquez le téléphone donné au départ"><input name="telephone" type="tel" required autoComplete="tel" className="champ-site" /></Champ>
+                <Champ label="Pour confirmer, indiquez le téléphone donné à la réservation"><input name="telephone" type="tel" required autoComplete="tel" className="champ-site" /></Champ>
                 <div className="flex flex-wrap gap-3">
                   <button disabled={charge} className="btn-site bg-red-700 text-white hover:bg-red-800">Confirmer l'annulation</button>
                   <button type="button" onClick={() => setAnnule(false)} className="btn-discret">Garder</button>

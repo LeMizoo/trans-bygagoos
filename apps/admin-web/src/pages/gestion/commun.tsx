@@ -13,6 +13,7 @@ const ETATS: Record<string, [string, keyof typeof TONS]> = {
   NOUVEAU: ['À traiter', 'attente'], TRAITE: ['Traité', 'bon'],
   DEVIS: ['Devis', 'attente'], VALIDEE: ['Validée', 'actif'], CREATION: ['Création', 'actif'], PRODUCTION: ['Impression', 'actif'],
   PRETE: ['Prête', 'bon'], LIVREE: ['Livrée', 'neutre'], EN_PREPARATION: ['En cuisine', 'actif'], SERVIE: ['Remise', 'neutre'],
+  LIBRE: ['Libre', 'bon'], OCCUPEE: ['Occupée', 'attente'], HORS_SERVICE: ['Hors service', 'neutre'],
 };
 export const nomEtat = (code: string) => ETATS[code]?.[0] ?? code;
 

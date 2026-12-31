@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { heure, jour, placesLibres, prixAr, urlRealisation, useDeparts, useRealisations, useRestaurants, useTitre, useTransporteurs } from './outils';
+import { heure, jour, parCategorie, placesLibres, prixAr, urlRealisation, useDeparts, useRealisations, useRestaurants, useTitre, useTransporteurs } from './outils';
 import { CarteTransporteur } from './Transporteurs';
 
 const BESOINS = [
@@ -96,7 +96,7 @@ function RepasDeLaGare() {
           <Link to="/restaurant" className="btn-principal mt-6">{data.length > 1 ? 'Voir les restaurants' : 'Voir la carte'}</Link>
         </div>
         <ul className="divide-y divide-encre/15 border-y border-encre/15">
-          {data.flatMap((r) => r.plats.slice(0, data.length > 1 ? 2 : 5).map((p) => (
+          {data.flatMap((r) => parCategorie(r.plats).flatMap(([, plats]) => plats).slice(0, data.length > 1 ? 2 : 5).map((p) => (
             <li key={p.id} className="flex items-baseline justify-between gap-4 py-3">
               <span className="text-lg font-semibold">{p.nom}{data.length > 1 && <span className="font-normal text-slate-700">, {r.nom}</span>}</span>
               <span className="chiffres whitespace-nowrap text-lg">{prixAr(p.prix)}</span>

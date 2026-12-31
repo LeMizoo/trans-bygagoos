@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Building2, Package, LogOut, Menu, X, Bike, Bell, Sun, Moon, Monitor,
   Settings, CreditCard, ChevronDown, ChevronRight, Wrench, ScrollText, ExternalLink,
   Users, ShoppingCart, MapPin, Receipt, Wallet, BarChart3, TrendingUp,
-  Smartphone, UserCog, LifeBuoy, List, Inbox, CalendarClock, Mail, Palette, Globe, Image, FileText, UtensilsCrossed, BookOpen, Tv
+  Smartphone, UserCog, LifeBuoy, List, Inbox, CalendarClock, Mail, Palette, Globe, Image, FileText, UtensilsCrossed, BookOpen, Tv, Armchair, Boxes
 } from 'lucide-react';
 import { accueilDe, estEquipe, useAuth } from '../../context/AuthContext';
 import { getTheme, toggleTheme } from '../../stores/themeStore';
@@ -27,6 +27,8 @@ const MENU_ATELIER = [
 const MENU_RESTAURANT = [
   { label: 'Commandes', path: '/gestion-restaurant/commandes', icon: UtensilsCrossed },
   { label: 'Carte', path: '/gestion-restaurant/carte', icon: BookOpen },
+  { label: 'Salle', path: '/gestion-restaurant/salle', icon: Armchair },
+  { label: 'Stock', path: '/gestion-restaurant/stock', icon: Boxes },
   { label: 'Page publique', path: '/gestion-restaurant/fiche', icon: Globe },
 ];
 

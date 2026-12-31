@@ -18,7 +18,7 @@ export function FicheRestaurantPage() {
   const soumettre = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget));
-    enregistrer.mutate({ nom: f.nom, emplacement: f.emplacement, horaires: f.horaires, telephone: f.telephone, description: f.description, visible: f.visible === 'on' });
+    enregistrer.mutate({ nom: f.nom, emplacement: f.emplacement, horaires: f.horaires, telephone: f.telephone, description: f.description, visible: f.visible === 'on', reservations: f.reservations === 'on' });
   };
   return (
     <Page titre="Page publique" sous={`${r.nom}${actif ? '' : ' · suspendu'}`}
@@ -28,6 +28,10 @@ export function FicheRestaurantPage() {
           <label className="flex items-start gap-3 rounded-xl bg-gray-100 p-4 dark:bg-gray-700/50 sm:col-span-2">
             <input name="visible" type="checkbox" defaultChecked={r.visible} className="mt-1 h-5 w-5" />
             <span><strong className="block">Afficher sur le site</strong><span className="text-sm text-gray-500">La carte et ces informations deviennent visibles de tous, et les voyageurs peuvent commander.</span></span>
+          </label>
+          <label className="flex items-start gap-3 rounded-xl bg-gray-100 p-4 dark:bg-gray-700/50 sm:col-span-2">
+            <input name="reservations" type="checkbox" defaultChecked={r.reservations} className="mt-1 h-5 w-5" />
+            <span><strong className="block">Accepter les réservations de table sur le site</strong><span className="text-sm text-gray-500">Chaque demande arrive dans « Salle » ; vous la confirmez par téléphone.</span></span>
           </label>
           <Saisie label="Nom"><input name="nom" required maxLength={100} defaultValue={r.nom} className="champ-gestion" /></Saisie>
           <Saisie label="Téléphone"><input name="telephone" type="tel" defaultValue={r.telephone ?? ''} className="champ-gestion" /></Saisie>

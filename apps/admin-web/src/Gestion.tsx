@@ -30,6 +30,8 @@ import { CartePage } from './pages/restaurant/CartePage';
 import { CommandesRepasPage } from './pages/restaurant/CommandesRepasPage';
 import { FicheRestaurantPage } from './pages/restaurant/FicheRestaurantPage';
 import { RestaurantsPage } from './pages/restaurant/RestaurantsPage';
+import { SallePage } from './pages/restaurant/SallePage';
+import { StockPage } from './pages/restaurant/StockPage';
 import { accueilDe, estEquipe } from './context/AuthContext';
 import { RealisationsPage } from './pages/atelier/RealisationsPage';
 
@@ -43,6 +45,8 @@ export default function Gestion({ role }: { role: string }) {
           <>
             <Route path="/gestion-restaurant/commandes" element={<CommandesRepasPage />} />
             <Route path="/gestion-restaurant/carte" element={<CartePage />} />
+            <Route path="/gestion-restaurant/salle" element={<SallePage />} />
+            <Route path="/gestion-restaurant/stock" element={<StockPage />} />
             <Route path="/gestion-restaurant/fiche" element={<FicheRestaurantPage />} />
           </>
         )}

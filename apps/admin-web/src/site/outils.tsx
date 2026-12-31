@@ -15,7 +15,7 @@ export interface Depart {
 export interface Plat { id: string; nom: string; categorie: string | null; description: string | null; prix: number }
 export interface Restaurant {
   code: string; nom: string; emplacement: string | null; horaires: string | null; telephone: string | null;
-  description: string | null; ouvert: boolean; plats: Plat[];
+  description: string | null; ouvert: boolean; reservations: boolean; image: string | null; plats: Plat[];
 }
 export interface Realisation {
   id: string; titre: string; categorie: string | null; description: string | null; image: string | null; publiee: boolean; updatedAt: string;
@@ -28,14 +28,16 @@ export const useRealisations = () => useQuery({ queryKey: ['public', 'realisatio
 
 export const useRestaurants = () => useQuery({ queryKey: ['public', 'restaurants'], queryFn: lire<Restaurant[]>('/public/restaurants'), staleTime: 60_000 });
 
-/** Regroupe la carte par rubrique, dans l'ordre d'arrivée ; les plats sans rubrique viennent à la fin. */
+const REPAS = ['petit', 'entr', 'plat', 'dessert', 'boisson'];
+/** Regroupe la carte par rubrique, dans l'ordre d'un repas ; les autres rubriques, puis les plats sans rubrique, viennent à la fin. */
 export function parCategorie<T extends { categorie: string | null }>(plats: T[]): [string, T[]][] {
   const groupes = new Map<string, T[]>();
   for (const p of [...plats.filter((x) => x.categorie), ...plats.filter((x) => !x.categorie)]) {
     const cle = p.categorie || 'À la carte';
     groupes.set(cle, [...(groupes.get(cle) ?? []), p]);
   }
-  return [...groupes];
+  const rang = (c: string) => { const i = REPAS.findIndex((x) => c.toLowerCase().startsWith(x)); return i < 0 ? REPAS.length : i; };
+  return [...groupes].sort(([a], [b]) => rang(a) - rang(b));
 }
 
 export const urlRealisation = (r: Realisation) =>

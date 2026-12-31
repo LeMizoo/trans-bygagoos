@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Clock, MapPin, Minus, Phone, Plus } from 'lucide-react';
 import { api, messageErreur } from '../api/client';
 import { Attente, Champ, CodeRecu, EntetePage, Erreur, parCategorie, prixAr, useRestaurants, useTitre, type Restaurant } from './outils';
+import { ReserverTable } from './ReserverTable';
 
 function Infos({ r }: { r: Restaurant }) {
   return (
@@ -117,8 +118,15 @@ export function RestaurantPage() {
         {isLoading ? <Attente texte="Chargement de la carte…" /> : error ? <Erreur>{messageErreur(error)}</Erreur> : r ? (
           <>
             {data.length > 1 && <Link to="/restaurant" className="lien-site mb-6 inline-block">Tous les restaurants</Link>}
-            <Infos r={r} />
-            <div className="mt-8"><Carte key={r.code} r={r} /></div>
+            <div className={r.image ? 'grid items-center gap-8 md:grid-cols-[1.2fr_1fr]' : ''}>
+              <div className="space-y-5">
+                <Infos r={r} />
+                {r.reservations && <a href="#table" className="btn-discret">Réserver une table</a>}
+              </div>
+              {r.image && <img src={r.image} alt="" width={1100} height={733} className="w-full rounded-2xl" />}
+            </div>
+            <div className="mt-10"><Carte key={r.code} r={r} /></div>
+            {r.reservations && <ReserverTable key={`t-${r.code}`} r={r} />}
           </>
         ) : data.length ? (
           <>

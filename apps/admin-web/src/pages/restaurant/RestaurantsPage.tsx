@@ -24,7 +24,7 @@ export function RestaurantsPage() {
               <p className="text-lg font-bold">{r.nom}</p>
               <p className="text-sm text-gray-500">{r.code} · {nombre(r._count.plats, 'plat')} · {nombre(r._count.users, 'compte')} · {r.statut !== 'ACTIF' ? 'suspendu' : r.visible ? 'affiché sur le site' : 'non affiché sur le site'}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {[['commandes', 'Commandes'], ['carte', 'Carte'], ['fiche', 'Page publique']].map(([page, label]) => <Link key={page} to={`/gestion-restaurant/${page}?r=${r.id}`} className="btn-leger">{label}</Link>)}
+                {[['commandes', 'Commandes'], ['carte', 'Carte'], ['salle', 'Salle'], ['stock', 'Stock'], ['fiche', 'Page publique']].map(([page, label]) => <Link key={page} to={`/gestion-restaurant/${page}?r=${r.id}`} className="btn-leger">{label}</Link>)}
               </div>
             </li>
           ))}
