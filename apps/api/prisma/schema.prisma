@@ -8,28 +8,28 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(uuid())
-  email         String?   @unique
-  password      String?
-  nom           String?
-  prenom        String?
-  role          String    @default("CHAUFFEUR")
-  statut        String    @default("ACTIF")
-  
+  id       String  @id @default(uuid())
+  email    String? @unique
+  password String?
+  nom      String?
+  prenom   String?
+  role     String  @default("CHAUFFEUR")
+  statut   String  @default("ACTIF")
+
   // Connexion mobile (le PIN est stocké sous forme d'empreinte bcrypt)
-  codeAcces     String?   @unique
-  pin           String?
-  
+  codeAcces String? @unique
+  pin       String?
+
   // Relations
   cooperativeId String?
   cooperative   Cooperative? @relation(fields: [cooperativeId], references: [id])
   flotteId      String?
   flotte        Flotte?      @relation(fields: [flotteId], references: [id])
-  
+
   // Timestamps
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   // Relations avec les entités
   courses       Course[]
   pointages     Pointage[]
@@ -39,132 +39,148 @@ model User {
   logs          Log[]
   notifications Notification[]
   assistances   Assistance[]
+  demandes      Demande[]
+  etapesAtelier EtapeAtelier[]
 }
 
 model Flotte {
-  id        String   @id @default(uuid())
-  nom       String
-  code      String   @unique
-  adresse   String?
-  telephone String?
-  email     String?
-  statut    String   @default("ACTIF")
-  users     User[]
-  motos     Moto[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String    @id @default(uuid())
+  nom         String
+  code        String    @unique
+  adresse     String?
+  telephone   String?
+  email       String?
+  statut      String    @default("ACTIF")
+  // Page publique : la structure n'apparaît sur le site que si elle l'a choisi.
+  ville       String?
+  description String?
+  visible     Boolean   @default(false)
+  users       User[]
+  motos       Moto[]
+  demandes    Demande[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
 model Cooperative {
-  id        String   @id @default(uuid())
-  nom       String
-  code      String   @unique
-  adresse   String?
-  telephone String?
-  email     String?
-  statut    String   @default("ACTIF")
-  users     User[]
-  vehicules Vehicule[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String     @id @default(uuid())
+  nom         String
+  code        String     @unique
+  adresse     String?
+  telephone   String?
+  email       String?
+  statut      String     @default("ACTIF")
+  // Page publique : la structure n'apparaît sur le site que si elle l'a choisi.
+  ville       String?
+  description String?
+  visible     Boolean    @default(false)
+  users       User[]
+  vehicules   Vehicule[]
+  demandes    Demande[]
+  departs     Depart[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 model Moto {
-  id           String   @id @default(uuid())
-  immatriculation String @unique
-  marque       String?
-  modele       String?
-  annee        Int?
-  statut       String   @default("ACTIF")
-  flotteId     String
-  flotte       Flotte   @relation(fields: [flotteId], references: [id])
-  courses      Course[]
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String      @id @default(uuid())
+  immatriculation String      @unique
+  marque          String?
+  modele          String?
+  annee           Int?
+  statut          String      @default("ACTIF")
+  flotteId        String
+  flotte          Flotte      @relation(fields: [flotteId], references: [id])
+  courses         Course[]
+  entretiens      Entretien[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 }
 
 model Vehicule {
+  id              String      @id @default(uuid())
+  immatriculation String      @unique
+  marque          String?
+  modele          String?
+  annee           Int?
+  statut          String      @default("ACTIF")
+  cooperativeId   String
+  cooperative     Cooperative @relation(fields: [cooperativeId], references: [id])
+  commandes       Commande[]
+  departs         Depart[]
+  entretiens      Entretien[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Course {
+  id         String   @id @default(uuid())
+  depart     String
+  arrivee    String
+  prix       Float
+  type       String   @default("NORMALE") // NORMALE, ADY_VAROTRA, LOCATION_JOURNALIERE, TOUR, FORFAIT
+  distance   Float?
+  statut     String   @default("EN_COURS")
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  motoId     String?
+  moto       Moto?    @relation(fields: [motoId], references: [id])
+  dateCourse DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Commande {
+  id            String    @id @default(uuid())
+  reference     String    @unique
+  description   String?
+  prix          Float
+  statut        String    @default("EN_ATTENTE")
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  vehiculeId    String?
+  vehicule      Vehicule? @relation(fields: [vehiculeId], references: [id])
+  dateLivraison DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Pointage {
   id           String   @id @default(uuid())
-  immatriculation String @unique
-  marque       String?
-  modele       String?
-  annee        Int?
-  statut       String   @default("ACTIF")
-  cooperativeId String
-  cooperative  Cooperative @relation(fields: [cooperativeId], references: [id])
-  commandes    Commande[]
+  type         String // ENTREE, SORTIE
+  date         DateTime
+  localisation String?
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
 
-model Course {
-  id        String   @id @default(uuid())
-  depart    String
-  arrivee   String
-  prix      Float
-  type      String   @default("NORMALE") // NORMALE, ADY_VAROTRA, LOCATION_JOURNALIERE, TOUR, FORFAIT
-  distance  Float?
-  statut    String   @default("EN_COURS")
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  motoId    String?
-  moto      Moto?    @relation(fields: [motoId], references: [id])
-  dateCourse DateTime
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Commande {
-  id          String   @id @default(uuid())
-  reference   String   @unique
-  description String?
-  prix        Float
-  statut      String   @default("EN_ATTENTE")
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  vehiculeId  String?
-  vehicule    Vehicule? @relation(fields: [vehiculeId], references: [id])
-  dateLivraison DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-model Pointage {
-  id        String   @id @default(uuid())
-  type      String   // ENTREE, SORTIE
-  date      DateTime
-  localisation String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
 model Depense {
-  id          String   @id @default(uuid())
-  type        String
-  montant     Float
-  description String?
-  date        DateTime
+  id           String   @id @default(uuid())
+  type         String
+  montant      Float
+  description  String?
+  date         DateTime
   justificatif String?
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model Versement {
-  id        String   @id @default(uuid())
-  montant   Float
-  mode      String
-  reference String?
-  statut    String   @default("EN_ATTENTE") // EN_ATTENTE, VALIDE, REFUSE
+  id          String   @id @default(uuid())
+  montant     Float
+  mode        String
+  reference   String?
+  statut      String   @default("EN_ATTENTE") // EN_ATTENTE, VALIDE, REFUSE
   commentaire String?
-  date      DateTime
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  date        DateTime
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Log {
@@ -209,13 +225,198 @@ model Parametre {
 }
 
 model Abonnement {
-  id        String   @id @default(uuid())
-  type      String
-  statut    String
-  debut     DateTime
-  fin       DateTime?
-  flotteId  String?
+  id            String    @id @default(uuid())
+  type          String
+  statut        String
+  debut         DateTime
+  fin           DateTime?
+  flotteId      String?
   cooperativeId String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+// ===== Voyageurs : demandes, départs et réservations =====
+
+model Demande {
+  id            String       @id @default(uuid())
+  code          String       @unique // Code de suivi remis au client
+  type          String // TAXI, COLIS, LONGUE_DISTANCE, LOCATION
+  statut        String       @default("NOUVELLE") // NOUVELLE, ACCEPTEE, EN_COURS, TERMINEE, REFUSEE, ANNULEE
+  nom           String
+  telephone     String
+  depart        String
+  arrivee       String?
+  details       String?
+  dateSouhaitee DateTime?
+  prix          Float?
+  reponse       String?
+  flotteId      String?
+  flotte        Flotte?      @relation(fields: [flotteId], references: [id])
+  cooperativeId String?
+  cooperative   Cooperative? @relation(fields: [cooperativeId], references: [id])
+  chauffeurId   String?
+  chauffeur     User?        @relation(fields: [chauffeurId], references: [id], onDelete: SetNull)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([flotteId, statut])
+  @@index([cooperativeId, statut])
+  @@index([chauffeurId])
+}
+
+model Depart {
+  id            String        @id @default(uuid())
+  villeDepart   String
+  villeArrivee  String
+  date          DateTime
+  prix          Float
+  places        Int
+  statut        String        @default("PUBLIE") // BROUILLON, PUBLIE, PARTI, ANNULE
+  note          String?
+  cooperativeId String
+  cooperative   Cooperative   @relation(fields: [cooperativeId], references: [id])
+  vehiculeId    String?
+  vehicule      Vehicule?     @relation(fields: [vehiculeId], references: [id], onDelete: SetNull)
+  reservations  Reservation[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([statut, date])
+  @@index([cooperativeId])
+}
+
+model Reservation {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  nom       String
+  telephone String
+  places    Int[] // Numéros de place, de 1 au nombre de places du départ
+  statut    String   @default("EN_ATTENTE") // EN_ATTENTE, CONFIRMEE, ANNULEE
+  departId  String
+  depart    Depart   @relation(fields: [departId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([departId])
+}
+
+// ===== Véhicules : entretien, assurance, vignette =====
+
+model Entretien {
+  id          String    @id @default(uuid())
+  type        String // VIDANGE, PNEUS, FREINS, REPARATION, ASSURANCE, VIGNETTE, VISITE_TECHNIQUE, AUTRE
+  date        DateTime
+  echeance    DateTime? // Prochaine échéance à surveiller
+  cout        Float     @default(0)
+  kilometrage Int?
+  prestataire String?
+  notes       String?
+  motoId      String?
+  moto        Moto?     @relation(fields: [motoId], references: [id], onDelete: Cascade)
+  vehiculeId  String?
+  vehicule    Vehicule? @relation(fields: [vehiculeId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@index([motoId])
+  @@index([vehiculeId])
+}
+
+// ===== Atelier de sérigraphie =====
+
+model ClientAtelier {
+  id        String            @id @default(uuid())
+  nom       String
+  societe   String?
+  telephone String?
+  email     String?
+  adresse   String?
+  notes     String?
+  commandes CommandeAtelier[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model CommandeAtelier {
+  id          String            @id @default(uuid())
+  code        String            @unique
+  titre       String
+  description String?
+  statut      String            @default("DEVIS") // DEVIS, VALIDEE, CREATION, PRODUCTION, PRETE, LIVREE, ANNULEE
+  priorite    String            @default("NORMALE") // BASSE, NORMALE, URGENTE
+  echeance    DateTime?
+  remise      Float             @default(0)
+  clientId    String
+  client      ClientAtelier     @relation(fields: [clientId], references: [id])
+  articles    ArticleAtelier[]
+  paiements   PaiementAtelier[]
+  etapes      EtapeAtelier[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([statut])
+  @@index([clientId])
+}
+
+model ArticleAtelier {
+  id           String          @id @default(uuid())
+  designation  String
+  quantite     Int
+  prixUnitaire Float
+  commandeId   String
+  commande     CommandeAtelier @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+
+  @@index([commandeId])
+}
+
+model PaiementAtelier {
+  id         String          @id @default(uuid())
+  montant    Float
+  mode       String
+  date       DateTime        @default(now())
+  commandeId String
+  commande   CommandeAtelier @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+
+  @@index([commandeId])
+}
+
+model EtapeAtelier {
+  id          String          @id @default(uuid())
+  statut      String
+  commentaire String?
+  commandeId  String
+  commande    CommandeAtelier @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  auteurId    String?
+  auteur      User?           @relation(fields: [auteurId], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now())
+
+  @@index([commandeId])
+}
+
+model Realisation {
+  id          String   @id @default(uuid())
+  titre       String
+  categorie   String?
+  description String?
+  image       String? // Adresse d'une image du site
+  photo       Bytes? // Image envoyée depuis l'espace atelier
+  publiee     Boolean  @default(true)
+  ordre       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ===== Messages reçus depuis le site =====
+
+model MessageContact {
+  id        String   @id @default(uuid())
+  type      String   @default("CONTACT") // CONTACT, DEVIS
+  nom       String
+  telephone String?
+  email     String?
+  message   String
+  statut    String   @default("NOUVEAU") // NOUVEAU, TRAITE
+  createdAt DateTime @default(now())
+
+  @@index([type, statut])
 }

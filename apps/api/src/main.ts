@@ -20,6 +20,8 @@ export function configureApp(app: NestExpressApplication) {
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
+  // Une photo de réalisation, réduite par le navigateur, dépasse la limite habituelle de 100 Ko.
+  app.useBodyParser('json', { limit: '800kb' });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new PrismaExceptionFilter(app.get(HttpAdapterHost).httpAdapter));
 

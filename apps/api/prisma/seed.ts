@@ -20,6 +20,12 @@ async function main() {
   console.log('Création des données de démonstration...');
 
   // Nettoyage
+  await prisma.demande.deleteMany();
+  await prisma.depart.deleteMany();
+  await prisma.entretien.deleteMany();
+  await prisma.commandeAtelier.deleteMany();
+  await prisma.clientAtelier.deleteMany();
+  await prisma.messageContact.deleteMany();
   await prisma.log.deleteMany();
   await prisma.notification.deleteMany();
   await prisma.assistance.deleteMany();
@@ -173,6 +179,55 @@ async function main() {
   }
 
   console.log('12 Motos + 12 Véhicules créés');
+
+  // ========== SITE PUBLIC, DEPARTS, DEMANDES ==========
+  const villes = ['Antananarivo', 'Toamasina', 'Antsirabe', 'Mahajanga', 'Fianarantsoa', 'Toliara'];
+  for (const [i, f] of flottes.entries()) {
+    await prisma.flotte.update({ where: { id: f.id }, data: { visible: i < 4, ville: villes[i], description: 'Taxi-motos et voitures, du lundi au samedi.' } });
+  }
+  for (const [i, c] of coops.entries()) {
+    await prisma.cooperative.update({ where: { id: c.id }, data: { visible: i !== 4, ville: villes[(i + 2) % 6], description: 'Départs quotidiens et envoi de colis entre les grandes villes.' } });
+  }
+  const vehicules = await prisma.vehicule.findMany({ where: { cooperativeId: { in: [coops[0].id, coops[1].id] } } });
+  const trajets = [['Antananarivo', 'Toamasina', 45000], ['Antananarivo', 'Antsirabe', 25000], ['Mahajanga', 'Antananarivo', 60000], ['Antananarivo', 'Fianarantsoa', 55000], ['Antsirabe', 'Antananarivo', 25000]] as const;
+  for (const [i, [villeDepart, villeArrivee, prix]] of trajets.entries()) {
+    const date = new Date(Date.now() + (i + 1) * 20 * 3600_000);
+    date.setMinutes(i % 2 ? 30 : 0, 0, 0);
+    const vehicule = vehicules[i % vehicules.length];
+    await prisma.depart.create({
+      data: {
+        villeDepart, villeArrivee, prix, date, places: 14, cooperativeId: vehicule.cooperativeId, vehiculeId: vehicule.id,
+        reservations: { create: [{ code: `R-DEMO000${i}`, nom: 'Hanta', telephone: '+261 34 00 000 01', places: [1, 2 + i], statut: i % 2 ? 'EN_ATTENTE' : 'CONFIRMEE' }] },
+      },
+    });
+  }
+  await prisma.demande.createMany({
+    data: [
+      { code: 'D-DEMO0001', type: 'TAXI', nom: 'Fara', telephone: '+261 34 00 000 02', depart: 'Analakely', arrivee: 'Ivato', flotteId: flottes[1].id },
+      { code: 'D-DEMO0002', type: 'COLIS', nom: 'Solo', telephone: '+261 34 00 000 03', depart: 'Antsirabe', arrivee: 'Antananarivo', details: 'Un carton, 8 kg', cooperativeId: coops[0].id },
+      { code: 'D-DEMO0003', type: 'LONGUE_DISTANCE', nom: 'Lova', telephone: '+261 34 00 000 04', depart: 'Antananarivo', arrivee: 'Morondava' },
+    ],
+  });
+  const moto = await prisma.moto.findFirst({ where: { flotteId: flottes[1].id } });
+  await prisma.entretien.createMany({
+    data: [
+      { type: 'ASSURANCE', date: new Date(Date.now() - 350 * 86400_000), echeance: new Date(Date.now() + 12 * 86400_000), cout: 120000, motoId: moto.id },
+      { type: 'VIDANGE', date: new Date(Date.now() - 95 * 86400_000), echeance: new Date(Date.now() - 4 * 86400_000), cout: 35000, kilometrage: 18200, motoId: moto.id },
+    ],
+  });
+
+  // ========== ATELIER ==========
+  await prisma.user.create({ data: { email: 'atelier@bygagoos.com', password: hashedPassword, nom: 'Atelier', prenom: 'Responsable', role: 'GERANT_ATELIER' } });
+  const clientAtelier = await prisma.clientAtelier.create({ data: { nom: 'École Avenir', societe: 'École Avenir', telephone: '+261 34 00 000 05' } });
+  await prisma.commandeAtelier.create({
+    data: {
+      code: 'A-DEMO0001', titre: 'Tee-shirts de fin d\'année', statut: 'PRODUCTION', clientId: clientAtelier.id, echeance: new Date(Date.now() + 6 * 86400_000),
+      articles: { create: [{ designation: 'Tee-shirt coton, 2 couleurs', quantite: 60, prixUnitaire: 18000 }, { designation: 'Création du visuel', quantite: 1, prixUnitaire: 80000 }] },
+      paiements: { create: [{ montant: 500000, mode: 'MVOLA' }] },
+      etapes: { create: [{ statut: 'DEVIS' }, { statut: 'VALIDEE' }, { statut: 'PRODUCTION' }] },
+    },
+  });
+  await prisma.messageContact.create({ data: { type: 'DEVIS', nom: 'Tiana', telephone: '+261 34 00 000 06', message: '40 casquettes avec notre logo, pour le mois prochain.' } });
 
   // ========== PARAMETRES ==========
   await prisma.parametre.createMany({

@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
 import { ADMINS, AuthUser, CurrentUser, Roles, STAFF } from '../common/auth';
-import { CreateStructureDto } from './coop.dto';
+import { CreateStructureDto, UpdateStructureDto } from './coop.dto';
 import { CoopService } from './coop.service';
 
 @Roles(...STAFF, 'GERANT_FLOTTE')
@@ -22,5 +22,11 @@ export class FlottesController {
   @Post()
   create(@Body() dto: CreateStructureDto) {
     return this.coopService.creerFlotte(dto);
+  }
+
+  @Roles(...ADMINS, 'GERANT_FLOTTE')
+  @Put(':id')
+  update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: UpdateStructureDto) {
+    return this.coopService.modifierFlotte(user, id, dto);
   }
 }

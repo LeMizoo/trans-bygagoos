@@ -1,7 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuthUser, STAFF } from '../common/auth';
 import { USER_PUBLIC } from '../common/scope';
-import { CreateStructureDto } from './coop.dto';
+import { CreateStructureDto, UpdateStructureDto } from './coop.dto';
 import { PrismaService } from '../prisma/prisma.service';
 
 const FLOTTE = {
@@ -51,6 +51,22 @@ export class CoopService {
 
   creer(dto: CreateStructureDto) {
     return this.prisma.cooperative.create({ data: dto, include: COOP });
+  }
+
+  async modifierFlotte(actor: AuthUser, id: string, dto: UpdateStructureDto) {
+    await this.findOneFlotte(actor, id);
+    this.verifierStatut(actor, dto);
+    return this.prisma.flotte.update({ where: { id }, data: dto, include: FLOTTE });
+  }
+
+  async modifier(actor: AuthUser, id: string, dto: UpdateStructureDto) {
+    await this.findOne(actor, id);
+    this.verifierStatut(actor, dto);
+    return this.prisma.cooperative.update({ where: { id }, data: dto, include: COOP });
+  }
+
+  private verifierStatut(actor: AuthUser, dto: UpdateStructureDto) {
+    if (dto.statut && !STAFF.includes(actor.role)) throw new ForbiddenException("Seule l'équipe ByGagoos active ou suspend une structure");
   }
 
   private scope(actor: AuthUser, structureId: string | null) {
