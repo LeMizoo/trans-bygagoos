@@ -18,6 +18,8 @@ import { ParametresModule } from '../parametres/parametres.module';
 import { CommandeRepasEnLigneDto } from '../restaurants/restaurants.dto';
 import { RestaurantsModule } from '../restaurants/restaurants.module';
 import { RestaurantsService } from '../restaurants/restaurants.service';
+import { ReserverTableDto } from '../restaurants/salle.dto';
+import { SalleService } from '../restaurants/salle.service';
 import { PublicService } from './public.service';
 
 export class AnnulerDto {
@@ -39,6 +41,7 @@ export class PublicController {
     private readonly messages: MessagesService,
     private readonly atelier: AtelierService,
     private readonly restaurantsService: RestaurantsService,
+    private readonly salle: SalleService,
     private readonly limite: LoginThrottleService,
   ) {}
 
@@ -82,6 +85,12 @@ export class PublicController {
     this.compter(ip, dto.telephone);
     const commande = await this.restaurantsService.commanderEnLigne(code, dto);
     return { code: commande.code, numero: commande.numero, total: commande.total };
+  }
+
+  @Post('restaurants/:code/reservations')
+  async reserverTable(@Ip() ip: string, @Param('code') code: string, @Body() dto: ReserverTableDto) {
+    this.compter(ip, dto.telephone);
+    return { code: (await this.salle.reserverEnLigne(code, dto)).code };
   }
 
   @Post('messages')

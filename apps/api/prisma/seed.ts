@@ -39,6 +39,12 @@ async function main() {
   await prisma.abonnement.deleteMany();
   await prisma.parametre.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.commandeRepas.deleteMany();
+  await prisma.reservationTable.deleteMany();
+  await prisma.tableRestaurant.deleteMany();
+  await prisma.articleStock.deleteMany();
+  await prisma.plat.deleteMany();
+  await prisma.restaurant.deleteMany();
   await prisma.cooperative.deleteMany();
   await prisma.flotte.deleteMany();
 
@@ -232,7 +238,7 @@ async function main() {
   // ========== RESTAURANT DE LA GARE ==========
   const restaurant = await prisma.restaurant.create({
     data: {
-      nom: 'Restaurant de la gare', code: 'RESTO-GARE', visible: true, emplacement: 'Hall principal, à côté du guichet', horaires: 'Tous les jours, 5 h à 21 h',
+      nom: 'Restaurant de la gare', code: 'RESTO-GARE', visible: true, reservations: true, emplacement: 'Hall principal, à côté du guichet', horaires: 'Tous les jours, 5 h à 21 h',
       telephone: '+261 34 00 000 07', description: 'Plats malgaches servis en quelques minutes, sur place ou à emporter avant le départ.',
       plats: {
         create: [
@@ -252,6 +258,22 @@ async function main() {
       code: 'C-DEMO0001', numero: 1, nom: 'Vola', telephone: '+261 34 00 000 08', mode: 'A_EMPORTER', heure: '11:30', total: 21000, restaurantId: restaurant.id,
       lignes: { create: [{ nom: 'Ravitoto sy henakisoa', prix: 9000, quantite: 2 }, { nom: 'Eau, 1,5 L', prix: 3000, quantite: 1 }] },
     },
+  });
+
+  const demain = (heure: number) => { const d = new Date(Date.now() + 86400_000); d.setUTCHours(heure - 3, 0, 0, 0); return d; };
+  await prisma.tableRestaurant.createMany({
+    data: [['T1', 2, 'Salle'], ['T2', 4, 'Salle'], ['T3', 6, 'Salle'], ['T4', 2, 'Terrasse'], ['T5', 4, 'Terrasse']]
+      .map(([nom, places, zone]) => ({ nom: String(nom), places: Number(places), zone: String(zone), restaurantId: restaurant.id })),
+  });
+  await prisma.reservationTable.create({
+    data: { code: 'T-DEMO0001', nom: 'Rakoto', telephone: '+261 34 00 000 09', date: demain(12), personnes: 4, note: 'Près de la fenêtre', restaurantId: restaurant.id },
+  });
+  await prisma.articleStock.createMany({
+    data: [
+      { nom: 'Riz', categorie: 'Épicerie', unite: 'kg', quantite: 50, seuil: 20, restaurantId: restaurant.id },
+      { nom: 'Huile', categorie: 'Épicerie', unite: 'litre', quantite: 4, seuil: 5, restaurantId: restaurant.id },
+      { nom: 'Eau, 1,5 L', categorie: 'Boissons', unite: 'bouteille', quantite: 48, seuil: 12, restaurantId: restaurant.id },
+    ],
   });
 
   // ========== PARAMETRES ==========

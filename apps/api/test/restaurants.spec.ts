@@ -9,6 +9,9 @@ describe('Restaurants de la gare', () => {
   beforeAll(async () => {
     t = await demarrer();
     admin = t.jeton(t.u.admin);
+    // ByGagoos CDA, livré par la migration, a ses propres tests.
+    await t.prisma.plat.deleteMany();
+    await t.prisma.restaurant.deleteMany();
     r1 = (await t.appel('POST', '/restaurants', admin, { nom: 'CDA', code: 'CDA' })).body;
     r2 = (await t.appel('POST', '/restaurants', admin, { nom: 'Autre', code: 'AUTRE', visible: true })).body;
     const cree = await t.appel('POST', '/utilisateurs', admin, { nom: 'resto', email: 'resto@test.mg', password: MOT_DE_PASSE, role: 'GERANT_RESTAURANT', restaurantId: r1.id });

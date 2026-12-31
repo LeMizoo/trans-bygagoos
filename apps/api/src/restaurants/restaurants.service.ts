@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CommandeRepasDto, CreateRestaurantDto, PlatDto, UpdatePlatDto, UpdateRestaurantDto } from './restaurants.dto';
 
 const CLOSES = ['SERVIE', 'ANNULEE'];
-const EN_LIGNE = { visible: true, statut: 'ACTIF' };
+export const EN_LIGNE = { visible: true, statut: 'ACTIF' };
 const DECALAGE = 3 * 3600_000;
 
 /** Minuit à Madagascar : les numéros de commande repartent de 1 chaque jour. */
@@ -126,7 +126,7 @@ export class RestaurantsService {
     return this.prisma.restaurant.findMany({
       where: EN_LIGNE,
       select: {
-        code: true, nom: true, emplacement: true, horaires: true, telephone: true, description: true, ouvert: true,
+        code: true, nom: true, emplacement: true, horaires: true, telephone: true, description: true, ouvert: true, reservations: true, image: true,
         plats: {
           where: { disponible: true }, select: { id: true, nom: true, categorie: true, description: true, prix: true },
           orderBy: [{ categorie: 'asc' }, { nom: 'asc' }],
@@ -166,7 +166,7 @@ export class RestaurantsService {
     return this.prisma.commandeRepas.findUniqueOrThrow({ where: { id }, include: { lignes: true } });
   }
 
-  private async trouver(actor: AuthUser, id: string) {
+  async trouver(actor: AuthUser, id: string) {
     const restaurant = await this.prisma.restaurant.findFirst({ where: { AND: [{ id }, this.scope(actor)] } });
     if (!restaurant) throw new NotFoundException('Restaurant introuvable');
     return restaurant;

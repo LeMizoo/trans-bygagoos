@@ -4,6 +4,9 @@ import {
   CommandeRepasDto, CreateRestaurantDto, PaiementRepasDto, PlatDto, StatutRepasDto, UpdatePlatDto, UpdateRestaurantDto,
 } from './restaurants.dto';
 import { RestaurantsService } from './restaurants.service';
+import { SalleController } from './salle.controller';
+import { SalleService } from './salle.service';
+import { StockService } from './stock.service';
 
 const LECTURE = [...STAFF, 'GERANT_RESTAURANT'];
 
@@ -59,5 +62,9 @@ export class RestaurantsController {
   }
 }
 
-@Module({ controllers: [RestaurantsController], providers: [RestaurantsService], exports: [RestaurantsService] })
+@Module({
+  controllers: [RestaurantsController, SalleController],
+  providers: [RestaurantsService, SalleService, StockService],
+  exports: [RestaurantsService, SalleService],
+})
 export class RestaurantsModule {}

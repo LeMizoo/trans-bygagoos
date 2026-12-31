@@ -28,6 +28,10 @@ class FicheRestaurant {
   @IsOptional() @IsBoolean()
   ouvert?: boolean;
 
+  /** Accepte les demandes de table depuis le site. */
+  @IsOptional() @IsBoolean()
+  reservations?: boolean;
+
   @IsOptional() @IsIn(['ACTIF', 'INACTIF'], { message: 'Statut inconnu' })
   statut?: string;
 }

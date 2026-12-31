@@ -83,6 +83,12 @@ export class PublicService {
         nature: 'REPAS', code, statut: c.statut, numero: c.numero, mode: c.mode, heure: c.heure, prix: c.total, paye: !!c.payeLe,
         lignes: c.lignes, restaurant: c.restaurant, annulable: c.statut === 'NOUVELLE',
       };
+    } else if (code.startsWith('T-')) {
+      const t = await this.prisma.reservationTable.findUnique({ where: { code }, include: { restaurant: TRANSPORTEUR } });
+      if (t) return {
+        nature: 'TABLE', code, statut: t.statut, date: t.date, personnes: t.personnes, restaurant: t.restaurant,
+        annulable: ['EN_ATTENTE', 'CONFIRMEE'].includes(t.statut) && t.date > new Date(),
+      };
     }
     throw new NotFoundException('Aucun dossier ne correspond à ce code. Vérifiez-le et réessayez.');
   }
@@ -106,6 +112,14 @@ export class PublicService {
       const { count } = await this.prisma.commandeRepas.updateMany({ where: { code, statut: 'NOUVELLE', payeLe: null }, data: { statut: 'ANNULEE' } });
       if (!count) throw new BadRequestException('Le restaurant prépare déjà cette commande. Appelez-le pour la modifier.');
       await this.alerte.restaurant(commande.restaurantId, 'Commande annulée', `La commande n° ${commande.numero} a été annulée par le client.`);
+    } else if (code.startsWith('T-')) {
+      const table = await this.prisma.reservationTable.findUnique({ where: { code } });
+      if (!table || !memeTelephone(table.telephone, telephone)) throw refus;
+      const { count } = await this.prisma.reservationTable.updateMany({
+        where: { code, statut: { in: ['EN_ATTENTE', 'CONFIRMEE'] }, date: { gt: new Date() } }, data: { statut: 'ANNULEE' },
+      });
+      if (!count) throw new BadRequestException('Cette réservation ne peut plus être annulée en ligne. Appelez le restaurant.');
+      await this.alerte.restaurant(table.restaurantId, 'Table annulée', `${table.nom}, ${table.personnes} pers., a annulé sa réservation.`);
     } else {
       const reservation = await this.prisma.reservation.findUnique({ where: { code }, include: { depart: true } });
       if (!reservation || !memeTelephone(reservation.telephone, telephone)) throw refus;

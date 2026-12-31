@@ -3,8 +3,8 @@ import { randomInt } from 'crypto';
 // Sans 0/O ni 1/I/L : le code se dicte au téléphone.
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
-/** Code de suivi impossible à deviner. La lettre indique sa nature : D demande, R réservation, A atelier, C repas. */
-export function codeSuivi(prefixe: 'D' | 'R' | 'A' | 'C'): string {
+/** Code de suivi impossible à deviner. La lettre indique sa nature : D demande, R réservation, A atelier, C repas, T table. */
+export function codeSuivi(prefixe: 'D' | 'R' | 'A' | 'C' | 'T'): string {
   return `${prefixe}-${Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')}`;
 }
 

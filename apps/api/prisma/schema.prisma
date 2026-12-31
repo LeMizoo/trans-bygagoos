@@ -329,21 +329,26 @@ model Entretien {
 
 // Restaurants de la gare routière : carte, commandes et caisse.
 model Restaurant {
-  id          String          @id @default(uuid())
-  nom         String
-  code        String          @unique
-  emplacement String?
-  horaires    String?
-  telephone   String?
-  description String?
-  visible     Boolean         @default(false)
-  ouvert      Boolean         @default(true) // Accepte les commandes du site en ce moment
-  statut      String          @default("ACTIF")
-  users       User[]
-  plats       Plat[]
-  commandes   CommandeRepas[]
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id              String             @id @default(uuid())
+  nom             String
+  code            String             @unique
+  emplacement     String?
+  horaires        String?
+  telephone       String?
+  description     String?
+  visible         Boolean            @default(false)
+  ouvert          Boolean            @default(true) // Accepte les commandes du site en ce moment
+  reservations    Boolean            @default(false) // Accepte les demandes de table depuis le site
+  image           String? // Adresse de l'image de couverture
+  statut          String             @default("ACTIF")
+  users           User[]
+  plats           Plat[]
+  commandes       CommandeRepas[]
+  tables          TableRestaurant[]
+  tablesReservees ReservationTable[]
+  stock           ArticleStock[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
 }
 
 model Plat {
@@ -397,6 +402,77 @@ model LigneRepas {
   commande   CommandeRepas @relation(fields: [commandeId], references: [id], onDelete: Cascade)
 
   @@index([commandeId])
+}
+
+model TableRestaurant {
+  id           String             @id @default(uuid())
+  nom          String
+  places       Int
+  zone         String?
+  statut       String             @default("LIBRE") // LIBRE, OCCUPEE, HORS_SERVICE
+  occupant     String?
+  occupeeLe    DateTime?
+  restaurantId String
+  restaurant   Restaurant         @relation(fields: [restaurantId], references: [id])
+  reservations ReservationTable[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@unique([restaurantId, nom])
+}
+
+model ReservationTable {
+  id           String           @id @default(uuid())
+  code         String           @unique // Code de suivi remis au client
+  nom          String
+  telephone    String
+  date         DateTime
+  personnes    Int
+  note         String?
+  statut       String           @default("EN_ATTENTE") // EN_ATTENTE, CONFIRMEE, ARRIVEE, ABSENTE, ANNULEE
+  tableId      String?
+  table        TableRestaurant? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  restaurantId String
+  restaurant   Restaurant       @relation(fields: [restaurantId], references: [id])
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([restaurantId, date])
+  @@index([tableId, date])
+}
+
+// La quantité ne change que par un mouvement.
+model ArticleStock {
+  id           String           @id @default(uuid())
+  nom          String
+  categorie    String?
+  unite        String
+  quantite     Float            @default(0)
+  seuil        Float            @default(0)
+  fournisseur  String?
+  peremption   DateTime?
+  actif        Boolean          @default(true)
+  restaurantId String
+  restaurant   Restaurant       @relation(fields: [restaurantId], references: [id])
+  mouvements   MouvementStock[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([restaurantId])
+}
+
+model MouvementStock {
+  id        String       @id @default(uuid())
+  motif     String // ACHAT, CONSOMMATION, PERTE, INVENTAIRE
+  avant     Float
+  apres     Float
+  note      String?
+  auteur    String?
+  articleId String
+  article   ArticleStock @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@index([articleId, createdAt])
 }
 
 model ClientAtelier {
