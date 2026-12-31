@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { heure, jour, placesLibres, prixAr, urlRealisation, useDeparts, useRealisations, useTitre, useTransporteurs } from './outils';
+import { heure, jour, placesLibres, prixAr, urlRealisation, useDeparts, useRealisations, useRestaurants, useTitre, useTransporteurs } from './outils';
 import { CarteTransporteur } from './Transporteurs';
 
 const BESOINS = [
@@ -12,6 +12,7 @@ const BESOINS = [
 ];
 
 function Recherche() {
+  const { data: restaurants = [] } = useRestaurants();
   const naviguer = useNavigate();
   const [besoin, setBesoin] = useState('place');
   const [de, setDe] = useState('');
@@ -20,6 +21,7 @@ function Recherche() {
   const envoyer = (e: FormEvent) => {
     e.preventDefault();
     if (besoin === 'devis') return naviguer('/atelier#devis');
+    if (besoin === 'repas') return naviguer('/restaurant');
     const p = new URLSearchParams(Object.entries({ de: de.trim(), a: a.trim() }).filter(([, v]) => v));
     if (besoin !== 'place') p.set('type', besoin);
     naviguer(`${besoin === 'place' ? '/trajets' : '/reserver'}?${p}`);
@@ -30,17 +32,17 @@ function Recherche() {
       <label className="block text-sm font-semibold">
         Il me faut
         <select value={besoin} onChange={(e) => setBesoin(e.target.value)} className="champ-site font-semibold">
-          {BESOINS.map((b) => <option key={b.cle} value={b.cle}>{b.label}</option>)}
+          {[...BESOINS, ...(restaurants.length ? [{ cle: 'repas', label: 'Un repas à la gare' }] : [])].map((b) => <option key={b.cle} value={b.cle}>{b.label}</option>)}
         </select>
       </label>
-      {besoin !== 'devis' && (
+      {!['devis', 'repas'].includes(besoin) && (
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-semibold">De<input value={de} onChange={(e) => setDe(e.target.value)} placeholder={besoin === 'TAXI' ? 'Analakely' : 'Antananarivo'} className="champ-site font-normal" /></label>
           <label className="block text-sm font-semibold">À<input value={a} onChange={(e) => setA(e.target.value)} placeholder={besoin === 'TAXI' ? 'Ivato' : 'Toamasina'} className="champ-site font-normal" /></label>
         </div>
       )}
       <button className="btn-principal mt-5 w-full">
-        {besoin === 'place' ? 'Voir les départs' : besoin === 'devis' ? "Demander un devis à l'atelier" : 'Faire ma demande'} <ArrowRight size={18} aria-hidden="true" />
+        {besoin === 'place' ? 'Voir les départs' : besoin === 'devis' ? "Demander un devis à l'atelier" : besoin === 'repas' ? 'Voir la carte' : 'Faire ma demande'} <ArrowRight size={18} aria-hidden="true" />
       </button>
     </form>
   );
@@ -82,6 +84,30 @@ function TableauDeparts() {
   );
 }
 
+function RepasDeLaGare() {
+  const { data = [] } = useRestaurants();
+  if (!data.length) return null;
+  return (
+    <section aria-labelledby="t-repas" className="bg-taxi-clair py-16">
+      <div className="largeur grid items-start gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <div>
+          <h2 id="t-repas" className="titre text-3xl sm:text-4xl">Mangez avant le départ</h2>
+          <p className="mt-4 text-lg text-slate-700">Commandez depuis votre téléphone, sur place ou à emporter, et payez au restaurant.</p>
+          <Link to="/restaurant" className="btn-principal mt-6">{data.length > 1 ? 'Voir les restaurants' : 'Voir la carte'}</Link>
+        </div>
+        <ul className="divide-y divide-encre/15 border-y border-encre/15">
+          {data.flatMap((r) => r.plats.slice(0, data.length > 1 ? 2 : 5).map((p) => (
+            <li key={p.id} className="flex items-baseline justify-between gap-4 py-3">
+              <span className="text-lg font-semibold">{p.nom}{data.length > 1 && <span className="font-normal text-slate-700">, {r.nom}</span>}</span>
+              <span className="chiffres whitespace-nowrap text-lg">{prixAr(p.prix)}</span>
+            </li>
+          ))).slice(0, 6)}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export function Accueil() {
   useTitre('Transport, livraison et sérigraphie à Madagascar');
   const { data: transporteurs = [], isSuccess: transporteursLus } = useTransporteurs();
@@ -118,6 +144,8 @@ export function Accueil() {
           )}
         </div>
       </section>}
+
+      <RepasDeLaGare />
 
       <section aria-labelledby="t-atelier" className="bg-indigo-900 py-16 text-white">
         <div className="largeur grid items-center gap-10 lg:grid-cols-[1fr_1.3fr]">

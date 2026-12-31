@@ -3,7 +3,9 @@ import { api, messageErreur, removeAuthToken, setAuthToken } from '../api/client
 
 /** Comptes qui ont un espace sur ce site. L'API vérifie aussi les droits à chaque requête. */
 const EQUIPE = ['SUPER_ADMIN', 'ADMIN', 'SUPPORT'];
-const ROLES_ADMIS = [...EQUIPE, 'GERANT_FLOTTE', 'GERANT_COOP', 'GERANT_ATELIER'];
+const ROLES_ADMIS = [...EQUIPE, 'GERANT_FLOTTE', 'GERANT_COOP', 'GERANT_ATELIER', 'GERANT_RESTAURANT'];
+/** Page d'arrivée de chaque compte de cet espace. */
+export const accueilDe = (role: string) => (role === 'GERANT_ATELIER' ? '/gestion-atelier' : role === 'GERANT_RESTAURANT' ? '/gestion-restaurant/commandes' : '/dashboard');
 export const estEquipe = (role: string) => EQUIPE.includes(role);
 
 interface User {
@@ -14,6 +16,7 @@ interface User {
   role: string;
   flotteId?: string | null;
   cooperativeId?: string | null;
+  restaurantId?: string | null;
 }
 
 interface AuthContextType {

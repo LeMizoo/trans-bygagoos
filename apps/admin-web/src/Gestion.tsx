@@ -26,23 +26,41 @@ import { StructurePage } from './pages/gestion/StructurePage';
 import { AtelierResumePage } from './pages/atelier/AtelierResumePage';
 import { ClientsAtelierPage } from './pages/atelier/ClientsAtelierPage';
 import { CommandesAtelierPage } from './pages/atelier/CommandesAtelierPage';
+import { CartePage } from './pages/restaurant/CartePage';
+import { CommandesRepasPage } from './pages/restaurant/CommandesRepasPage';
+import { FicheRestaurantPage } from './pages/restaurant/FicheRestaurantPage';
+import { RestaurantsPage } from './pages/restaurant/RestaurantsPage';
+import { accueilDe, estEquipe } from './context/AuthContext';
 import { RealisationsPage } from './pages/atelier/RealisationsPage';
 
-/** Espaces de l'équipe ByGagoos et de l'atelier. */
-export default function Gestion({ equipe }: { equipe: boolean }) {
+/** Espaces de l'équipe ByGagoos, de l'atelier et des restaurants. */
+export default function Gestion({ role }: { role: string }) {
+  const equipe = estEquipe(role);
   return (
     <Layout>
       <Routes>
-        <Route path="/gestion-atelier" element={<AtelierResumePage />} />
-        <Route path="/gestion-atelier/commandes" element={<CommandesAtelierPage />} />
-        <Route path="/gestion-atelier/clients" element={<ClientsAtelierPage />} />
-        <Route path="/gestion-atelier/devis" element={<MessagesPage devis />} />
-        <Route path="/gestion-atelier/creations" element={<RealisationsPage />} />
+        {role !== 'GERANT_ATELIER' && (
+          <>
+            <Route path="/gestion-restaurant/commandes" element={<CommandesRepasPage />} />
+            <Route path="/gestion-restaurant/carte" element={<CartePage />} />
+            <Route path="/gestion-restaurant/fiche" element={<FicheRestaurantPage />} />
+          </>
+        )}
+        {role !== 'GERANT_RESTAURANT' && (
+          <>
+            <Route path="/gestion-atelier" element={<AtelierResumePage />} />
+            <Route path="/gestion-atelier/commandes" element={<CommandesAtelierPage />} />
+            <Route path="/gestion-atelier/clients" element={<ClientsAtelierPage />} />
+            <Route path="/gestion-atelier/devis" element={<MessagesPage devis />} />
+            <Route path="/gestion-atelier/creations" element={<RealisationsPage />} />
+          </>
+        )}
         {equipe && (
           <>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/demandes" element={<DemandesPage />} />
             <Route path="/departs" element={<DepartsPage />} />
+            <Route path="/restaurants" element={<RestaurantsPage />} />
             <Route path="/messages" element={<MessagesPage />} />
             <Route path="/flottes" element={<FlottesAdminPage />} />
             <Route path="/flottes/:id" element={<StructurePage ressource="flottes" />} />
@@ -66,7 +84,7 @@ export default function Gestion({ equipe }: { equipe: boolean }) {
             <Route path="/utilisateurs" element={<UtilisateursPage />} />
           </>
         )}
-        <Route path="*" element={<Navigate to={equipe ? '/dashboard' : '/gestion-atelier'} replace />} />
+        <Route path="*" element={<Navigate to={accueilDe(role)} replace />} />
       </Routes>
     </Layout>
   );

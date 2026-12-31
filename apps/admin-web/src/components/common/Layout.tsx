@@ -4,14 +4,15 @@ import {
   LayoutDashboard, Building2, Package, LogOut, Menu, X, Bike, Bell, Sun, Moon, Monitor,
   Settings, CreditCard, ChevronDown, ChevronRight, Wrench, ScrollText, ExternalLink,
   Users, ShoppingCart, MapPin, Receipt, Wallet, BarChart3, TrendingUp,
-  Smartphone, UserCog, LifeBuoy, List, Inbox, CalendarClock, Mail, Palette, Globe, Image, FileText
+  Smartphone, UserCog, LifeBuoy, List, Inbox, CalendarClock, Mail, Palette, Globe, Image, FileText, UtensilsCrossed, BookOpen, Tv
 } from 'lucide-react';
-import { estEquipe, useAuth } from '../../context/AuthContext';
+import { accueilDe, estEquipe, useAuth } from '../../context/AuthContext';
 import { getTheme, toggleTheme } from '../../stores/themeStore';
 import { APPLICATION_MOBILE } from '../../config/applications';
 
 const applications = [
   { label: 'Voir le site', icon: Globe, url: '/', survol: 'hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-700' },
+  { label: 'Panneau de la gare', icon: Tv, url: '/gare', survol: 'hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-700' },
   { label: 'Application mobile', icon: Smartphone, url: APPLICATION_MOBILE, survol: 'hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-700' },
 ];
 
@@ -23,6 +24,12 @@ const MENU_ATELIER = [
   { label: 'Créations', path: '/gestion-atelier/creations', icon: Image },
 ];
 
+const MENU_RESTAURANT = [
+  { label: 'Commandes', path: '/gestion-restaurant/commandes', icon: UtensilsCrossed },
+  { label: 'Carte', path: '/gestion-restaurant/carte', icon: BookOpen },
+  { label: 'Page publique', path: '/gestion-restaurant/fiche', icon: Globe },
+];
+
 interface LayoutProps { children: React.ReactNode; }
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
@@ -30,7 +37,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [expanded, setExpanded] = useState<string[]>(['CLIENTS', 'ATELIER', 'OPERATIONS']);
+  const [expanded, setExpanded] = useState<string[]>(['CLIENTS', 'RESTAURANT', 'ATELIER', 'OPERATIONS']);
   const [theme, setThemeState] = useState<'light' | 'dark' | 'system'>(getTheme());
 
   const handleThemeToggle = () => {
@@ -51,7 +58,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   };
 
   const equipe = estEquipe(user?.role || '');
-  const menuStructure: any[] = !equipe ? MENU_ATELIER : [
+  const restaurant = user?.role === 'GERANT_RESTAURANT';
+  const menuStructure: any[] = !equipe ? (restaurant ? MENU_RESTAURANT : MENU_ATELIER) : [
     { icon: LayoutDashboard, label: 'Tableau de bord', path: '/dashboard' },
     { icon: UserCog, label: 'Utilisateurs', path: '/utilisateurs' },
     {
@@ -61,6 +69,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         { label: 'Messages', path: '/messages', icon: Mail },
       ]
     },
+    { key: 'RESTAURANT', icon: UtensilsCrossed, label: 'Restaurants', children: [{ label: 'Liste des restaurants', path: '/restaurants', icon: List }, ...MENU_RESTAURANT] },
     { key: 'ATELIER', icon: Palette, label: 'Atelier', children: MENU_ATELIER },
     {
       key: 'FLOTTES', icon: Bike, label: 'Flottes', children: [
@@ -106,7 +115,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     document.title = titre ? `${titre} · Trans ByGagoos` : 'Trans ByGagoos';
   }, [location.pathname, location.search]);
 
-  const roles: Record<string, string> = { SUPER_ADMIN: 'Super administrateur', ADMIN: 'Administrateur', SUPPORT: 'Support', GERANT_ATELIER: "Responsable de l'atelier" };
+  const roles: Record<string, string> = { SUPER_ADMIN: 'Super administrateur', ADMIN: 'Administrateur', SUPPORT: 'Support', GERANT_ATELIER: "Responsable de l'atelier", GERANT_RESTAURANT: 'Gérant de restaurant' };
   const ThemeIcon = theme === 'dark' ? Sun : theme === 'light' ? Moon : Monitor;
   const themeLabel = theme === 'dark' ? 'Mode clair' : theme === 'light' ? 'Mode système' : 'Mode sombre';
 
@@ -114,11 +123,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 transition-colors duration-200">
       <aside className={`fixed top-0 left-0 z-40 w-64 h-screen bg-indigo-700 dark:bg-gray-900 text-white transition-transform duration-300 overflow-y-auto sidebar-scroll flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
         <div className="p-5 border-b border-indigo-600 dark:border-gray-700 flex-shrink-0">
-          <Link to="/dashboard" className="flex items-center gap-3" onClick={() => setSidebarOpen(false)}>
+          <Link to={accueilDe(user?.role || '')} className="flex items-center gap-3" onClick={() => setSidebarOpen(false)}>
             <img src="/assets/logo/b-trans.png" alt="Trans ByGagoos" className="w-10 h-10 object-contain rounded-lg" />
             <div>
               <h1 className="text-lg font-bold leading-tight">Trans ByGagoos</h1>
-              <p className="text-indigo-200 dark:text-gray-400 text-xs">{equipe ? 'Administration' : 'Atelier'}</p>
+              <p className="text-indigo-200 dark:text-gray-400 text-xs">{equipe ? 'Administration' : restaurant ? 'Restaurant' : 'Atelier'}</p>
             </div>
           </Link>
         </div>

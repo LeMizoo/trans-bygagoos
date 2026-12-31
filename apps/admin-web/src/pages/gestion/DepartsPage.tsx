@@ -39,7 +39,7 @@ export function DepartsPage() {
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     enregistrer.mutate({
       id: form.id, villeDepart: f.villeDepart, villeArrivee: f.villeArrivee, date: versIso(f.date), prix: Number(f.prix), places: Number(f.places),
-      vehiculeId: f.vehiculeId, note: f.note, statut: f.statut, ...(equipe && !form.id && { cooperativeId: coopId }),
+      vehiculeId: f.vehiculeId, note: f.note, quai: f.quai, statut: f.statut, ...(equipe && !form.id && { cooperativeId: coopId }),
     });
   };
   const guichet = (e: FormEvent<HTMLFormElement>) => {
@@ -67,7 +67,7 @@ export function DepartsPage() {
                 <div><p className="font-bold">{quand(d.date)}</p><Etat code={d.statut} /></div>
                 <div>
                   <p className="text-lg font-bold">{d.villeDepart} → {d.villeArrivee}</p>
-                  <p className="text-sm text-gray-500">{[equipe && d.cooperative.nom, d.vehicule && `${d.vehicule.marque ?? ''} ${d.vehicule.immatriculation}`.trim(), ariary(d.prix)].filter(Boolean).join(' · ')}</p>
+                  <p className="text-sm text-gray-500">{[equipe && d.cooperative.nom, d.vehicule && `${d.vehicule.marque ?? ''} ${d.vehicule.immatriculation}`.trim(), ariary(d.prix), d.quai && `quai ${d.quai}`].filter(Boolean).join(' · ')}</p>
                 </div>
                 <div>
                   <p className="text-sm">{n} / {d.places} places</p>
@@ -106,6 +106,7 @@ export function DepartsPage() {
                 {(coop?.vehicules ?? []).map((v: any) => <option key={v.id} value={v.id}>{v.immatriculation} {v.marque} {v.modele}</option>)}
               </select>
             </Saisie>
+            <Saisie label="Quai ou emplacement dans la gare" large><input name="quai" maxLength={20} defaultValue={form.quai ?? ''} className="champ-gestion" /></Saisie>
             <Saisie label="Information pour les voyageurs" large><input name="note" maxLength={300} defaultValue={form.note ?? ''} placeholder="Lieu de rendez-vous, bagages acceptés..." className="champ-gestion" /></Saisie>
             <Saisie label="État" large>
               <select name="statut" defaultValue={form.statut ?? 'PUBLIE'} className="champ-gestion">

@@ -58,7 +58,7 @@ export function Confidentialite() {
       <EntetePage titre="Vos données" />
       <div className="largeur max-w-2xl space-y-5 py-10 text-lg">
         <p><strong>Ce que nous demandons.</strong> Votre nom, votre téléphone et le détail de votre demande, et votre email si vous l'indiquez.</p>
-        <p><strong>Qui les voit.</strong> L'équipe ByGagoos et le transporteur ou l'atelier chargé de votre demande. Personne d'autre : ni les autres clients, ni les autres transporteurs.</p>
+        <p><strong>Qui les voit.</strong> L'équipe ByGagoos et le transporteur, le restaurant ou l'atelier chargé de votre demande. Personne d'autre : ni les autres clients, ni les autres transporteurs.</p>
         <p><strong>Ce que montre le code de suivi.</strong> L'avancement, le trajet et le prix. Jamais votre nom ni votre téléphone. Gardez-le tout de même pour vous.</p>
         <p><strong>Sur votre appareil.</strong> Le site n'utilise pas de cookie publicitaire ni de mesure d'audience. Il garde seulement votre connexion et votre réglage d'affichage si vous avez un compte.</p>
         <p><strong>Corriger ou effacer.</strong> <a href="/contact" className="lien-site">Écrivez-nous</a> avec le numéro utilisé pour la demande.</p>

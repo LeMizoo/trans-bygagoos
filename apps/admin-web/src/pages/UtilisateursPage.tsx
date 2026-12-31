@@ -11,6 +11,7 @@ const ROLES: Record<string, string> = {
   GERANT_FLOTTE: 'Gérant de flotte',
   GERANT_COOP: 'Gérant de coopérative',
   GERANT_ATELIER: "Responsable de l'atelier",
+  GERANT_RESTAURANT: 'Gérant de restaurant',
   CHAUFFEUR: 'Chauffeur',
   LIVREUR: 'Livreur',
 };
@@ -22,9 +23,10 @@ const STATUTS: Record<string, { label: string; style: string }> = {
 const VIDE = { prenom: '', nom: '', email: '', password: '', role: 'GERANT_FLOTTE', structureId: '' };
 const estMobile = (role: string) => role === 'CHAUFFEUR' || role === 'LIVREUR';
 const typeStructure = (role: string) =>
-  role === 'GERANT_FLOTTE' || role === 'CHAUFFEUR' ? 'flotte' : role === 'GERANT_COOP' || role === 'LIVREUR' ? 'coop' : null;
+  role === 'GERANT_FLOTTE' || role === 'CHAUFFEUR' ? 'flotte' : role === 'GERANT_COOP' || role === 'LIVREUR' ? 'coop' : role === 'GERANT_RESTAURANT' ? 'restaurant' : null;
+const TYPES: Record<string, [string, string]> = { flotte: ['Flotte', 'Choisir une flotte'], coop: ['Coopérative', 'Choisir une coopérative'], restaurant: ['Restaurant', 'Choisir un restaurant'] };
 const champStructure = (role: string, id: string) =>
-  typeStructure(role) === 'flotte' ? { flotteId: id } : typeStructure(role) === 'coop' ? { cooperativeId: id } : {};
+  typeStructure(role) === 'flotte' ? { flotteId: id } : typeStructure(role) === 'coop' ? { cooperativeId: id } : typeStructure(role) === 'restaurant' ? { restaurantId: id } : {};
 const champ = 'w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600';
 
 export function UtilisateursPage() {
@@ -44,6 +46,7 @@ export function UtilisateursPage() {
   });
   const { data: flottes = [] } = useQuery<any[]>({ queryKey: ['flottes'], queryFn: () => api.get('/flottes').then((r) => r.data) });
   const { data: coops = [] } = useQuery<any[]>({ queryKey: ['coops'], queryFn: () => api.get('/coops').then((r) => r.data) });
+  const { data: restaurants = [] } = useQuery<any[]>({ queryKey: ['restaurants'], queryFn: () => api.get('/restaurants').then((r) => r.data) });
 
   const lectureSeule = moi?.role === 'SUPPORT';
   const peutGerer = (role: string) => !lectureSeule && (moi?.role === 'SUPER_ADMIN' || !['ADMIN', 'SUPER_ADMIN'].includes(role));
@@ -94,15 +97,15 @@ export function UtilisateursPage() {
 
   const visibles = users.filter((u) =>
     (!filtreRole || u.role === filtreRole) &&
-    [u.prenom, u.nom, u.email, u.codeAcces, u.flotte?.nom, u.cooperative?.nom].filter(Boolean).join(' ').toLowerCase().includes(recherche.trim().toLowerCase()));
+    [u.prenom, u.nom, u.email, u.codeAcces, u.flotte?.nom, u.cooperative?.nom, u.restaurant?.nom].filter(Boolean).join(' ').toLowerCase().includes(recherche.trim().toLowerCase()));
 
   const selectStructure = (role: string, valeur: string, onChange: (v: string) => void) => {
     const type = typeStructure(role);
     if (!type) return null;
     return (
-      <select aria-label={type === 'flotte' ? 'Flotte' : 'Coopérative'} required value={valeur} onChange={(e) => onChange(e.target.value)} className={champ}>
-        <option value="">{type === 'flotte' ? 'Choisir une flotte' : 'Choisir une coopérative'}</option>
-        {(type === 'flotte' ? flottes : coops).map((s: any) => <option key={s.id} value={s.id}>{s.nom}</option>)}
+      <select aria-label={TYPES[type][0]} required value={valeur} onChange={(e) => onChange(e.target.value)} className={champ}>
+        <option value="">{TYPES[type][1]}</option>
+        {(type === 'flotte' ? flottes : type === 'coop' ? coops : restaurants).map((s: any) => <option key={s.id} value={s.id}>{s.nom}</option>)}
       </select>
     );
   };
@@ -180,7 +183,7 @@ export function UtilisateursPage() {
                 <div className="min-w-0">
                   <div className="font-bold">{u.prenom} {u.nom}</div>
                   <div className="text-sm text-gray-500 truncate">{u.email || u.codeAcces}</div>
-                  <div className="text-xs text-gray-400">{ROLES[u.role] || u.role}{(u.flotte?.nom || u.cooperative?.nom) && ` · ${u.flotte?.nom || u.cooperative?.nom}`}</div>
+                  <div className="text-xs text-gray-400">{ROLES[u.role] || u.role}{(u.flotte ?? u.cooperative ?? u.restaurant) && ` · ${(u.flotte ?? u.cooperative ?? u.restaurant).nom}`}</div>
                 </div>
                 <div className="flex items-center gap-1 flex-wrap justify-end">
                   <span className={`px-2 py-1 rounded-full text-xs font-bold ${statut.style}`}>{statut.label}</span>

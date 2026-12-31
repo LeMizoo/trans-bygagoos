@@ -26,7 +26,7 @@ export function ListeDeparts({ departs, choisi }: { departs: Depart[]; choisi?: 
           </div>
           <div className="sm:text-right">
             <p className="chiffres text-xl">{prixAr(d.prix)}</p>
-            <p className="text-slate-600">{placesLibres(d)}</p>
+            <p className="text-slate-600">{placesLibres(d)}{d.quai && `, quai ${d.quai}`}</p>
           </div>
           {libres(d) > 0
             ? <Link to={`/trajets?depart=${d.id}`} className="btn-principal" aria-label={`Choisir ce départ, ${d.villeDepart} vers ${d.villeArrivee}, ${jour(d.date)} à ${heure(d.date)}`}>Choisir</Link>

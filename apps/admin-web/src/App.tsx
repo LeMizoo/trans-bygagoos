@@ -1,12 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CalendarClock, Globe, Inbox, Wrench } from 'lucide-react';
-import { AuthProvider, estEquipe, useAuth } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { EtatServeur } from './components/common/EtatServeur';
 import { Accueil } from './site/Accueil';
 import { Atelier } from './site/Atelier';
 import { Confidentialite, Contact } from './site/Contact';
 import { Demande } from './site/Demande';
+import { Gare } from './site/Gare';
+import { RestaurantPage } from './site/Restaurant';
 import { Site } from './site/Site';
 import { Suivi } from './site/Suivi';
 import { Trajets } from './site/Trajets';
@@ -45,7 +47,7 @@ function Espace() {
   if (!user) return <Navigate to="/login" replace state={{ retour: pathname + search }} />;
   if (user.role === 'GERANT_FLOTTE') return <div data-espace="flotte"><EspaceFlotte pages={PAGES_FLOTTE} /></div>;
   if (user.role === 'GERANT_COOP') return <div data-espace="coop"><EspaceCoop pages={PAGES_COOP} /></div>;
-  return <Gestion equipe={estEquipe(user.role)} />;
+  return <Gestion role={user.role} />;
 }
 
 export default function App() {
@@ -60,6 +62,8 @@ export default function App() {
               <Route path="/reserver" element={<Demande />} />
               <Route path="/transporteurs" element={<Transporteurs />} />
               <Route path="/transporteurs/:code" element={<FicheTransporteur />} />
+              <Route path="/restaurant" element={<RestaurantPage />} />
+              <Route path="/restaurant/:code" element={<RestaurantPage />} />
               <Route path="/atelier" element={<Atelier />} />
               <Route path="/suivi" element={<Suivi />} />
               <Route path="/contact" element={<Contact />} />
@@ -67,6 +71,7 @@ export default function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
             </Route>
+            <Route path="/gare" element={<Gare />} />
             <Route path="*" element={<Espace />} />
           </Routes>
         </Suspense>

@@ -17,6 +17,13 @@ const ETATS: Record<string, Record<string, [string, string]>> = {
     CONFIRMEE: ['Réservation confirmée', "Arrivez un peu en avance pour l'embarquement."],
     ANNULEE: ['Réservation annulée', ''],
   },
+  REPAS: {
+    NOUVELLE: ['Commande envoyée', 'Le restaurant va la prendre en charge.'],
+    EN_PREPARATION: ['En préparation', 'La cuisine prépare votre commande.'],
+    PRETE: ['Votre commande est prête', 'Présentez votre numéro au comptoir.'],
+    SERVIE: ['Commande remise', 'Bon appétit et bon voyage.'],
+    ANNULEE: ['Commande annulée', ''],
+  },
 };
 const ETAPES = [
   ['DEVIS', 'Devis'], ['VALIDEE', 'Commande validée'], ['CREATION', 'Création du visuel'], ['PRODUCTION', 'Impression'], ['PRETE', 'Prête à retirer'], ['LIVREE', 'Livrée'],
@@ -91,7 +98,7 @@ export function Suivi() {
   const [etat, detail] = (dossier && ETATS[dossier.nature]?.[dossier.statut]) || ['', ''];
   return (
     <>
-      <EntetePage titre="Suivre un dossier">Demande, réservation ou commande à l'atelier : entrez le code reçu.</EntetePage>
+      <EntetePage titre="Suivre un dossier">Demande, réservation, repas ou commande à l'atelier : entrez le code reçu.</EntetePage>
       <div className="largeur max-w-2xl py-10">
         <form onSubmit={envoyer} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1"><Champ label="Code de suivi"><input value={saisie} onChange={(e) => setSaisie(e.target.value.toUpperCase())} required maxLength={12} placeholder="R-ABCD2345" autoComplete="off" className="champ-site chiffres text-xl tracking-wide" /></Champ></div>
@@ -108,6 +115,14 @@ export function Suivi() {
                 <AvancementAtelier statut={dossier.statut} />
                 {dossier.date && !['LIVREE', 'ANNULEE'].includes(dossier.statut) && <p className="mt-5">Date prévue : <strong>{jour(dossier.date)}</strong></p>}
               </>
+            ) : dossier.nature === 'REPAS' ? (
+              <dl className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
+                <Ligne nom="Numéro"><span className="chiffres text-2xl">{dossier.numero}</span></Ligne>
+                <Ligne nom="Plats">{dossier.lignes.map((l: any, i: number) => <span key={i} className="block">{l.quantite} × {l.nom}</span>)}</Ligne>
+                <Ligne nom="Service">{dossier.mode === 'SUR_PLACE' ? 'Sur place' : 'À emporter'}{dossier.heure && `, pour ${dossier.heure}`}</Ligne>
+                <Ligne nom="Total">{prixAr(dossier.prix)}{dossier.paye && ', payé'}</Ligne>
+                <Ligne nom="Restaurant">{dossier.restaurant.nom}{dossier.restaurant.telephone && <><br /><a className="lien-site" href={`tel:${dossier.restaurant.telephone.replace(/[^+\d]/g, '')}`}>{dossier.restaurant.telephone}</a></>}</Ligne>
+              </dl>
             ) : (
               <dl className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
                 <Ligne nom="Trajet">{dossier.depart}{dossier.arrivee && ` vers ${dossier.arrivee}`}</Ligne>

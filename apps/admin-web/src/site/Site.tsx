@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { APPLICATION_MOBILE } from '../config/applications';
 import { getTheme, setTheme } from '../stores/themeStore';
+import { useRestaurants } from './outils';
 
 const MENU = [
   { to: '/trajets', label: 'Trajets' },
@@ -17,6 +18,9 @@ export function Site() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const [ouvert, setOuvert] = useState(false);
+  // L'entrée apparaît dès qu'un restaurant publie sa carte.
+  const { data: restaurants = [] } = useRestaurants();
+  const menu = restaurants.length ? [...MENU.slice(0, 3), { to: '/restaurant', label: restaurants.length > 1 ? 'Restaurants' : 'Restaurant' }, ...MENU.slice(3)] : MENU;
 
   // Le mode sombre est un réglage des espaces de gestion : le site public reste clair.
   useLayoutEffect(() => {
@@ -39,7 +43,7 @@ export function Site() {
             <span className="titre text-lg">Trans ByGagoos</span>
           </Link>
           <nav aria-label="Menu principal" className="hidden items-center gap-7 lg:flex">
-            {MENU.map((m) => <NavLink key={m.to} to={m.to} className={lien}>{m.label}</NavLink>)}
+            {menu.map((m) => <NavLink key={m.to} to={m.to} className={lien}>{m.label}</NavLink>)}
             <Link to={espace.to} className="btn-sombre px-4 py-2">{espace.label}</Link>
           </nav>
           <button type="button" aria-expanded={ouvert} aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setOuvert(!ouvert)} className="-mr-2 rounded-lg p-2 lg:hidden">
@@ -48,7 +52,7 @@ export function Site() {
         </div>
         {ouvert && (
           <nav aria-label="Menu principal" className="largeur border-t border-slate-200 pb-5 pt-2 lg:hidden">
-            {MENU.map((m) => <NavLink key={m.to} to={m.to} className={(e) => `block py-3 text-lg ${lien(e)}`}>{m.label}</NavLink>)}
+            {menu.map((m) => <NavLink key={m.to} to={m.to} className={(e) => `block py-3 text-lg ${lien(e)}`}>{m.label}</NavLink>)}
             <Link to={espace.to} className="btn-sombre mt-3 w-full">{espace.label}</Link>
           </nav>
         )}
@@ -66,6 +70,7 @@ export function Site() {
           <ul className="space-y-2">
             <li><Link to="/trajets" className="hover:text-white hover:underline">Réserver une place</Link></li>
             <li><Link to="/reserver" className="hover:text-white hover:underline">Demander un taxi ou un envoi</Link></li>
+            <li><Link to="/gare" className="hover:text-white hover:underline">Panneau des départs</Link></li>
             <li><Link to="/suivi" className="hover:text-white hover:underline">Suivre un dossier</Link></li>
             <li><Link to="/contact" className="hover:text-white hover:underline">Nous écrire</Link></li>
           </ul>

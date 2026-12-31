@@ -10,7 +10,12 @@ export interface Transporteur {
 }
 export interface Depart {
   id: string; villeDepart: string; villeArrivee: string; date: string; prix: number; places: number; prises: number[];
-  note: string | null; cooperative: { nom: string; code: string }; vehicule: { marque: string | null; modele: string | null } | null;
+  note: string | null; quai: string | null; cooperative: { nom: string; code: string }; vehicule: { marque: string | null; modele: string | null } | null;
+}
+export interface Plat { id: string; nom: string; categorie: string | null; description: string | null; prix: number }
+export interface Restaurant {
+  code: string; nom: string; emplacement: string | null; horaires: string | null; telephone: string | null;
+  description: string | null; ouvert: boolean; plats: Plat[];
 }
 export interface Realisation {
   id: string; titre: string; categorie: string | null; description: string | null; image: string | null; publiee: boolean; updatedAt: string;
@@ -20,6 +25,18 @@ const lire = <T,>(chemin: string) => () => api.get<T>(chemin).then((r) => r.data
 export const useTransporteurs = () => useQuery({ queryKey: ['public', 'transporteurs'], queryFn: lire<Transporteur[]>('/public/transporteurs'), staleTime: 60_000 });
 export const useDeparts = () => useQuery({ queryKey: ['public', 'departs'], queryFn: lire<Depart[]>('/public/departs'), staleTime: 30_000 });
 export const useRealisations = () => useQuery({ queryKey: ['public', 'realisations'], queryFn: lire<Realisation[]>('/public/realisations'), staleTime: 300_000 });
+
+export const useRestaurants = () => useQuery({ queryKey: ['public', 'restaurants'], queryFn: lire<Restaurant[]>('/public/restaurants'), staleTime: 60_000 });
+
+/** Regroupe la carte par rubrique, dans l'ordre d'arrivée ; les plats sans rubrique viennent à la fin. */
+export function parCategorie<T extends { categorie: string | null }>(plats: T[]): [string, T[]][] {
+  const groupes = new Map<string, T[]>();
+  for (const p of [...plats.filter((x) => x.categorie), ...plats.filter((x) => !x.categorie)]) {
+    const cle = p.categorie || 'À la carte';
+    groupes.set(cle, [...(groupes.get(cle) ?? []), p]);
+  }
+  return [...groupes];
+}
 
 export const urlRealisation = (r: Realisation) =>
   r.image || `${api.defaults.baseURL}/public/realisations/${r.id}/photo?v=${encodeURIComponent(r.updatedAt)}`;
