@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { startOfDay, startOfMonth as debutMois, startOfWeek as debutSemaine } from '../common/query';
 import { PrismaService } from '../prisma/prisma.service';
 
+/** Une course annulée ne compte ni dans l'activité ni dans les revenus. */
+const VALIDES = { statut: { notIn: ['ANNULEE', 'ANNULE'] } };
+
 @Injectable()
 export class RapportsService {
   constructor(private prisma: PrismaService) {}
@@ -25,9 +28,9 @@ export class RapportsService {
       this.prisma.user.count({ where: { role: 'LIVREUR' } }),
       this.prisma.moto.count(),
       this.prisma.vehicule.count(),
-      this.prisma.course.findMany({ where: { dateCourse: { gte: today } } }),
-      this.prisma.course.findMany({ where: { dateCourse: { gte: startOfMonth } } }),
-      this.prisma.course.findMany({ where: { dateCourse: { gte: startOfWeek } } }),
+      this.prisma.course.findMany({ where: { ...VALIDES, dateCourse: { gte: today } } }),
+      this.prisma.course.findMany({ where: { ...VALIDES, dateCourse: { gte: startOfMonth } } }),
+      this.prisma.course.findMany({ where: { ...VALIDES, dateCourse: { gte: startOfWeek } } }),
       this.prisma.commande.findMany({ where: { createdAt: { gte: today } } }),
       this.prisma.commande.findMany({ where: { createdAt: { gte: startOfMonth } } }),
       this.prisma.depense.findMany({ where: { date: { gte: today } } }),
@@ -83,7 +86,7 @@ export class RapportsService {
 
   async getMonthly() {
     const startOfMonth = debutMois();
-    const courses = await this.prisma.course.findMany({ where: { dateCourse: { gte: startOfMonth } } });
+    const courses = await this.prisma.course.findMany({ where: { ...VALIDES, dateCourse: { gte: startOfMonth } } });
     return {
       totalCourses: courses.length,
       totalRevenus: courses.reduce((s, c) => s + (c.prix || 0), 0),

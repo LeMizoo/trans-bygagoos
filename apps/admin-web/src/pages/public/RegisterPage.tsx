@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, CheckCircle, Bike, Package } from 'lucide-react';
 import { api, messageErreur } from '../../api/client';
+import { APPLICATIONS } from '../../config/applications';
 
 export const RegisterPage = () => {
   const [step, setStep] = useState(1);
@@ -140,7 +141,7 @@ export const RegisterPage = () => {
                 Un administrateur va la vérifier et rattacher votre compte à votre {form.appType === 'coop' ? 'coopérative' : 'flotte'}.
                 Vous pourrez ensuite vous connecter avec votre adresse email.
               </p>
-              <a href={form.appType === 'coop' ? 'https://trans-bygagoos-coop.netlify.app' : 'https://trans-bygagoos-flotte.netlify.app'} className="inline-block text-indigo-600 font-medium hover:underline">
+              <a href={form.appType === 'coop' ? APPLICATIONS.coop : APPLICATIONS.flotte} className="inline-block text-indigo-600 font-medium hover:underline">
                 Aller à mon espace
               </a>
             </div>

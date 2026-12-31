@@ -24,13 +24,14 @@ import { LogsPage } from './pages/private/LogsPage';
 import { UtilisateursPage } from './pages/UtilisateursPage';
 import { ProprietaireDetailsPage } from './pages/ProprietaireDetailsPage';
 import { Layout } from './components/common/Layout';
+import { EtatServeur } from './components/common/EtatServeur';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
       </div>
     );
@@ -97,6 +98,7 @@ function App() {
     >
       <AuthProvider>
         <AppRoutes />
+        <EtatServeur />
       </AuthProvider>
     </BrowserRouter>
   );

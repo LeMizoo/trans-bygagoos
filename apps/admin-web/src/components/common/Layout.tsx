@@ -1,12 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Building2, Package, LogOut, Menu, X, Bike, Bell, Sun, Moon, Monitor,
   Settings, CreditCard, ChevronDown, ChevronRight, Wrench, ScrollText, ExternalLink,
-  Users, ShoppingCart, MapPin, Receipt, Wallet, BarChart3, TrendingUp
+  Users, ShoppingCart, MapPin, Receipt, Wallet, BarChart3, TrendingUp,
+  Smartphone, UserCog, LifeBuoy, List
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getTheme, toggleTheme } from '../../stores/themeStore';
+import { APPLICATIONS } from '../../config/applications';
+
+const applications = [
+  { label: 'Flotte', icon: Bike, url: APPLICATIONS.flotte, survol: 'hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:text-orange-600' },
+  { label: 'Coop', icon: Package, url: APPLICATIONS.coop, survol: 'hover:bg-green-100 dark:hover:bg-green-900/30 hover:text-green-600' },
+  { label: 'Mobile', icon: Smartphone, url: APPLICATIONS.mobile, survol: 'hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:text-purple-600' },
+];
 
 interface LayoutProps { children: React.ReactNode; }
 
@@ -29,23 +37,26 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   const isActive = (path: string) => {
     if (path.includes('?')) return location.pathname + location.search === path;
-    return location.pathname === path || location.pathname.startsWith(path + '/');
+    // Les variantes « ?type=… » ont leur propre entrée de menu.
+    if (location.pathname === path) return !new URLSearchParams(location.search).has('type');
+    return location.pathname.startsWith(path + '/');
   };
 
   const menuStructure = [
     { icon: LayoutDashboard, label: 'Tableau de bord', path: '/dashboard' },
+    { icon: UserCog, label: 'Utilisateurs', path: '/utilisateurs' },
     {
       key: 'FLOTTES', icon: Bike, label: 'Flottes', children: [
-        { label: 'Liste des flottes', path: '/flottes' },
-        { label: 'Abonnements', path: '/abonnements?type=FLOTTE' },
-        { label: 'Paramètres', path: '/parametres?type=FLOTTE' },
+        { label: 'Liste des flottes', path: '/flottes', icon: List },
+        { label: 'Abonnements', path: '/abonnements?type=FLOTTE', icon: CreditCard },
+        { label: 'Paramètres', path: '/parametres?type=FLOTTE', icon: Settings },
       ]
     },
     {
       key: 'COOPS', icon: Package, label: 'Coops', children: [
-        { label: 'Liste des coops', path: '/coops' },
-        { label: 'Abonnements', path: '/abonnements?type=COOP' },
-        { label: 'Paramètres', path: '/parametres?type=COOP' },
+        { label: 'Liste des coops', path: '/coops', icon: List },
+        { label: 'Abonnements', path: '/abonnements?type=COOP', icon: CreditCard },
+        { label: 'Paramètres', path: '/parametres?type=COOP', icon: Settings },
       ]
     },
     {
@@ -58,7 +69,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       ]
     },
     {
-      key: 'FINANCES', icon: CreditCard, label: 'Finances', children: [
+      key: 'FINANCES', icon: Wallet, label: 'Finances', children: [
         { label: 'Dépenses', path: '/depenses', icon: Receipt },
         { label: 'Versements', path: '/versements', icon: Wallet },
         { label: 'Bilan', path: '/bilan', icon: TrendingUp },
@@ -66,10 +77,18 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     },
     { icon: ScrollText, label: 'Journal d\'activité', path: '/logs' },
     { icon: BarChart3, label: 'Rapports', path: '/rapports' },
-    { icon: Wrench, label: 'Assistance', path: '/assistance' },
-    { icon: Settings, label: 'Paramètres', path: '/parametres' },
+    { icon: LifeBuoy, label: 'Assistance', path: '/assistance' },
+    { icon: Settings, label: 'Paramètres généraux', path: '/parametres' },
   ];
 
+  // Titre de l'onglet du navigateur selon la page ouverte.
+  useEffect(() => {
+    const entrees = menuStructure.flatMap((m: any) => m.children?.map((e: any) => ({ ...e, label: e.path.includes('?') ? `${e.label} ${m.label}` : e.label })) ?? [m]);
+    const titre = location.pathname === '/notifications' ? 'Notifications' : entrees.find((e: any) => isActive(e.path))?.label;
+    document.title = titre ? `${titre} · Trans ByGagoos` : 'Trans ByGagoos · Administration';
+  }, [location.pathname, location.search]);
+
+  const roles: Record<string, string> = { SUPER_ADMIN: 'Super administrateur', ADMIN: 'Administrateur', SUPPORT: 'Support' };
   const ThemeIcon = theme === 'dark' ? Sun : theme === 'light' ? Moon : Monitor;
   const themeLabel = theme === 'dark' ? 'Mode clair' : theme === 'light' ? 'Mode système' : 'Mode sombre';
 
@@ -93,7 +112,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               return (
                 <div key={item.key}>
                   <button onClick={() => toggleExpand(item.key)}
-                    className={`w-full flex items-center justify-between px-5 py-2.5 hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm ${hasActiveChild ? 'bg-indigo-600/50 dark:bg-gray-800/50' : ''}`}>
+                    className={`w-full flex items-center justify-between px-5 py-2.5 border-l-2 border-transparent hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm ${hasActiveChild ? 'bg-indigo-600/50 dark:bg-gray-800/50' : ''}`}>
                     <span className="flex items-center gap-3"><item.icon size={17} />{item.label}</span>
                     {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                   </button>
@@ -101,7 +120,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                     <div className="bg-indigo-800/30 dark:bg-gray-800/30 py-1">
                       {item.children.map((child: any) => (
                         <Link key={child.path} to={child.path} onClick={() => setSidebarOpen(false)}
-                          className={`flex items-center gap-3 pl-14 pr-5 py-2 text-xs hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors ${isActive(child.path) ? 'bg-indigo-600 dark:bg-gray-800 font-bold border-l-2 border-l-white' : ''}`}>
+                          className={`flex items-center gap-3 pl-12 pr-5 py-2 text-xs border-l-2 hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors ${isActive(child.path) ? 'bg-indigo-600 dark:bg-gray-800 font-bold border-white' : 'border-transparent'}`}>
                           {child.icon && <child.icon size={13} />}{child.label}
                         </Link>
                       ))}
@@ -112,18 +131,26 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             }
             return (
               <Link key={item.path} to={item.path} onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-5 py-2.5 hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm ${isActive(item.path) ? 'bg-indigo-600 dark:bg-gray-800 font-bold border-l-2 border-l-white' : ''}`}>
+                className={`flex items-center gap-3 px-5 py-2.5 border-l-2 hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm ${isActive(item.path) ? 'bg-indigo-600 dark:bg-gray-800 font-bold border-white' : 'border-transparent'}`}>
                 <item.icon size={17} />{item.label}
               </Link>
             );
           })}
+          <div className="sm:hidden mt-2 pt-2 border-t border-indigo-600 dark:border-gray-700">
+            {applications.map((app) => (
+              <a key={app.url} href={app.url} target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-3 px-5 py-2.5 border-l-2 border-transparent hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm">
+                <app.icon size={17} />Application {app.label}<ExternalLink size={12} className="ml-auto" />
+              </a>
+            ))}
+          </div>
         </nav>
-        <div className="flex-shrink-0 p-4 border-t border-indigo-600 dark:border-gray-700 bg-indigo-700 dark:bg-gray-900">
-          <button onClick={handleThemeToggle} className="flex items-center gap-2 w-full px-3 py-2 rounded-lg hover:bg-indigo-600 dark:hover:bg-gray-800 text-xs mb-2 transition-colors">
-            <ThemeIcon size={16} /> {themeLabel}
+        <div className="flex-shrink-0 py-3 border-t border-indigo-600 dark:border-gray-700 bg-indigo-700 dark:bg-gray-900">
+          <button onClick={handleThemeToggle} className="flex items-center gap-3 w-full px-5 py-2.5 border-l-2 border-transparent hover:bg-indigo-600 dark:hover:bg-gray-800 text-sm transition-colors">
+            <ThemeIcon size={17} /> {themeLabel}
           </button>
-          <button onClick={() => { logout(); navigate('/login'); }} className="flex items-center gap-2 w-full px-3 py-2 rounded-lg hover:bg-red-600 transition-colors text-xs">
-            <LogOut size={16} /> Déconnexion
+          <button onClick={() => { logout(); navigate('/login'); }} className="flex items-center gap-3 w-full px-5 py-2.5 border-l-2 border-transparent hover:bg-red-600 transition-colors text-sm">
+            <LogOut size={17} /> Déconnexion
           </button>
         </div>
       </aside>
@@ -132,24 +159,27 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-20 transition-colors duration-200">
           <div className="flex items-center justify-between px-4 lg:px-8 h-16">
             <div className="flex items-center gap-1">
-              <button onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg mr-2">{sidebarOpen ? <X size={20} /> : <Menu size={20} />}</button>
+              <button onClick={() => setSidebarOpen(!sidebarOpen)} aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'} className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg mr-2">{sidebarOpen ? <X size={20} /> : <Menu size={20} />}</button>
               <span className="hidden sm:flex items-center gap-1 text-xs font-medium">
                 <span className="px-3 py-1.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-lg">Admin</span>
-                <a href="https://trans-bygagoos-flotte.netlify.app" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 hover:bg-orange-100 dark:hover:bg-orange-900/30 text-gray-500 hover:text-orange-600 rounded-lg transition-colors flex items-center gap-1">Flotte <ExternalLink size={10} /></a>
-                <a href="https://trans-bygagoos-coop.netlify.app" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 hover:bg-green-100 dark:hover:bg-green-900/30 text-gray-500 hover:text-green-600 rounded-lg transition-colors flex items-center gap-1">Coop <ExternalLink size={10} /></a>
-                <a href="https://drivers-bygagoos.pages.dev" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 hover:bg-purple-100 dark:hover:bg-purple-900/30 text-gray-500 hover:text-purple-600 rounded-lg transition-colors flex items-center gap-1">Chauffeurs <ExternalLink size={10} /></a>
+                {applications.map((app) => (
+                  <a key={app.url} href={app.url} target="_blank" rel="noopener noreferrer" className={`px-3 py-1.5 text-gray-500 dark:text-gray-400 rounded-lg transition-colors flex items-center gap-1 ${app.survol}`}>{app.label} <ExternalLink size={10} /></a>
+                ))}
               </span>
             </div>
             <div className="flex items-center gap-3">
               <Link to="/notifications" aria-label="Notifications" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative"><Bell size={18} /></Link>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500 hidden sm:block">{user?.nom || 'Admin'}</span>
+                <span className="hidden sm:block text-right leading-tight">
+                  <span className="block text-sm font-medium">{[user?.prenom, user?.nom].filter(Boolean).join(' ')}</span>
+                  <span className="block text-xs text-gray-500">{roles[user?.role || ''] || ''}</span>
+                </span>
                 <div className="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-sm font-bold">{user?.nom?.charAt(0) || 'A'}</div>
               </div>
             </div>
           </div>
         </header>
-        <main className="p-4 lg:p-8 min-h-[calc(100vh-8rem)]">{children}</main>
+        <main className="min-h-[calc(100vh-8rem)]">{children}</main>
         <footer className="text-center py-4 text-xs text-gray-400 border-t border-gray-200 dark:border-gray-700">
           <img src="/assets/logo/b-trans.png" alt="ByGagoos" className="w-4 h-4 object-contain inline rounded mr-1" /> 
           © {new Date().getFullYear()} Trans ByGagoos · Tous droits réservés

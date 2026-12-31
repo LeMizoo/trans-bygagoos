@@ -51,5 +51,11 @@ html.dark { color-scheme: dark; }
 
 @layer base {
   .dark *, .dark *::before, .dark *::after { border-color: #374151; }
+  /* Lisibilité : contraste suffisant pour les textes secondaires. */
+  .dark ::placeholder { color: #9ca3af; }
   .dark input, .dark select, .dark textarea { color: #f3f4f6; }
 }
+
+/* Lisibilité : textes secondaires assez contrastés sur fond clair comme sur fond sombre. */
+.dark .text-gray-500, .dark .text-gray-400 { color: #a3acba; }
+html:not(.dark) main .text-gray-400 { color: #6b7280; }

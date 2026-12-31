@@ -30,7 +30,7 @@ export function ProprietaireDetailsPage() {
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <button
         onClick={() => navigate('/flottes')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"

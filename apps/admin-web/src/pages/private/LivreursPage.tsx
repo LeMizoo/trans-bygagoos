@@ -16,6 +16,8 @@ export const LivreursPage = () => {
   }, []);
 
   const toggleStatut = (l: any) => {
+    const action = l.statut === 'ACTIF' ? 'Désactiver' : 'Réactiver';
+    if (!confirm(`${action} le compte de ${[l.prenom, l.nom].filter(Boolean).join(' ')} ?`)) return;
     const newStatut = l.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
     api.put(`/utilisateurs/${l.id}`, { statut: newStatut }).then(() => {
       setLivreurs(prev => prev.map(x => x.id === l.id ? { ...x, statut: newStatut } : x));
@@ -38,7 +40,7 @@ export const LivreursPage = () => {
   );
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
         <div>
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Livreurs</h2>
@@ -74,7 +76,7 @@ export const LivreursPage = () => {
                     )}
                   </div>
                 </div>
-                <button onClick={() => toggleStatut(l)}
+                <button onClick={() => toggleStatut(l)} title={l.statut === 'ACTIF' ? 'Désactiver ce compte' : 'Réactiver ce compte'}
                   className={`px-2 py-1 rounded-full text-xs font-bold cursor-pointer hover:opacity-80 ${
                     l.statut === 'ACTIF' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                   }`}>

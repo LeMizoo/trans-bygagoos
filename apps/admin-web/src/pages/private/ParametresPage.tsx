@@ -21,14 +21,14 @@ export const ParametresPage = () => {
       const data = res.data || {};
       setParams(data);
       setPlansFlotte(data.plansFlotte || [
-        { nom: 'Fremium', prix: 0, vehiculesMax: 1, chauffeursMax: 1, actif: true },
+        { nom: 'Gratuit', prix: 0, vehiculesMax: 1, chauffeursMax: 1, actif: true },
         { nom: 'Basic', prix: 15000, vehiculesMax: 5, chauffeursMax: 10, actif: true },
         { nom: 'Standard', prix: 35000, vehiculesMax: 20, chauffeursMax: 50, actif: true },
         { nom: 'Premium', prix: 75000, vehiculesMax: 100, chauffeursMax: 200, actif: true },
       ]);
       setReductionFlotte(data.reductionAnnuelleFlotte ?? 7);
       setPlansCoop(data.plansCoop || [
-        { nom: 'Fremium', prix: 0, vehiculesMax: 1, livreursMax: 2, actif: true },
+        { nom: 'Gratuit', prix: 0, vehiculesMax: 1, livreursMax: 2, actif: true },
         { nom: 'Basic', prix: 20000, vehiculesMax: 5, livreursMax: 15, actif: true },
         { nom: 'Standard', prix: 45000, vehiculesMax: 20, livreursMax: 60, actif: true },
         { nom: 'Premium', prix: 90000, vehiculesMax: 100, livreursMax: 300, actif: true },
@@ -79,7 +79,7 @@ export const ParametresPage = () => {
   // PAGE GÉNÉRALE
   if (type === 'GENERAL') {
     return (
-      <div className="p-6 lg:p-8 max-w-4xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
             <Settings size={28} /> Paramètres généraux
@@ -188,7 +188,7 @@ export const ParametresPage = () => {
   const title = isFlotte ? 'Plans Flotte' : 'Plans Coop';
 
   return (
-    <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="mb-8">
         <Link to="/parametres" className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600 mb-3">
           <ArrowLeft size={16} /> Retour aux paramètres généraux

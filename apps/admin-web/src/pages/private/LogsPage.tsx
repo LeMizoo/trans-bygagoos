@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ScrollText, Clock, User, Activity, Search } from 'lucide-react';
 import { api } from '../../api/client';
+import { libelle, nombre, nomComplet } from '../../utils/libelles';
 
 export const LogsPage = () => {
   const [logs, setLogs] = useState<any[]>([]);
@@ -14,9 +15,9 @@ export const LogsPage = () => {
   }, []);
 
   const filtered = logs.filter((l: any) =>
-    l.action?.toLowerCase().includes(search.toLowerCase()) ||
+    libelle(l.action).toLowerCase().includes(search.toLowerCase()) ||
     l.details?.toLowerCase().includes(search.toLowerCase()) ||
-    l.user?.nom?.toLowerCase().includes(search.toLowerCase())
+    nomComplet(l.user).toLowerCase().includes(search.toLowerCase())
   );
 
   if (loading) {
@@ -24,11 +25,11 @@ export const LogsPage = () => {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Logs d'activité</h2>
-          <p className="text-gray-500 mt-1">{logs.length} activités récentes</p>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Journal d'activité</h2>
+          <p className="text-gray-500 mt-1">{nombre(logs.length, 'activité récente', 'activités récentes')}</p>
         </div>
         <div className="relative">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -43,17 +44,17 @@ export const LogsPage = () => {
               <Activity size={18} className="text-gray-500" />
             </div>
             <div className="flex-1">
-              <div className="font-medium">{log.action || 'Action'}</div>
+              <div className="font-medium">{libelle(log.action) || 'Action'}</div>
               <div className="text-sm text-gray-500">{log.details || ''}</div>
               <div className="text-xs text-gray-400 flex items-center gap-2 mt-1">
-                <User size={12} /> {log.user?.nom || 'Système'}
+                <User size={12} /> {nomComplet(log.user) || 'Système'}
                 <Clock size={12} /> {new Date(log.createdAt).toLocaleString('fr')}
               </div>
             </div>
           </div>
         ))}
         {filtered.length === 0 && (
-          <p className="text-center text-gray-400 py-8">Aucun log trouvé</p>
+          <p className="text-center text-gray-400 py-8">Aucune activité trouvée</p>
         )}
       </div>
     </div>

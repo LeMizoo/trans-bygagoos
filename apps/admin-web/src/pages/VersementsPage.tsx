@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Check, X, Clock, DollarSign, User, Calendar } from 'lucide-react';
 import { api, messageErreur } from '../api/client';
+import { ariary, libelle, nombre, nomComplet } from '../utils/libelles';
 import { useAuth } from '../context/AuthContext';
 
 export function VersementsPage() {
@@ -30,7 +31,8 @@ export function VersementsPage() {
   };
 
   const liste = Array.isArray(versements) ? versements : [];
-  const total = liste.reduce((s, v) => s + (v.montant || 0), 0);
+  const total = liste.filter((v) => v.statut === 'VALIDE').reduce((s, v) => s + (v.montant || 0), 0);
+  const enAttente = liste.filter((v) => !v.statut || v.statut === 'EN_ATTENTE').length;
 
   const statutBadge = (statut: string) => {
     if (!statut || statut === 'EN_ATTENTE') return <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs flex items-center gap-1"><Clock size={12}/> En attente</span>;
@@ -41,10 +43,10 @@ export function VersementsPage() {
   if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div></div>;
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="mb-8">
         <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Versements</h2>
-        <p className="text-gray-500 mt-1">{liste.length} versement(s) · Total : {total.toLocaleString()} Ar</p>
+        <p className="text-gray-500 mt-1">{nombre(liste.length, 'versement')} · {enAttente} en attente · Total validé : {ariary(total)}</p>
       </div>
       {erreur && <div role="alert" className="mb-4 p-3 rounded-xl text-sm bg-red-100 text-red-700">{erreur}</div>}
       {liste.length === 0 ? (
@@ -61,10 +63,10 @@ export function VersementsPage() {
                   <DollarSign size={20} className="text-green-600" />
                 </div>
                 <div>
-                  <div className="font-bold text-green-600">+{(v.montant || 0).toLocaleString()} Ar</div>
-                  <div className="text-sm text-gray-500">{v.mode || 'Non renseigné'} · {v.reference || 'Non renseigné'}</div>
+                  <div className="font-bold text-green-600">+{ariary(v.montant)}</div>
+                  <div className="text-sm text-gray-500">{[libelle(v.mode), v.reference].filter(Boolean).join(' · ') || 'Mode non précisé'}</div>
                   <div className="text-xs text-gray-400 flex items-center gap-1">
-                    <User size={12} /> {v.user?.nom || 'Non renseigné'} · <Calendar size={12} /> {v.date ? new Date(v.date).toLocaleDateString('fr') : 'Non renseigné'}
+                    <User size={12} /> {nomComplet(v.user) || 'Membre supprimé'} · <Calendar size={12} /> {v.date ? new Date(v.date).toLocaleDateString('fr') : 'Non renseigné'}
                   </div>
                 </div>
               </div>

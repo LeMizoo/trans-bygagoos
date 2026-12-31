@@ -33,7 +33,7 @@ export function ChauffeursPage() {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
         <div>
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Chauffeurs</h2>

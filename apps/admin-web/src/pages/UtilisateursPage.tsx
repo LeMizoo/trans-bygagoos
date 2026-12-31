@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Shield, UserPlus, Trash2, KeyRound, Check, X } from 'lucide-react';
+import { Shield, UserPlus, Trash2, KeyRound, Check, X, Search } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { api, messageErreur } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -29,6 +29,8 @@ const champ = 'w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:border-g
 export function UtilisateursPage() {
   const qc = useQueryClient();
   const { user: moi } = useAuth();
+  const [recherche, setRecherche] = useState('');
+  const [filtreRole, setFiltreRole] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(VIDE);
   const [choix, setChoix] = useState<Record<string, string>>({});
@@ -89,6 +91,10 @@ export function UtilisateursPage() {
   const users = (Array.isArray(data) ? [...data] : []).sort((a, b) => ordre(a) - ordre(b));
   const enAttente = users.filter((u) => u.statut === 'EN_ATTENTE').length;
 
+  const visibles = users.filter((u) =>
+    (!filtreRole || u.role === filtreRole) &&
+    [u.prenom, u.nom, u.email, u.codeAcces, u.flotte?.nom, u.cooperative?.nom].filter(Boolean).join(' ').toLowerCase().includes(recherche.trim().toLowerCase()));
+
   const selectStructure = (role: string, valeur: string, onChange: (v: string) => void) => {
     const type = typeStructure(role);
     if (!type) return null;
@@ -103,11 +109,11 @@ export function UtilisateursPage() {
   if (isLoading) return <div className="flex items-center justify-center h-64 text-gray-400">Chargement...</div>;
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
         <div>
           <h2 className="text-3xl font-bold flex items-center gap-2"><Shield size={26} /> Utilisateurs</h2>
-          <p className="text-gray-500 mt-1">{users.length} compte(s){enAttente > 0 && ` · ${enAttente} en attente de validation`}</p>
+          <p className="text-gray-500 mt-1">{users.length} {users.length > 1 ? 'comptes' : 'compte'}{enAttente > 0 && ` · ${enAttente} en attente de validation`}</p>
         </div>
         {!lectureSeule && (
           <button onClick={() => setShowForm(!showForm)} className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
@@ -150,8 +156,21 @@ export function UtilisateursPage() {
         </form>
       )}
 
+      <div className="flex flex-col sm:flex-row gap-3 mb-4">
+        <div className="relative flex-1">
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input aria-label="Rechercher un compte" value={recherche} onChange={(e) => setRecherche(e.target.value)}
+            placeholder="Nom, email, code ou structure" className={`${champ} pl-10`} />
+        </div>
+        <select aria-label="Filtrer par rôle" value={filtreRole} onChange={(e) => setFiltreRole(e.target.value)} className={`${champ} sm:w-60`}>
+          <option value="">Tous les rôles</option>
+          {Object.entries(ROLES).map(([r, label]) => <option key={r} value={r}>{label}</option>)}
+        </select>
+      </div>
+
       <div className="space-y-2">
-        {users.map((u: any) => {
+        {visibles.length === 0 && <p className="text-center text-gray-400 py-8">Aucun compte ne correspond.</p>}
+        {visibles.map((u: any) => {
           const statut = STATUTS[u.statut] || STATUTS.INACTIF;
           const gerable = peutGerer(u.role) && u.id !== moi?.id;
           return (
