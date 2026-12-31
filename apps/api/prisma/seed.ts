@@ -5,30 +5,12 @@ const prisma = new PrismaClient();
 
 const enProduction = process.env.NODE_ENV === 'production' || !!process.env.RENDER;
 
-/** En production : aucun compte de démonstration, seulement le premier administrateur. */
-async function creerPremierAdmin() {
-  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-  if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
-    throw new Error('Base vide : définissez ADMIN_EMAIL et ADMIN_PASSWORD (12 caractères minimum) pour créer le premier administrateur.');
-  }
-  await prisma.user.create({
-    data: {
-      email: ADMIN_EMAIL.toLowerCase(),
-      password: await bcrypt.hash(ADMIN_PASSWORD, 10),
-      nom: 'Administrateur',
-      role: 'SUPER_ADMIN',
-    },
-  });
-  console.log('Premier administrateur créé.');
-}
-
 async function main() {
-  const dejaRemplie = (await prisma.user.count()) > 0;
   if (enProduction) {
-    if (dejaRemplie) console.log('Base déjà initialisée : rien à faire.');
-    else await creerPremierAdmin();
+    console.log('Production : aucune donnée de démonstration. Le premier administrateur est créé au démarrage de l\'API.');
     return;
   }
+  const dejaRemplie = (await prisma.user.count()) > 0;
   if (dejaRemplie && process.env.SEED_RESET !== 'true') {
     console.log('La base contient déjà des données : rien n\'a été modifié.');
     console.log('Pour tout effacer et recréer les données de démonstration, relancez avec SEED_RESET=true.');

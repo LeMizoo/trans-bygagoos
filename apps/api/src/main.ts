@@ -4,6 +4,8 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { PrismaExceptionFilter } from './common/prisma-exception.filter';
 import { getCorsOrigins, loadEnv } from './config/env';
+import { creerPremierAdmin } from './config/premier-admin';
+import { PrismaService } from './prisma/prisma.service';
 
 export function configureApp(app: NestExpressApplication) {
   app.disable('x-powered-by');
@@ -33,6 +35,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configureApp(app);
   app.enableShutdownHooks();
+  await creerPremierAdmin(app.get(PrismaService));
   const port = process.env.PORT || 3000;
   await app.listen(port);
   new Logger('Bootstrap').log(`API démarrée sur le port ${port}`);

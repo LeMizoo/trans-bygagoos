@@ -1,9 +1,5 @@
 #!/bin/bash
 # Déploiement Render. Toute erreur interrompt le déploiement : la version en ligne reste active.
+# npm run build applique les migrations sans jamais effacer de données.
 set -e
-npx prisma generate
-# Sans --accept-data-loss : Prisma s'arrête plutôt que de supprimer des données.
-npx prisma db push --skip-generate
-# Crée le premier administrateur si la base est vide, sinon ne touche à rien.
-npx prisma db seed
-npx nest build
+npm run build

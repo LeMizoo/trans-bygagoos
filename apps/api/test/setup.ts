@@ -2,19 +2,27 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'fs';
-import { tmpdir } from 'os';
+import { randomUUID } from 'crypto';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { loadEnv } from '../src/config/env';
+
+loadEnv();
 
 process.env.JWT_SECRET = 'secret-reserve-aux-tests-automatises-0123456789';
 export const MOT_DE_PASSE = 'MotDePasse-Test1';
 
-/** Démarre la vraie API sur une base SQLite jetable, construite à partir des migrations du projet. */
+/** Démarre la vraie API sur un schéma PostgreSQL jetable, construit à partir des migrations du projet. */
 export async function demarrer() {
-  const dossier = mkdtempSync(join(tmpdir(), 'trans-api-'));
-  const url = `file:${join(dossier, 'test.db').replace(/\\/g, '/')}`;
+  const adresse = process.env.TEST_DATABASE_URL;
+  if (!adresse) throw new Error('Définissez TEST_DATABASE_URL (base PostgreSQL réservée aux tests, voir .env.example).');
+  const schema = `test_${randomUUID().replace(/-/g, '')}`;
+  const cible = new URL(adresse);
+  cible.searchParams.set('schema', schema);
+  const url = cible.toString();
   const prisma = new PrismaClient({ datasources: { db: { url } } });
 
+  await prisma.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
   const migrations = join(__dirname, '../prisma/migrations');
   for (const nom of readdirSync(migrations).sort()) {
     if (nom.endsWith('.toml')) continue;
@@ -74,8 +82,8 @@ export async function demarrer() {
     app, base, prisma, appel, jeton, u, f1, f2, c1, moto2,
     arreter: async () => {
       await app.close();
+      await prisma.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`);
       await prisma.$disconnect();
-      rmSync(dossier, { recursive: true, force: true });
     },
   };
 }
