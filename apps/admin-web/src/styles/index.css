@@ -59,3 +59,51 @@ html.dark { color-scheme: dark; }
 /* Lisibilité : textes secondaires assez contrastés sur fond clair comme sur fond sombre. */
 .dark .text-gray-500, .dark .text-gray-400 { color: #a3acba; }
 html:not(.dark) main .text-gray-400 { color: #6b7280; }
+
+/* ===== Site public ===== */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/assets/police/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+@layer components {
+  .titre { @apply font-titre font-extrabold tracking-tight text-encre; font-stretch: 116%; text-wrap: balance; }
+  .chiffres { @apply font-titre font-bold tabular-nums; font-stretch: 88%; }
+  .largeur { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+
+  .champ-site { @apply mt-1 block w-full rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base text-encre outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/30; }
+  .btn-site { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60; }
+  .btn-principal { @apply btn-site bg-indigo-700 text-white hover:bg-indigo-800; }
+  .btn-sombre { @apply btn-site bg-encre text-white hover:bg-encre-doux; }
+  .btn-discret { @apply btn-site border border-slate-400 bg-white text-encre hover:bg-slate-100; }
+  .lien-site { @apply font-semibold text-indigo-700 underline decoration-2 underline-offset-4 hover:text-indigo-900; }
+
+  /* Pages de gestion partagées : le bouton prend la couleur de l'espace ouvert. */
+  .btn-gestion { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-white transition disabled:opacity-50 hover:brightness-90; background: var(--espace, #0F6563); }
+  .btn-leger { @apply inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-50 dark:hover:bg-gray-700; }
+  .champ-gestion { @apply mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-base font-normal dark:border-gray-600 dark:bg-gray-700; }
+  .carte { @apply rounded-2xl border bg-white p-5 dark:bg-gray-800; }
+}
+
+[data-espace='flotte'] { --espace: #c2410c; }
+[data-espace='coop'] { --espace: #15803d; }
+
+/* Damier des taxis : la signature du site. */
+.damier {
+  height: 16px;
+  background: repeating-conic-gradient(#14191C 0% 25%, #FFFFFF 0% 50%) 0 0 / 16px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  [role='dialog'], .zone-impression, .zone-impression * { visibility: visible; }
+  [role='dialog'] { position: absolute; background: none; }
+  .zone-impression button { display: none; }
+}

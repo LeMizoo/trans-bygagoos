@@ -6,9 +6,10 @@ import { getTheme, toggleTheme } from '../../stores/themeStore';
 import { APPLICATION_MOBILE } from '../../config/applications';
 import { nomComplet } from '../../utils/libelles';
 
-interface LayoutProps { children: React.ReactNode; }
+export interface PageMenu { icon: React.ElementType; label: string; path: string }
+interface LayoutProps { children: React.ReactNode; pages?: PageMenu[] }
 
-const menu = [
+const MENU: PageMenu[] = [
     { icon: LayoutDashboard, label: 'Tableau de bord', path: '/dashboard' },
     { icon: Users, label: 'Chauffeurs', path: '/chauffeurs' },
     { icon: Bike, label: 'Motos', path: '/vehicules' },
@@ -23,7 +24,9 @@ const menu = [
 
 const ligne = 'flex items-center gap-3 w-full px-5 py-2.5 border-l-2 transition-colors text-sm';
 
-export const Layout: React.FC<LayoutProps> = ({ children }) => {
+export const Layout: React.FC<LayoutProps> = ({ children, pages = [] }) => {
+  // Les pages venues du site suivent le tableau de bord ; sans elles, le menu reste celui de l'application seule.
+  const menu = [MENU[0], ...pages, ...MENU.slice(1)];
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -86,7 +89,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
         </header>
         <main className="min-h-[calc(100vh-8rem)]">{children}</main>
-        <footer className="text-center py-4 text-xs text-gray-500 border-t border-gray-200">© {new Date().getFullYear()} Trans ByGagoos · Ma Flotte</footer>
+        <footer className="text-center py-4 text-xs text-gray-500 border-t border-gray-200 dark:border-gray-700">© {new Date().getFullYear()} Trans ByGagoos · Ma Flotte</footer>
       </div>
     </div>
   );

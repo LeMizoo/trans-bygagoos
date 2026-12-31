@@ -3,7 +3,7 @@ const LIBELLES: Record<string, string> = {
   TERMINE: 'Terminée', TERMINEE: 'Terminée', EN_COURS: 'En cours', ANNULE: 'Annulée', ANNULEE: 'Annulée',
   NORMALE: 'Course normale', ADY_VAROTRA: 'Ady varotra', LOCATION_JOURNALIERE: 'Location journalière', TOUR: 'Tour', FORFAIT: 'Forfait',
   EN_ATTENTE: 'En attente', ASSIGNEE: 'Assignée', LIVREE: 'Livrée', VALIDE: 'Validé', REFUSE: 'Refusé', RESOLU: 'Résolu', FERME: 'Fermé',
-  ESPECES: 'Espèces', MVOLA: 'MVola', ORANGE_MONEY: 'Orange Money', AIRTEL_MONEY: 'Airtel Money',
+  ESPECES: 'Espèces', MVOLA: 'MVola', ORANGE_MONEY: 'Orange Money', AIRTEL_MONEY: 'Airtel Money', VIREMENT: 'Virement',
   PANNE: 'Panne', ACCIDENT: 'Accident', QUESTION: 'Question', AUTRE: 'Autre demande',
   LOGIN_WEB: 'Connexion au site', LOGIN_MOBILE: "Connexion à l'application mobile", CODES_GENERES: 'Nouveaux codes d\'accès',
   COURSE_CREATED: 'Course enregistrée', ASSISTANCE_CREATED: "Demande d'assistance", ASSISTANCE_TRAITE: "Demande d'assistance traitée",

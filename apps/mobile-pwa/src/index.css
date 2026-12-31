@@ -105,3 +105,7 @@ button, input, select, textarea { font-family: inherit; }
 .finances-tab.active { background: rgba(218,165,32,0.15); border-color: var(--or); color: var(--or); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.mission + .mission { border-top: 1px solid #2a2a2a; margin-top: 14px; padding-top: 14px; }
+.mission p { font-size: 14px; color: #ccc; margin-top: 4px; overflow-wrap: anywhere; }
+.mission-tel { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--or); font-size: 14px; }

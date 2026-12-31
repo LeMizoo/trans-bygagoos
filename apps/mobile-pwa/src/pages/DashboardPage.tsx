@@ -7,6 +7,7 @@ import apiClient, { messageErreur } from '../api/client';
 import { useAlerte } from '../components/Alerte';
 import FinJourModal from '../components/FinJourModal';
 import ResumeActivite from '../components/ResumeActivite';
+import Missions from '../components/Missions';
 import { nombre } from '../utils/format';
 
 type Action = 'ARRIVEE' | 'PAUSE' | 'REPRISE' | 'FIN_SERVICE';
@@ -176,6 +177,7 @@ export default function DashboardPage() {
         )}
       </div>
 
+      <Missions afficher={afficher} />
       {estLivreur && <LivraisonsAFaire />}
       <ResumeActivite titre="Aujourd'hui" resume={dash?.aujourdhui ?? RESUME_VIDE} estLivreur={estLivreur} />
       {!estLivreur && <NouvelleCourse enService={enService} afficher={afficher} />}

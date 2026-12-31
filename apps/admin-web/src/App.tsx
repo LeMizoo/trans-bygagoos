@@ -1,107 +1,77 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { LandingPage } from './pages/public/LandingPage';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { CalendarClock, Globe, Inbox, Wrench } from 'lucide-react';
+import { AuthProvider, estEquipe, useAuth } from './context/AuthContext';
+import { EtatServeur } from './components/common/EtatServeur';
+import { Accueil } from './site/Accueil';
+import { Atelier } from './site/Atelier';
+import { Confidentialite, Contact } from './site/Contact';
+import { Demande } from './site/Demande';
+import { Site } from './site/Site';
+import { Suivi } from './site/Suivi';
+import { Trajets } from './site/Trajets';
+import { FicheTransporteur, Transporteurs } from './site/Transporteurs';
 import { LoginPage } from './pages/public/LoginPage';
 import { RegisterPage } from './pages/public/RegisterPage';
-import { DashboardPage } from './pages/private/DashboardPage';
-import { FlottesAdminPage } from './pages/private/FlottesAdminPage';
-import { CoopsAdminPage } from './pages/private/CoopsAdminPage';
-import { AbonnementsPage } from './pages/private/AbonnementsPage';
-import { ParametresPage } from './pages/private/ParametresPage';
-import { BilanPage } from './pages/private/BilanPage';
-import { ChauffeursPage } from './pages/ChauffeursPage';
-import { LivreursPage } from './pages/private/LivreursPage';
-import { VehiculesPage } from './pages/private/VehiculesPage';
-import { CommandesPage } from './pages/private/CommandesPage';
-import { CoursesPage } from './pages/CoursesPage';
-import { DepensesPage } from './pages/DepensesPage';
-import { VersementsPage } from './pages/VersementsPage';
-import { RapportsPage } from './pages/RapportsPage';
-import { AssistancePage } from './pages/AssistancePage';
-import { NotificationsAdminPage } from './pages/NotificationsAdminPage';
-import { LogsPage } from './pages/private/LogsPage';
-import { UtilisateursPage } from './pages/UtilisateursPage';
-import { ProprietaireDetailsPage } from './pages/ProprietaireDetailsPage';
-import { Layout } from './components/common/Layout';
-import { EtatServeur } from './components/common/EtatServeur';
 
-function AppRoutes() {
+// Les espaces de gestion ne sont téléchargés que par les personnes connectées : le site public reste léger.
+const Gestion = lazy(() => import('./Gestion'));
+const EspaceFlotte = lazy(() => import('../../flotte-web/src/Espace').then((m) => ({ default: m.Espace })));
+const EspaceCoop = lazy(() => import('../../coop-web/src/Espace').then((m) => ({ default: m.Espace })));
+const DemandesPage = lazy(() => import('./pages/gestion/DemandesPage').then((m) => ({ default: m.DemandesPage })));
+const DepartsPage = lazy(() => import('./pages/gestion/DepartsPage').then((m) => ({ default: m.DepartsPage })));
+const EntretiensPage = lazy(() => import('./pages/gestion/EntretiensPage').then((m) => ({ default: m.EntretiensPage })));
+const PagePubliquePage = lazy(() => import('./pages/gestion/PagePubliquePage').then((m) => ({ default: m.PagePubliquePage })));
+
+const DEMANDES = { icon: Inbox, label: 'Demandes', path: '/demandes', element: <DemandesPage /> };
+const COMMUNES = [
+  { icon: Wrench, label: 'Entretien', path: '/entretiens', element: <EntretiensPage /> },
+  { icon: Globe, label: 'Page publique', path: '/page-publique', element: <PagePubliquePage /> },
+];
+const PAGES_FLOTTE = [DEMANDES, ...COMMUNES];
+const PAGES_COOP = [DEMANDES, { icon: CalendarClock, label: 'Départs', path: '/departs', element: <DepartsPage /> }, ...COMMUNES];
+
+const Patience = () => (
+  <div role="status" className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950">
+    <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-indigo-600" /><span className="sr-only">Chargement</span>
+  </div>
+);
+
+/** Une seule adresse et une seule connexion : l'espace ouvert dépend du compte. */
+function Espace() {
   const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
-    );
-  }
-
-  return (
-    <Layout>
-      <Routes>
-        {/* Dashboard */}
-        <Route path="/dashboard" element={<DashboardPage />} />
-        
-        {/* Gestion */}
-        <Route path="/flottes" element={<FlottesAdminPage />} />
-        <Route path="/flottes/:id" element={<ProprietaireDetailsPage />} />
-        <Route path="/coops" element={<CoopsAdminPage />} />
-        <Route path="/chauffeurs" element={<ChauffeursPage />} />
-        <Route path="/livreurs" element={<LivreursPage />} />
-        <Route path="/vehicules" element={<VehiculesPage />} />
-        <Route path="/commandes" element={<CommandesPage />} />
-        <Route path="/courses" element={<CoursesPage />} />
-        
-        {/* Finances */}
-        <Route path="/depenses" element={<DepensesPage />} />
-        <Route path="/versements" element={<VersementsPage />} />
-        <Route path="/abonnements" element={<AbonnementsPage />} />
-        
-        {/* Support & Monitoring */}
-        <Route path="/assistance" element={<AssistancePage />} />
-        <Route path="/notifications" element={<NotificationsAdminPage />} />
-        <Route path="/logs" element={<LogsPage />} />
-        <Route path="/rapports" element={<RapportsPage />} />
-        
-        {/* Administration */}
-        <Route path="/bilan" element={<BilanPage />} />
-        <Route path="/parametres" element={<ParametresPage />} />
-        <Route path="/utilisateurs" element={<UtilisateursPage />} />
-        
-        {/* Redirections */}
-        <Route path="/" element={<Navigate to="/dashboard" />} />
-        <Route path="*" element={<Navigate to="/dashboard" />} />
-      </Routes>
-    </Layout>
-  );
+  const { pathname, search } = useLocation();
+  if (loading) return <Patience />;
+  if (!user) return <Navigate to="/login" replace state={{ retour: pathname + search }} />;
+  if (user.role === 'GERANT_FLOTTE') return <div data-espace="flotte"><EspaceFlotte pages={PAGES_FLOTTE} /></div>;
+  if (user.role === 'GERANT_COOP') return <div data-espace="coop"><EspaceCoop pages={PAGES_COOP} /></div>;
+  return <Gestion equipe={estEquipe(user.role)} />;
 }
 
-function App() {
+export default function App() {
   return (
-    <BrowserRouter
-      future={{
-        v7_startTransition: true,
-        v7_relativeSplatPath: true,
-      }}
-    >
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
-        <AppRoutes />
+        <Suspense fallback={<Patience />}>
+          <Routes>
+            <Route element={<Site />}>
+              <Route path="/" element={<Accueil />} />
+              <Route path="/trajets" element={<Trajets />} />
+              <Route path="/reserver" element={<Demande />} />
+              <Route path="/transporteurs" element={<Transporteurs />} />
+              <Route path="/transporteurs/:code" element={<FicheTransporteur />} />
+              <Route path="/atelier" element={<Atelier />} />
+              <Route path="/suivi" element={<Suivi />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/confidentialite" element={<Confidentialite />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
+            <Route path="*" element={<Espace />} />
+          </Routes>
+        </Suspense>
         <EtatServeur />
       </AuthProvider>
     </BrowserRouter>
   );
 }
-
-export default App;

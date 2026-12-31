@@ -10,6 +10,7 @@ const ROLES: Record<string, string> = {
   SUPPORT: 'Support',
   GERANT_FLOTTE: 'Gérant de flotte',
   GERANT_COOP: 'Gérant de coopérative',
+  GERANT_ATELIER: "Responsable de l'atelier",
   CHAUFFEUR: 'Chauffeur',
   LIVREUR: 'Livreur',
 };

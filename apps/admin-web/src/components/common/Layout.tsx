@@ -4,16 +4,23 @@ import {
   LayoutDashboard, Building2, Package, LogOut, Menu, X, Bike, Bell, Sun, Moon, Monitor,
   Settings, CreditCard, ChevronDown, ChevronRight, Wrench, ScrollText, ExternalLink,
   Users, ShoppingCart, MapPin, Receipt, Wallet, BarChart3, TrendingUp,
-  Smartphone, UserCog, LifeBuoy, List
+  Smartphone, UserCog, LifeBuoy, List, Inbox, CalendarClock, Mail, Palette, Globe, Image, FileText
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { estEquipe, useAuth } from '../../context/AuthContext';
 import { getTheme, toggleTheme } from '../../stores/themeStore';
-import { APPLICATIONS } from '../../config/applications';
+import { APPLICATION_MOBILE } from '../../config/applications';
 
 const applications = [
-  { label: 'Flotte', icon: Bike, url: APPLICATIONS.flotte, survol: 'hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:text-orange-600' },
-  { label: 'Coop', icon: Package, url: APPLICATIONS.coop, survol: 'hover:bg-green-100 dark:hover:bg-green-900/30 hover:text-green-600' },
-  { label: 'Mobile', icon: Smartphone, url: APPLICATIONS.mobile, survol: 'hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:text-purple-600' },
+  { label: 'Voir le site', icon: Globe, url: '/', survol: 'hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-700' },
+  { label: 'Application mobile', icon: Smartphone, url: APPLICATION_MOBILE, survol: 'hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-700' },
+];
+
+const MENU_ATELIER = [
+  { label: 'Vue d\'ensemble', path: '/gestion-atelier', icon: Palette },
+  { label: 'Devis demandés', path: '/gestion-atelier/devis', icon: FileText },
+  { label: 'Commandes', path: '/gestion-atelier/commandes', icon: ShoppingCart },
+  { label: 'Clients', path: '/gestion-atelier/clients', icon: Users },
+  { label: 'Créations', path: '/gestion-atelier/creations', icon: Image },
 ];
 
 interface LayoutProps { children: React.ReactNode; }
@@ -23,7 +30,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [expanded, setExpanded] = useState<string[]>(['FLOTTES', 'COOPS', 'OPERATIONS', 'FINANCES']);
+  const [expanded, setExpanded] = useState<string[]>(['CLIENTS', 'ATELIER', 'OPERATIONS']);
   const [theme, setThemeState] = useState<'light' | 'dark' | 'system'>(getTheme());
 
   const handleThemeToggle = () => {
@@ -39,12 +46,22 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     if (path.includes('?')) return location.pathname + location.search === path;
     // Les variantes « ?type=… » ont leur propre entrée de menu.
     if (location.pathname === path) return !new URLSearchParams(location.search).has('type');
-    return location.pathname.startsWith(path + '/');
+    // La vue d'ensemble de l'atelier ne s'allume pas sur ses sous-pages.
+    return path !== '/gestion-atelier' && location.pathname.startsWith(path + '/');
   };
 
-  const menuStructure = [
+  const equipe = estEquipe(user?.role || '');
+  const menuStructure: any[] = !equipe ? MENU_ATELIER : [
     { icon: LayoutDashboard, label: 'Tableau de bord', path: '/dashboard' },
     { icon: UserCog, label: 'Utilisateurs', path: '/utilisateurs' },
+    {
+      key: 'CLIENTS', icon: Inbox, label: 'Clients du site', children: [
+        { label: 'Demandes', path: '/demandes', icon: Inbox },
+        { label: 'Départs', path: '/departs', icon: CalendarClock },
+        { label: 'Messages', path: '/messages', icon: Mail },
+      ]
+    },
+    { key: 'ATELIER', icon: Palette, label: 'Atelier', children: MENU_ATELIER },
     {
       key: 'FLOTTES', icon: Bike, label: 'Flottes', children: [
         { label: 'Liste des flottes', path: '/flottes', icon: List },
@@ -64,6 +81,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         { label: 'Chauffeurs', path: '/chauffeurs', icon: Users },
         { label: 'Livreurs', path: '/livreurs', icon: Users },
         { label: 'Véhicules', path: '/vehicules', icon: Bike },
+        { label: 'Entretien', path: '/entretiens', icon: Wrench },
         { label: 'Commandes', path: '/commandes', icon: ShoppingCart },
         { label: 'Courses', path: '/courses', icon: MapPin },
       ]
@@ -85,10 +103,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   useEffect(() => {
     const entrees = menuStructure.flatMap((m: any) => m.children?.map((e: any) => ({ ...e, label: e.path.includes('?') ? `${e.label} ${m.label}` : e.label })) ?? [m]);
     const titre = location.pathname === '/notifications' ? 'Notifications' : entrees.find((e: any) => isActive(e.path))?.label;
-    document.title = titre ? `${titre} · Trans ByGagoos` : 'Trans ByGagoos · Administration';
+    document.title = titre ? `${titre} · Trans ByGagoos` : 'Trans ByGagoos';
   }, [location.pathname, location.search]);
 
-  const roles: Record<string, string> = { SUPER_ADMIN: 'Super administrateur', ADMIN: 'Administrateur', SUPPORT: 'Support' };
+  const roles: Record<string, string> = { SUPER_ADMIN: 'Super administrateur', ADMIN: 'Administrateur', SUPPORT: 'Support', GERANT_ATELIER: "Responsable de l'atelier" };
   const ThemeIcon = theme === 'dark' ? Sun : theme === 'light' ? Moon : Monitor;
   const themeLabel = theme === 'dark' ? 'Mode clair' : theme === 'light' ? 'Mode système' : 'Mode sombre';
 
@@ -100,7 +118,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <img src="/assets/logo/b-trans.png" alt="Trans ByGagoos" className="w-10 h-10 object-contain rounded-lg" />
             <div>
               <h1 className="text-lg font-bold leading-tight">Trans ByGagoos</h1>
-              <p className="text-indigo-200 dark:text-gray-400 text-xs">Administration</p>
+              <p className="text-indigo-200 dark:text-gray-400 text-xs">{equipe ? 'Administration' : 'Atelier'}</p>
             </div>
           </Link>
         </div>
@@ -140,7 +158,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             {applications.map((app) => (
               <a key={app.url} href={app.url} target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-3 px-5 py-2.5 border-l-2 border-transparent hover:bg-indigo-600 dark:hover:bg-gray-800 transition-colors text-sm">
-                <app.icon size={17} />Application {app.label}<ExternalLink size={12} className="ml-auto" />
+                <app.icon size={17} />{app.label}<ExternalLink size={12} className="ml-auto" />
               </a>
             ))}
           </div>
@@ -161,14 +179,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div className="flex items-center gap-1">
               <button onClick={() => setSidebarOpen(!sidebarOpen)} aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'} className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg mr-2">{sidebarOpen ? <X size={20} /> : <Menu size={20} />}</button>
               <span className="hidden sm:flex items-center gap-1 text-xs font-medium">
-                <span className="px-3 py-1.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-lg">Admin</span>
-                {applications.map((app) => (
+                                {applications.map((app) => (
                   <a key={app.url} href={app.url} target="_blank" rel="noopener noreferrer" className={`px-3 py-1.5 text-gray-500 dark:text-gray-400 rounded-lg transition-colors flex items-center gap-1 ${app.survol}`}>{app.label} <ExternalLink size={10} /></a>
                 ))}
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <Link to="/notifications" aria-label="Notifications" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative"><Bell size={18} /></Link>
+              {equipe && <Link to="/notifications" aria-label="Notifications" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative"><Bell size={18} /></Link>}
               <div className="flex items-center gap-2">
                 <span className="hidden sm:block text-right leading-tight">
                   <span className="block text-sm font-medium">{[user?.prenom, user?.nom].filter(Boolean).join(' ')}</span>

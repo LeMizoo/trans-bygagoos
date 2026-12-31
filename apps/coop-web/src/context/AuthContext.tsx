@@ -41,6 +41,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     removeAuthToken();
     setUser(null);
+    // Prévient le site principal, quand il affiche cet espace.
+    window.dispatchEvent(new Event('session:fermee'));
   }, []);
 
   useEffect(() => {

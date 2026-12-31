@@ -40,7 +40,7 @@ export function NouvelleStructure({ ressource, titre, onCree }: { ressource: 'fl
         <Plus size={18} /> Nouvelle
       </button>
       {ouvert && (
-        <div role="dialog" aria-modal="true" aria-label={titre} className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-label={titre} className="!mt-0 fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <form onSubmit={creer} className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md space-y-3">
             <h3 className="text-xl font-bold">{titre}</h3>
             {erreur && <p role="alert" className="p-3 rounded-lg text-sm bg-red-100 text-red-700">{erreur}</p>}

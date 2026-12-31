@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Building2, Users, Bike, Phone, MapPin, Search, Mail, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { NouvelleStructure } from '../../components/common/NouvelleStructure';
 import { useAuth } from '../../context/AuthContext';
@@ -131,6 +132,7 @@ export const FlottesAdminPage = () => {
               {/* Détails étendus */}
               {selectedFlotte?.id === flotte.id && (
                 <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 space-y-3 animate-fade-in-up">
+                  <Link to={`/flottes/${flotte.id}`} onClick={(e) => e.stopPropagation()} className="btn-leger w-full">Page publique et coordonnées</Link>
                   <h4 className="font-bold text-sm">Membres ({flotte.users?.length || 0})</h4>
                   {flotte.users?.length > 0 ? (
                     <div className="space-y-2 max-h-40 overflow-y-auto">

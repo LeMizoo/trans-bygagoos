@@ -1,8 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, messageErreur, removeAuthToken, setAuthToken } from '../api/client';
 
-/** Profils admis dans cette application. L'API vérifie aussi les droits à chaque requête. */
-const ROLES_ADMIS = ['SUPER_ADMIN', 'ADMIN', 'SUPPORT'];
+/** Comptes qui ont un espace sur ce site. L'API vérifie aussi les droits à chaque requête. */
+const EQUIPE = ['SUPER_ADMIN', 'ADMIN', 'SUPPORT'];
+const ROLES_ADMIS = [...EQUIPE, 'GERANT_FLOTTE', 'GERANT_COOP', 'GERANT_ATELIER'];
+export const estEquipe = (role: string) => EQUIPE.includes(role);
 
 interface User {
   id: string;
@@ -32,7 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const ouvrirSession = useCallback((profil: User) => {
     if (!ROLES_ADMIS.includes(profil.role)) {
       removeAuthToken();
-      throw new Error("Ce compte n'a pas accès à cet espace.");
+      throw new Error("Ce compte s'utilise dans l'application mobile des chauffeurs et livreurs.");
     }
     localStorage.setItem('user', JSON.stringify(profil));
     setUser(profil);
@@ -44,8 +46,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const fermer = () => setUser(null);
     window.addEventListener('auth:logout', logout);
-    return () => window.removeEventListener('auth:logout', logout);
+    window.addEventListener('session:fermee', fermer);
+    return () => {
+      window.removeEventListener('auth:logout', logout);
+      window.removeEventListener('session:fermee', fermer);
+    };
   }, [logout]);
 
   useEffect(() => {
